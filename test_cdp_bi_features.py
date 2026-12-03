@@ -666,8 +666,41 @@ async def run_cdp_tests():
             assert publish_res['sec8HasNewVer'] and publish_res['sec8HasBedieningstijden'], "Chapter 8 must list the new version and changes!"
             assert publish_res['draftCleared'], "Draft must be cleared after publishing!"
 
+            # Test 29: Shared-element cascading edit (editing a Zone Kortrijk contact in kortrijk_vorming immediately updates poperinge, without touching Zeebrugge cro_brit)
+            cascade_res = await eval_js(r"""
+                (function() {
+                    customVersionsStore = {}; biDraftsStore = {};
+                    switchMainTab('bi');
+                    onBiTerminalSelected('kortrijk_vorming');
+                    toggleBiEditor(true);
+                    
+                    const draft = ensureBiDraft('kortrijk_vorming');
+                    const zoneIdx = draft.overrides.contacten_extra.findIndex(ct => getContactScope(ct) === 'zone');
+                    if (zoneIdx < 0) return { error: 'No zone contact found' };
+                    
+                    updateDraftContact(zoneIdx, 'telefoon', '+32 56 99 99 99 (Gedeeld Test)');
+                    
+                    // Switch to poperinge (same Zone Kortrijk)
+                    onBiTerminalSelected('poperinge');
+                    const popText = document.getElementById('biDocumentCard')?.innerText || '';
+                    
+                    // Switch to cro_brit (Zone Zeebrugge - MUST NOT be affected!)
+                    onBiTerminalSelected('cro_brit');
+                    const croText = document.getElementById('biDocumentCard')?.innerText || '';
+                    
+                    toggleBiEditor(false);
+                    return {
+                        poperingeUpdated: popText.includes('+32 56 99 99 99 (Gedeeld Test)'),
+                        zeebruggeIsolated: !croText.includes('+32 56 99 99 99 (Gedeeld Test)')
+                    };
+                })()
+            """)
+            print(f"[TEST 29] Shared-Element Cascade: PoperingeUpdated={cascade_res['poperingeUpdated']}, ZeebruggeIsolated={cascade_res['zeebruggeIsolated']}")
+            assert cascade_res['poperingeUpdated'], "Editing a Zone Kortrijk contact must immediately update Poperinge BI!"
+            assert cascade_res['zeebruggeIsolated'], "Zone Kortrijk edit must NOT bleed into Zone Zeebrugge (C.RO)!"
+
             print("\n=======================================================")
-            print("SUCCESS! ALL 28 TESTS PASSED:")
+            print("SUCCESS! ALL 29 TESTS PASSED:")
             print("1. Scrolling works all the way to Chapter 8 (no clipping)")
             print("2. Layout is IDENTICAL to Word/PDF template")
             print("3. Print / PDF CSS spans all pages properly")

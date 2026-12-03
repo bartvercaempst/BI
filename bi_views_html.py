@@ -4113,8 +4113,14 @@ def get_bi_javascript():
       if (biEditorActiveTab === 'algemeen') {{
         bodyEl.innerHTML = `
           <div class="bi-editor-field">
-            <label>Bronreferentie (PPGI / SSP)</label>
-            <input type="text" value="${{esc(ov.bron_referentie)}}" oninput="updateDraftSimpleField('bron_referentie', this.value)" />
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="margin:0;">Bronreferentie (PPGI / SSP)</label>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:#0284c7; text-transform:none; cursor:pointer;">
+                <input type="checkbox" id="cascadeBronCheckbox" checked style="width:auto;" />
+                Gedeeld: wijzig mee in alle BI's van deze bundel (${{getSharedBiSiblings(termId, 'moederbundel').length}} BI's)
+              </label>
+            </div>
+            <input type="text" value="${{esc(ov.bron_referentie)}}" oninput="updateDraftSimpleField('bron_referentie', this.value, document.getElementById('cascadeBronCheckbox')?.checked)" />
           </div>
           <div class="bi-editor-field">
             <label>Beveiliging Infrabel (stuitklampen, sloten, ontspoortongen)</label>
@@ -4151,10 +4157,15 @@ def get_bi_javascript():
         bodyEl.innerHTML = `
           ${{risks.map((r, idx) => `
             <div class="bi-editor-item-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <span style="font-size:10.5px; font-weight:600; color:${{getRiskScope(r) === 'zone' ? '#0284c7' : '#64748b'}}; background:${{getRiskScope(r) === 'zone' ? '#eff6ff' : '#f1f5f9'}}; padding:2px 8px; border-radius:6px;">
+                  ${{getRiskScope(r) === 'zone' ? `Gedeeld · ${{bi.hierarchie_levels.level_3_zone.naam}} (${{getSharedBiSiblings(termId, 'zone').length}} BI's)` : 'Alleen deze BI'}}
+                </span>
+              </div>
               <div class="bi-editor-item-row">
                 <input type="text" style="flex:1;" value="${{esc(r.type)}}" placeholder="Type risico" oninput="updateDraftRisk(${{idx}}, 'type', this.value)" />
                 <input type="text" style="flex:1;" value="${{esc(r.bron)}}" placeholder="Bron (bijv. PPGI v38.0)" oninput="updateDraftRisk(${{idx}}, 'bron', this.value)" />
-                <button class="btn-ppgi-dismiss" onclick="removeDraftRisk(${{idx}})" title="Verwijder risico">🗑️</button>
+                <button class="btn-ppgi-dismiss" onclick="removeDraftRisk(${{idx}})" title="Verwijder risico">✕</button>
               </div>
               <textarea rows="2" placeholder="Omschrijving risico..." oninput="updateDraftRisk(${{idx}}, 'omschrijving', this.value)">${{esc(r.omschrijving)}}</textarea>
             </div>
@@ -4192,11 +4203,16 @@ def get_bi_javascript():
         bodyEl.innerHTML = `
           ${{contacts.map((c, idx) => `
             <div class="bi-editor-item-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                <span style="font-size:10.5px; font-weight:600; color:${{getContactScope(c) !== 'terminal' ? '#0284c7' : '#64748b'}}; background:${{getContactScope(c) !== 'terminal' ? '#eff6ff' : '#f1f5f9'}}; padding:2px 8px; border-radius:6px;">
+                  ${{getContactScope(c) === 'operator' ? `Gedeeld · Alle BI's (${{getSharedBiSiblings(termId, 'operator').length}} BI's)` : (getContactScope(c) === 'zone' ? `Gedeeld · ${{bi.hierarchie_levels.level_3_zone.naam}} (${{getSharedBiSiblings(termId, 'zone').length}} BI's)` : 'Alleen deze BI')}}
+                </span>
+              </div>
               <div class="bi-editor-item-row" style="flex-wrap:wrap;">
                 <input type="text" style="flex:1; min-width:140px;" value="${{esc(c.dienst)}}" placeholder="Dienst" oninput="updateDraftContact(${{idx}}, 'dienst', this.value)" />
                 <input type="text" style="flex:1; min-width:120px;" value="${{esc(c.rol)}}" placeholder="Rol" oninput="updateDraftContact(${{idx}}, 'rol', this.value)" />
                 <input type="text" style="flex:1; min-width:140px;" value="${{esc(c.telefoon)}}" placeholder="Telefoon of e-mail" oninput="updateDraftContact(${{idx}}, 'telefoon', this.value)" />
-                <button class="btn-ppgi-dismiss" onclick="removeDraftContact(${{idx}})">🗑️</button>
+                <button class="btn-ppgi-dismiss" onclick="removeDraftContact(${{idx}})">✕</button>
               </div>
             </div>
           `).join('')}}
@@ -4207,11 +4223,52 @@ def get_bi_javascript():
       updateBiDraftUI(termId);
     }}
 
-    function updateDraftSimpleField(field, value) {{
-      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+    function getSharedBiSiblings(termId, scope) {{
+      const curBi = rawResolvedBIs[termId];
+      if (!curBi) return [termId];
+      const allIds = Object.keys(rawResolvedBIs || {{}});
+      if (scope === 'operator') return allIds;
+      if (scope === 'zone') {{
+        const zCode = curBi.hierarchie_levels && curBi.hierarchie_levels.level_3_zone && curBi.hierarchie_levels.level_3_zone.code;
+        return allIds.filter(id => rawResolvedBIs[id]?.hierarchie_levels?.level_3_zone?.code === zCode);
+      }}
+      if (scope === 'moederbundel') {{
+        const mbCode = curBi.hierarchie_levels && curBi.hierarchie_levels.level_4_moederbundel && curBi.hierarchie_levels.level_4_moederbundel.code;
+        return allIds.filter(id => rawResolvedBIs[id]?.hierarchie_levels?.level_4_moederbundel?.code === mbCode);
+      }}
+      return [termId];
+    }}
+
+    function getContactScope(contact) {{
+      const niv = String((contact && contact.niveau) || '').toLowerCase();
+      if (niv.includes('operator') || niv.includes('niveau 1')) return 'operator';
+      if (niv.includes('seinhuis') || niv.includes('dispatch') || niv.includes('haven') || niv.includes('niveau 3')) return 'zone';
+      return 'terminal';
+    }}
+
+    function getRiskScope(risk) {{
+      const typ = String((risk && risk.type) || '').toLowerCase();
+      const brn = String((risk && risk.bron) || '').toLowerCase();
+      if (typ.includes('zonerisico') || brn.includes('niveau 3')) return 'zone';
+      return 'terminal';
+    }}
+
+    function updateDraftSimpleField(field, value, cascadeShared) {{
+      const termId = currentSelectedBiTerminalId;
+      const draft = ensureBiDraft(termId);
       draft.overrides[field] = value;
+
+      if (field === 'bron_referentie' && cascadeShared) {{
+        const siblings = getSharedBiSiblings(termId, 'moederbundel');
+        siblings.forEach(sid => {{
+          if (sid === termId) return;
+          const sDraft = ensureBiDraft(sid);
+          sDraft.overrides.bron_referentie = value;
+        }});
+      }}
+
       saveBiDraftsStore();
-      renderBiDocument(currentSelectedBiTerminalId);
+      renderBiDocument(termId);
     }}
 
     function updateDraftSectionText(key, value) {{
@@ -4235,12 +4292,25 @@ def get_bi_javascript():
     }}
 
     function updateDraftRisk(idx, field, value) {{
-      const draft = ensureBiDraft(currentSelectedBiTerminalId);
-      if (draft.overrides.specifieke_risicos[idx]) {{
-        draft.overrides.specifieke_risicos[idx][field] = value;
-        saveBiDraftsStore();
-        renderBiDocument(currentSelectedBiTerminalId);
+      const termId = currentSelectedBiTerminalId;
+      const draft = ensureBiDraft(termId);
+      const item = draft.overrides.specifieke_risicos[idx];
+      if (!item) return;
+      const prevVal = item[field];
+      const scope = getRiskScope(item);
+      item[field] = value;
+
+      if (scope === 'zone') {{
+        const siblings = getSharedBiSiblings(termId, 'zone');
+        siblings.forEach(sid => {{
+          if (sid === termId) return;
+          const sDraft = ensureBiDraft(sid);
+          const match = (sDraft.overrides.specifieke_risicos || []).find(r => getRiskScope(r) === 'zone' && r[field] === prevVal);
+          if (match) match[field] = value;
+        }});
       }}
+      saveBiDraftsStore();
+      renderBiDocument(termId);
     }}
 
     function addDraftRisk() {{
@@ -4291,28 +4361,70 @@ def get_bi_javascript():
     }}
 
     function updateDraftContact(idx, field, value) {{
-      const draft = ensureBiDraft(currentSelectedBiTerminalId);
-      if (draft.overrides.contacten_extra[idx]) {{
-        draft.overrides.contacten_extra[idx][field] = value;
-        saveBiDraftsStore();
-        renderBiDocument(currentSelectedBiTerminalId);
+      const termId = currentSelectedBiTerminalId;
+      const draft = ensureBiDraft(termId);
+      const item = draft.overrides.contacten_extra[idx];
+      if (!item) return;
+      const prevDienst = item.dienst;
+      const prevVal = item[field];
+      const scope = getContactScope(item);
+      item[field] = value;
+
+      if (scope === 'operator' || scope === 'zone') {{
+        const siblings = getSharedBiSiblings(termId, scope);
+        siblings.forEach(sid => {{
+          if (sid === termId) return;
+          const sDraft = ensureBiDraft(sid);
+          const match = (sDraft.overrides.contacten_extra || []).find(ct =>
+            getContactScope(ct) === scope && (ct.dienst === prevDienst || ct[field] === prevVal)
+          );
+          if (match) match[field] = value;
+        }});
       }}
+      saveBiDraftsStore();
+      renderBiDocument(termId);
     }}
 
     function addDraftContact() {{
-      const draft = ensureBiDraft(currentSelectedBiTerminalId);
-      draft.overrides.contacten_extra.push({{ dienst: '', rol: '', telefoon: '', niveau: 'Niveau 3: Seinhuis' }});
+      const termId = currentSelectedBiTerminalId;
+      const draft = ensureBiDraft(termId);
+      const newContact = {{ dienst: 'Nieuwe dienst', rol: 'Contact', telefoon: '', niveau: 'Niveau 3: Seinhuis' }};
+      draft.overrides.contacten_extra.push(Object.assign({{}}, newContact));
+
+      // Gedeeld niveau 3 contact meteen meenemen in alle BI's van deze zone
+      const siblings = getSharedBiSiblings(termId, 'zone');
+      siblings.forEach(sid => {{
+        if (sid === termId) return;
+        const sDraft = ensureBiDraft(sid);
+        sDraft.overrides.contacten_extra.push(Object.assign({{}}, newContact));
+      }});
+
       saveBiDraftsStore();
       renderBiEditor();
-      renderBiDocument(currentSelectedBiTerminalId);
+      renderBiDocument(termId);
     }}
 
     function removeDraftContact(idx) {{
-      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      const termId = currentSelectedBiTerminalId;
+      const draft = ensureBiDraft(termId);
+      const item = draft.overrides.contacten_extra[idx];
+      if (!item) return;
+      const scope = getContactScope(item);
       draft.overrides.contacten_extra.splice(idx, 1);
+
+      if (scope === 'operator' || scope === 'zone') {{
+        const siblings = getSharedBiSiblings(termId, scope);
+        siblings.forEach(sid => {{
+          if (sid === termId) return;
+          const sDraft = ensureBiDraft(sid);
+          sDraft.overrides.contacten_extra = (sDraft.overrides.contacten_extra || []).filter(ct =>
+            !(getContactScope(ct) === scope && ct.dienst === item.dienst && ct.telefoon === item.telefoon)
+          );
+        }});
+      }}
       saveBiDraftsStore();
       renderBiEditor();
-      renderBiDocument(currentSelectedBiTerminalId);
+      renderBiDocument(termId);
     }}
 
     function discardBiDraft() {{
@@ -4447,11 +4559,47 @@ def get_bi_javascript():
       renderBiDocument(termId);
       renderPpgiProposals();
 
+      // Publiceer ook eventuele gedeelde zuster-BI concepten in dezelfde zone/bundel mee
+      let extraPublishedCount = 0;
+      const otherDraftIds = Object.keys(biDraftsStore || {{}}).filter(id => id !== termId);
+      for (const sid of otherDraftIds) {{
+        const sDiffs = computeBiDraftDiffs(sid);
+        if (sDiffs.length > 0) {{
+          const sBi = getResolvedBiForTerminal(sid);
+          const sDraft = biDraftsStore[sid];
+          const sCurVer = parseFloat(String(sBi.metadata.huidige_versie).replace(/[^0-9.]/g, '')) || 1.0;
+          const sNewVer = (sCurVer + 0.1).toFixed(1);
+          const sVersions = sBi.versiebeheer ? JSON.parse(JSON.stringify(sBi.versiebeheer)) : [];
+          sVersions.push({{
+            "versie": sNewVer,
+            "datum": formattedDate,
+            "wijziging": `Gedeelde update via ${{bi.metadata.terminal_naam}}: ${{sDiffs.join(' | ')}}`
+          }});
+          const sRecord = {{
+            "huidige_versie": sNewVer,
+            "versie_datum": formattedDate,
+            "auteurs": newAuthor,
+            "overrides": JSON.parse(JSON.stringify(sDraft.overrides)),
+            "versiebeheer": sVersions
+          }};
+          customVersionsStore[sid] = sRecord;
+          delete biDraftsStore[sid];
+          extraPublishedCount++;
+          pushPublishedBiToSupabase(sid, sBi, sRecord);
+        }}
+      }}
+      if (extraPublishedCount > 0) {{
+        saveBiDraftsStore();
+        try {{ localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore)); }} catch(e) {{}}
+      }}
+      populateBiSelectDropdown(true);
+
       const syncedCloud = await pushPublishedBiToSupabase(termId, bi, record);
+      const extraMsg = extraPublishedCount > 0 ? ` (+ ${{extraPublishedCount}} gedeelde BI's bijgewerkt)` : '';
       showToast(
         syncedCloud
-          ? `🚀 Versie v${{newVer}} gepubliceerd, opgelijst in Hoofdstuk 8 én gesynchroniseerd met Supabase!`
-          : `🚀 Versie v${{newVer}} gepubliceerd en wijzigingen opgelijst in Hoofdstuk 1.4 & 8!`,
+          ? `Versie v${{newVer}} gepubliceerd${{extraMsg}} en gesynchroniseerd met Supabase.`
+          : `Versie v${{newVer}} gepubliceerd${{extraMsg}} en opgelijst in Hoofdstuk 1.4 & 8.`,
         'success'
       );
     }}
