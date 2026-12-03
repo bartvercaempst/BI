@@ -10590,7 +10590,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       let fullText = '';
-      const maxPages = Math.min(pdf.numPages, 80);
+      const maxPages = Math.min(pdf.numPages, 250);
       for (let i = 1; i <= maxPages; i++) {
         const page = await pdf.getPage(i);
         const tc = await page.getTextContent();
@@ -10685,25 +10685,49 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       const apiKey = String(cfg.apiKey || '').trim();
       if (!apiKey) throw new Error('Geen API-sleutel ingevuld.');
 
-      const biDigest = zoneBis.map(b => ({
-        terminal_id: b.terminal_id,
-        naam: b.metadata.terminal_naam,
-        huidige_versie: b.metadata.huidige_versie,
-        bron_referentie: b.metadata.bron_referentie,
-        beveiliging: (b.infrastructuur && b.infrastructuur.beveiliging_infrabel) || '',
-        bedieningstijden: (b.plaatselijke_regelgeving && b.plaatselijke_regelgeving.bedieningstijden) || '',
-        risicos: (b.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift').map(r => r.omschrijving).slice(0, 6),
-        contacten: (b.contactpersonen && b.contactpersonen.realtime || []).map(c => `${c.dienst}: ${c.telefoon}`).slice(0, 8)
-      }));
+      const biDigest = zoneBis.map(b => {
+        const termSporen = (b.installaties && b.installaties.terminal && Array.isArray(b.installaties.terminal.sporen))
+          ? b.installaties.terminal.sporen.map(s => `${s.spoor} (LTL:${s.ltl||'-'}, LOL:${s.lol||'-'}, helling:${s.helling||'-'}, bov:${s.bovenleiding||'-'})`).slice(0, 20)
+          : [];
+        const procSamenvatting = b.procedures
+          ? Object.entries(b.procedures).map(([k, arr]) => Array.isArray(arr) ? `${k}: ${arr.map(x => x.titel || '').filter(Boolean).join(' > ')}` : '').filter(Boolean).slice(0, 4)
+          : [];
+        return {
+          terminal_id: b.terminal_id,
+          naam: b.metadata.terminal_naam,
+          moederbundel: (b.hierarchie_levels && b.hierarchie_levels.level_4_moederbundel && b.hierarchie_levels.level_4_moederbundel.naam) || '',
+          huidige_versie: b.metadata.huidige_versie,
+          bron_referentie: b.metadata.bron_referentie,
+          beveiliging: (b.infrastructuur && b.infrastructuur.beveiliging_infrabel) || '',
+          bedieningstijden: (b.plaatselijke_regelgeving && b.plaatselijke_regelgeving.bedieningstijden) || '',
+          sporen: termSporen,
+          procedures: procSamenvatting,
+          risicos: (b.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift').map(r => r.omschrijving).slice(0, 12),
+          contacten: (b.contactpersonen && b.contactpersonen.realtime || []).map(c => `${c.dienst}: ${c.telefoon}`).slice(0, 12)
+        };
+      });
+
+      const MAX_PPGI_CHARS = 250000;
+      const ppgiPayload = ppgiText.slice(0, MAX_PPGI_CHARS);
+      const isTruncated = ppgiText.length > MAX_PPGI_CHARS;
 
       const prompt = `Je bent een spoorwegveiligheidsexpert voor DB Cargo Belgium.
-Vergelijk onderstaande nieuwe Infrabel PPGI ("${fileName}") voor zone "${zoneObj.naam}" met de recentste Bedieningsinstructies (BI's) die onder deze zone vallen.
+Vergelijk de VOLLEDIGE nieuwe Infrabel PPGI ("${fileName}", ${uploadedPpgiState.pageCount || '?'} pagina's${isTruncated ? ', ingekort op 250.000 tekens' : ''}) voor zone "${zoneObj.naam}" grondig van pagina 1 t.e.m. de laatste pagina met alle recentste Bedieningsinstructies (BI's) in deze zone.
+
+CONTROLEER SYSTEMATISCH OP ALLE CONCRETE AFWIJKINGEN:
+1. PPGI-versienummer, datum of referentie t.o.v. bron_referentie van de BI's.
+2. Spoornummers, nuttige lengtes (LTL/LOL), hellingen, bovenleiding of doodsporen die afwijken of nieuw/geschrapt zijn.
+3. Snelheidsbeperkingen, overwegen (OW), stuitklampen, ontspoortongen, siemenssloten, sleutels of immobilisatievoorschriften.
+4. Contactgegevens, telefoonnummers, Infrabel-mailboxen of bedieningstijden.
+5. Specifieke veiligheidsclausules, verbodsbepalingen of gewijzigde aanvoer-/afvoer-/rangeerprocedures per terminal of moederbundel.
+
+Rapporteer ELK reëel inhoudelijk verschil (zowel op zoneniveau als per specifieke terminal), maar verzin geen verschillen en vermeld geen zaken die inhoudelijk al exact in de BI staan. Vermeld steeds de exacte paginareferentie uit de PPGI (--- PAGINA X ---).
 
 RECENTSTE BI's IN DEZE ZONE (JSON):
 ${JSON.stringify(biDigest)}
 
-INHOUD NIEUWE PPGI (fragment, max 28000 tekens):
-${ppgiText.slice(0, 28000)}
+VOLLEDIGE INHOUD NIEUWE PPGI:
+${ppgiPayload}
 
 Geef UITSLUITEND een geldig JSON-object terug met structuur:
 {
@@ -10712,7 +10736,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       "id": "AI-PPGI-001",
       "titel": "Korte duidelijke titel van het verschil",
       "urgentie": "HOOG" | "MEDIUM" | "INFO",
-      "bron_sectie": "Rubriek / Pagina uit de PPGI",
+      "bron_sectie": "Rubriek / Pagina uit de PPGI (bv. Pagina 14 - Bundel X)",
       "target_terminals": ["terminal_id1"],
       "doel_veld": "risico" | "beveiliging" | "bron_referentie" | "contact" | "procedure_aanvoer" | "bedieningstijden",
       "huidige_waarde_bi": "Wat er nu in de BI('s) staat",
