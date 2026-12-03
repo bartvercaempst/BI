@@ -10038,66 +10038,74 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       window.print();
     }
 
-    // Modal: Master Data Inspection (Levels 1 to 4)
+    // Modal: Master Data Inspection (Levels 1 to 4 — Clean Light Enterprise Layout)
     function openMasterDataModal(levelKey) {
       const modal = document.getElementById('masterDataModal');
       const title = document.getElementById('masterDataModalTitle');
       const body = document.getElementById('masterDataModalBody');
 
+      const boxStyle = 'background:#f8fafc; padding:14px 16px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:16px; color:#0f172a; font-size:13px; line-height:1.6;';
+      const h4Style = 'color:#0f172a; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 8px 0;';
+      const ulStyle = 'padding-left:20px; line-height:1.65; color:#334155; font-size:13px; margin-bottom:12px;';
+      const tblStyle = 'width:100%; border-collapse:collapse; font-size:12.5px; margin-top:4px;';
+      const thStyle = 'text-align:left; padding:8px 10px; background:#f1f5f9; color:#0f172a; border:1px solid #e2e8f0; font-weight:600;';
+      const tdStyle = 'padding:8px 10px; border:1px solid #e2e8f0; color:#334155; background:#ffffff;';
+      const codeStyle = 'background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:4px; font-family:Consolas,monospace; font-size:12px;';
+
       let contentHtml = '';
 
       if (levelKey === 'operator' || !levelKey) {
         const op = rawHierarchicalLevels.operator;
-        title.innerHTML = `🏢 Niveau 1: Bedrijf / Operator (${op.naam})`;
+        title.textContent = `Niveau 1 · Operator (${op.naam})`;
         contentHtml = `
-          <div style="background:#1e293b; padding:14px; border-radius:8px; border:1px solid #334155; margin-bottom:14px;">
-            <p><strong>Doel:</strong> ${op.doel}</p>
-            <p style="margin-top:6px;"><strong>Autorisatie:</strong> ${op.autorisatie_functionaris} (${op.goedkeuring_systeem})</p>
-            <p style="margin-top:6px;"><strong>Gebruikersgroep:</strong> ${op.gebruikersgroep}</p>
+          <div style="${boxStyle}">
+            <div><strong>Doel:</strong> ${op.doel}</div>
+            <div style="margin-top:6px;"><strong>Autorisatie:</strong> ${op.autorisatie_functionaris} (${op.goedkeuring_systeem})</div>
+            <div style="margin-top:6px;"><strong>Gebruikersgroep:</strong> ${op.gebruikersgroep}</div>
           </div>
-          <h4 style="color:#38bdf8; font-size:13px; font-weight:800; margin: 10px 0;">Algemene Bedrijfsvoorschriften (Cascaderen naar ELKE BI):</h4>
-          <ul style="padding-left:20px; line-height:1.6; color:#cbd5e1; font-size:13px;">
+          <h4 style="${h4Style}">Algemene Bedrijfsvoorschriften (Alle BI's)</h4>
+          <ul style="${ulStyle}">
             ${op.algemene_veiligheidsregels.map(r => `<li>${r}</li>`).join('')}
           </ul>
-          <h4 style="color:#ef4444; font-size:13px; font-weight:800; margin: 14px 0 6px 0;">Landelijke Noodcentrales & Dispatch:</h4>
-          <table class="bi-table">
-            <thead><tr><th>Dienst</th><th>Rol</th><th>Nummer</th></tr></thead>
+          <h4 style="${h4Style} color:#b91c1c;">Landelijke Noodcentrales &amp; Dispatch</h4>
+          <table style="${tblStyle}">
+            <thead><tr><th style="${thStyle}">Dienst</th><th style="${thStyle}">Rol</th><th style="${thStyle}">Contact</th></tr></thead>
             <tbody>
-              ${op.noodcontacten.map(n => `<tr><td><strong>${n.dienst}</strong></td><td>${n.rol}</td><td><code>${n.telefoon}</code></td></tr>`).join('')}
+              ${op.noodcontacten.map(n => `<tr><td style="${tdStyle}"><strong>${n.dienst}</strong></td><td style="${tdStyle}">${n.rol}</td><td style="${tdStyle}"><span style="${codeStyle}">${n.telefoon}</span></td></tr>`).join('')}
             </tbody>
           </table>
         `;
       } else if (levelKey === 'regio') {
         const reg = rawHierarchicalLevels.regio.west_vlaanderen;
-        title.innerHTML = `🗺️ Niveau 2: Regio (${reg.naam} — Testregio België)`;
+        title.textContent = `Niveau 2 · Regio (${reg.naam})`;
         contentHtml = `
-          <div style="background:#1e293b; padding:14px; border-radius:8px; border:1px solid #334155; margin-bottom:14px;">
-            <p><strong>Infrabel District:</strong> ${reg.infrabel_district}</p>
-            <p style="margin-top:6px;"><strong>Permanentie I-TO:</strong> ${reg.permanentie_ito}</p>
-            <p style="margin-top:6px;"><strong>Traffic Officer Area NW:</strong> ${reg.traffic_officer_nw}</p>
-            <p style="margin-top:6px;"><strong>SSP Zone:</strong> ${reg.ssp_zone}</p>
+          <div style="${boxStyle}">
+            <div><strong>Infrabel District:</strong> ${reg.infrabel_district}</div>
+            <div style="margin-top:6px;"><strong>Permanentie I-TO:</strong> ${reg.permanentie_ito}</div>
+            <div style="margin-top:6px;"><strong>Traffic Officer Area NW:</strong> ${reg.traffic_officer_nw}</div>
+            <div style="margin-top:6px;"><strong>SSP Zone:</strong> ${reg.ssp_zone}</div>
           </div>
-          <p style="font-size:13px; color:#94a3b8; line-height:1.5;">Regio West-Vlaanderen fungeert als pilootregio; deze structuur schaalt 1-op-1 uit naar alle overige Belgische regio's (Antwerpen, Oost-Vlaanderen, Henegouwen, Luik, Limburg).</p>
+          <p style="font-size:13px; color:#475569; line-height:1.55;">Regio West-Vlaanderen fungeert als pilootregio; deze structuur schaalt 1-op-1 uit naar alle overige Belgische regio's (Antwerpen, Oost-Vlaanderen, Henegouwen, Luik, Limburg).</p>
         `;
       } else if (levelKey === 'zone') {
         const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
         const zId = bi.hierarchie_levels.level_3_zone.code || 'zeebrugge';
         const z = rawHierarchicalLevels.zones[zId] || rawHierarchicalLevels.zones['zeebrugge'];
-        title.innerHTML = `⚓ Niveau 3: Zone / Hub (${z.naam})`;
+        title.textContent = `Niveau 3 · ${z.naam}`;
         contentHtml = `
-          <div style="background:#1e293b; padding:14px; border-radius:8px; border:1px solid #334155; margin-bottom:14px;">
-            <p><strong>Centraal Seinhuis:</strong> ${z.centraal_seinhuis}</p>
-            ${z.havenautoriteit ? `<p style="margin-top:6px;"><strong>Havenkapiteinsdienst:</strong> ${z.havenautoriteit.naam} (${z.havenautoriteit.telefoon}) • VHF: ${z.havenautoriteit.vhf_kanalen}</p>` : ''}
+          <div style="${boxStyle}">
+            <div><strong>Centraal Seinhuis:</strong> ${z.centraal_seinhuis}</div>
+            ${z.havenautoriteit ? `<div style="margin-top:6px;"><strong>Havenkapiteinsdienst:</strong> ${z.havenautoriteit.naam} (${z.havenautoriteit.telefoon}) · VHF: ${z.havenautoriteit.vhf_kanalen}</div>` : ''}
           </div>
-          <h4 style="color:#38bdf8; font-size:13px; font-weight:800; margin:10px 0;">Seinhuis Contactpersonen:</h4>
-          <table class="bi-table">
-            <thead><tr><th>Functie</th><th>Rol</th><th>Contact</th></tr></thead>
+          <h4 style="${h4Style}">Seinhuis Contactpersonen</h4>
+          <table style="${tblStyle}">
+            <thead><tr><th style="${thStyle}">Functie</th><th style="${thStyle}">Rol</th><th style="${thStyle}">Contact</th></tr></thead>
             <tbody>
-              ${z.seinhuis_contacten.map(c => `<tr><td><strong>${c.dienst}</strong></td><td>${c.rol}</td><td><code>${c.telefoon}</code></td></tr>`).join('')}
+              ${z.seinhuis_contacten.map(c => `<tr><td style="${tdStyle}"><strong>${c.dienst}</strong></td><td style="${tdStyle}">${c.rol}</td><td style="${tdStyle}"><span style="${codeStyle}">${c.telefoon}</span></td></tr>`).join('')}
             </tbody>
           </table>
-          <h4 style="color:#f59e0b; font-size:13px; font-weight:800; margin:14px 0 6px 0;">Specifieke Zonerisico's:</h4>
-          <ul style="padding-left:20px; line-height:1.6; color:#cbd5e1; font-size:13px;">
+          <h4 style="${h4Style}">Specifieke Zonerisico's</h4>
+          <ul style="${ulStyle}">
             ${z.zone_risicos.map(r => `<li>${r}</li>`).join('')}
           </ul>
         `;
@@ -10105,22 +10113,22 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
         const mbId = bi.hierarchie_levels.level_4_moederbundel.code || 'ramskapelle';
         const mb = rawHierarchicalLevels.moederbundels[mbId] || rawHierarchicalLevels.moederbundels['ramskapelle'];
-        title.innerHTML = `🟡 Niveau 4: Moederbundel (${mb.naam})`;
+        title.textContent = `Niveau 4 · ${mb.naam}`;
         contentHtml = `
-          <div style="background:#1e293b; padding:14px; border-radius:8px; border:1px solid #334155; margin-bottom:14px;">
-            <p><strong>Infrabel PPGI Referentie:</strong> ${mb.ppgi_referentie}</p>
-            <p style="margin-top:6px;"><strong>SSP Referentie:</strong> ${mb.ssp_referentie}</p>
-            <p style="margin-top:6px;"><strong>Beseind:</strong> ${mb.beseind ? 'Ja (met stopseinen en dwergseinen)' : 'Nee'}</p>
-            <p style="margin-top:6px;"><strong>Bovenleiding:</strong> ${mb.bovenleiding_info}</p>
-            <p style="margin-top:6px;"><strong>Tankinstallatie:</strong> ${mb.tankinstallatie}</p>
-            <p style="margin-top:6px;"><strong>Cameratoezicht:</strong> ${mb.cameras}</p>
+          <div style="${boxStyle}">
+            <div><strong>Infrabel PPGI Referentie:</strong> ${mb.ppgi_referentie}</div>
+            <div style="margin-top:6px;"><strong>SSP Referentie:</strong> ${mb.ssp_referentie}</div>
+            <div style="margin-top:6px;"><strong>Beseind:</strong> ${mb.beseind ? 'Ja (met stopseinen en dwergseinen)' : 'Nee'}</div>
+            <div style="margin-top:6px;"><strong>Bovenleiding:</strong> ${mb.bovenleiding_info}</div>
+            <div style="margin-top:6px;"><strong>Tankinstallatie:</strong> ${mb.tankinstallatie}</div>
+            <div style="margin-top:6px;"><strong>Cameratoezicht:</strong> ${mb.cameras}</div>
           </div>
           ${mb.bundel_sporen && mb.bundel_sporen.length > 0 ? `
-            <h4 style="color:#38bdf8; font-size:13px; font-weight:800; margin:10px 0;">Bundelsporen & Beveiliging:</h4>
-            <table class="bi-table">
-              <thead><tr><th>Spoor</th><th>Type</th><th>Beveiliging</th></tr></thead>
+            <h4 style="${h4Style}">Bundelsporen &amp; Beveiliging</h4>
+            <table style="${tblStyle}">
+              <thead><tr><th style="${thStyle}">Spoor</th><th style="${thStyle}">Type</th><th style="${thStyle}">Beveiliging</th></tr></thead>
               <tbody>
-                ${mb.bundel_sporen.map(s => `<tr><td><strong>${s.spoor}</strong></td><td>${s.type}</td><td><code>${s.beveiliging}</code></td></tr>`).join('')}
+                ${mb.bundel_sporen.map(s => `<tr><td style="${tdStyle}"><strong>${s.spoor}</strong></td><td style="${tdStyle}">${s.type}</td><td style="${tdStyle}"><span style="${codeStyle}">${s.beveiliging || s.lengte || '-'}</span></td></tr>`).join('')}
               </tbody>
             </table>
           ` : ''}
