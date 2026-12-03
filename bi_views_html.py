@@ -1428,14 +1428,13 @@ def get_bi_html_markup(locations):
         </div>
       </div>
 
-      <!-- Concept-wijzigingen Balk (alleen zichtbaar wanneer er ongepubliceerde wijzigingen zijn) -->
+      <!-- Concept-wijzigingen Balk (alleen zichtbaar wanneer er ongepubliceerde concept-wijzigingen zijn) -->
       <div class="bi-draft-banner bi-app-only" id="biDraftBanner">
         <div>
-          <strong>📝 Concept actief:</strong> <span id="biDraftBannerText">Er staan wijzigingen klaar om te publiceren.</span>
+          <strong>📝 Concept bewaard (nog niet gepubliceerd):</strong> <span id="biDraftBannerText">Wijzigingen zijn lokaal bewaard. Klik pas op 'Publiceren' als alle aanpassingen klaar zijn.</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-bi-secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleBiEditor(true)">✏️ Aanpassen</button>
-          <button class="btn-bi-primary" style="padding:5px 12px; font-size:12px;" onclick="openNewVersionModal()">🚀 Publiceren</button>
+          <button class="btn-bi-secondary" style="padding:5px 10px; font-size:12px;" onclick="switchMainTab('ppgi')">← Meer PPGI-voorstellen</button>
           <button class="btn-ppgi-dismiss" style="padding:5px 10px; font-size:12px;" onclick="discardBiDraft()">Verwijder concept</button>
         </div>
       </div>
@@ -1461,8 +1460,7 @@ def get_bi_html_markup(locations):
         <div class="bi-editor-footer">
           <span style="font-size:12px; color:#94a3b8;" id="biEditorDiffSummary">Geen openstaande wijzigingen</span>
           <div style="display:flex; gap:8px;">
-            <button class="btn-bi-secondary" onclick="toggleBiEditor(false)">👁️ Bekijk Voorbeeld</button>
-            <button class="btn-bi-primary" onclick="openNewVersionModal()">🚀 Publiceren als Nieuwe Versie</button>
+            <button class="btn-bi-secondary" onclick="toggleBiEditor(false)">✓ Sluit editor (concept blijft bewaard)</button>
           </div>
         </div>
       </div>
@@ -3048,7 +3046,7 @@ def get_bi_javascript():
         banner.classList.toggle('active', diffs.length > 0);
       }}
       if (bannerTxt && diffs.length > 0) {{
-        bannerTxt.textContent = `${{diffs.length}} aanpassing${{diffs.length === 1 ? '' : 'en'}} klaar om te publiceren (automatisch opgelijst in changelog).`;
+        bannerTxt.textContent = `${{diffs.length}} wijziging${{diffs.length === 1 ? '' : 'en'}} bewaard als concept. Ga gerust verder met aanpassen en klik op '🚀 Publiceren' zodra alles klaar is.`;
       }}
       if (editorSum) {{
         editorSum.textContent = diffs.length > 0
