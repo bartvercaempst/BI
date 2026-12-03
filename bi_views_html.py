@@ -5218,9 +5218,9 @@ def get_bi_javascript():
         badge.style.display = diffs.length > 0 ? 'inline-block' : 'none';
       }}
       if (banner) {{
-        banner.classList.toggle('active', diffs.length > 0 || allDraftIds.length > 0);
+        banner.classList.toggle('active', diffs.length > 0);
       }}
-      if (bannerTxt && (diffs.length > 0 || allDraftIds.length > 0)) {{
+      if (bannerTxt && diffs.length > 0) {{
         if (allDraftIds.length > 1) {{
           const activeDraftIds = allDraftIds.filter(id => getBiLifecycleStatus(id) === 'active');
           const designDraftIds = allDraftIds.filter(id => getBiLifecycleStatus(id) !== 'active');
@@ -5798,18 +5798,8 @@ def get_bi_javascript():
         }} catch(e) {{}}
       }}
 
-      // Verwijder concept na publiceren
+      // Verwijder concept van huidige BI na publiceren
       delete biDraftsStore[termId];
-      saveBiDraftsStore();
-      toggleBiEditor(false);
-
-      try {{
-        localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore));
-      }} catch(e) {{}}
-
-      closeNewVersionModal();
-      renderBiDocument(termId);
-      renderPpgiProposals();
 
       // Publiceer ook eventuele andere ACTIEVE BI-concepten mee (niet-actieve conceptontwerpen blijven in Opmaak!)
       let extraPublishedCount = 0;
@@ -5841,11 +5831,17 @@ def get_bi_javascript():
           pushPublishedBiToSupabase(sid, sBi, sRecord);
         }}
       }}
-      if (extraPublishedCount > 0) {{
-        saveBiDraftsStore();
-        try {{ localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore)); }} catch(e) {{}}
-      }}
+
+      saveBiDraftsStore();
+      try {{
+        localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore));
+      }} catch(e) {{}}
+
+      closeNewVersionModal();
+      toggleBiEditor(false);
       populateBiSelectDropdown(true);
+      renderBiDocument(termId);
+      renderPpgiProposals();
 
       const syncedCloud = await pushPublishedBiToSupabase(termId, bi, record);
       const extraMsg = extraPublishedCount > 0 ? ` (+ ${{extraPublishedCount}} gedeelde BI's bijgewerkt)` : '';
