@@ -11931,20 +11931,35 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       const activeProp = allProps.find(p => p.id === selectedPpgiPropId) || allProps[0];
       if (detailPane && activeProp) {
         const isApplied = !!appliedProposalsStore[activeProp.id];
-        const targets = activeProp.target_terminals || ['cro_brit'];
+        const targets = Array.from(new Set((activeProp.target_terminals || ['cro_brit']).filter(Boolean)));
         const firstTarget = targets[0] || 'cro_brit';
         const activeTargets = targets.filter(tid => getBiLifecycleStatus(tid) === 'active');
         const designTargets = targets.filter(tid => getBiLifecycleStatus(tid) !== 'active');
-        const renderTargetChip = (tid, isDesign) => {
-          const b = rawResolvedBIs[tid];
+
+        const renderImpactRow = (tid, isDesign) => {
+          const b = getResolvedBiForTerminal(tid);
           const nm = b ? b.metadata.terminal_naam : tid;
-          if (isDesign) {
-            return `<span class="ppgi-target-chip" style="background:#fffbeb !important; border-color:#fcd34d !important; color:#92400e !important;" title="Nog geen actieve BI — enkel het conceptontwerp wordt bijgewerkt">${nm} <em style="font-style:normal; opacity:0.85;">(Ontwerp)</em></span>`;
-          }
-          return `<span class="ppgi-target-chip" style="background:#ecfdf5 !important; border-color:#a7f3d0 !important; color:#065f46 !important;" title="Actieve BI">${nm}</span>`;
+          const curVer = b && b.metadata ? (b.metadata.huidige_versie || '1.0') : '1.0';
+          const nextVer = (parseFloat(String(curVer).replace(/[^0-9.]/g, '')) + 0.1).toFixed(1);
+          const dotColor = isDesign ? '#d97706' : '#059669';
+          const badgeStyle = isDesign
+            ? 'background:#fffbeb; color:#92400e; border:1px solid #fcd34d;'
+            : 'background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;';
+          const badgeText = isDesign ? 'Conceptontwerp' : `v${curVer} → v${nextVer}`;
+          const subAction = isDesign ? 'Ontwerp wordt bijgewerkt' : 'Actieve BI';
+          return `
+            <div onclick="openBiFromPpgiImpact('${tid}')" title="Klik om BI ${nm} te bekijken" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:7px 10px; border-bottom:1px solid rgba(15,23,42,0.06); cursor:pointer; background:#ffffff; transition:background 0.12s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='#ffffff'">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <span style="width:7px; height:7px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
+                <span style="font-size:12.5px; font-weight:600; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nm}</span>
+                <span style="font-size:11px; color:#64748b;">· ${subAction}</span>
+              </div>
+              <span style="font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; flex-shrink:0; ${badgeStyle}">${badgeText}</span>
+            </div>
+          `;
         };
-        const orderedChips = activeTargets.map(t => renderTargetChip(t, false)).concat(designTargets.map(t => renderTargetChip(t, true)));
-        const targetChipsHtml = orderedChips.slice(0, 10).join('') + (orderedChips.length > 10 ? `<span class="ppgi-target-chip">+${orderedChips.length - 10} meer</span>` : '');
+
+        const impactedRowsHtml = activeTargets.map(t => renderImpactRow(t, false)).concat(designTargets.map(t => renderImpactRow(t, true))).join('');
         const impactNote = (activeTargets.length > 0 && designTargets.length > 0)
           ? `${activeTargets.length} actieve BI${activeTargets.length === 1 ? '' : "'s"} · ${designTargets.length} conceptontwerp${designTargets.length === 1 ? '' : 'en'}`
           : (designTargets.length > 0 ? `${designTargets.length} conceptontwerp${designTargets.length === 1 ? '' : 'en'} (nog niet actief)` : `${activeTargets.length} actieve BI${activeTargets.length === 1 ? '' : "'s"}`);
@@ -11957,11 +11972,6 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
                 <div style="font-size:12px; color:#64748b; margin-top:4px;">${activeProp.bron_document} · ${activeProp.bron_sectie}</div>
               </div>
               <span class="badge-urgency badge-urgency-${activeProp.urgentie_badge || 'warning'}" style="font-size:11px; padding:3px 10px; border-radius:12px;">${activeProp.urgentie}</span>
-            </div>
-
-            <div class="ppgi-target-chips" style="margin-top:0;">
-              <span style="font-size:11.5px; color:#64748b; font-weight:600;">Impact (${impactNote}):</span>
-              ${targetChipsHtml}
             </div>
 
             <div class="ppgi-diff-grid">
@@ -11979,21 +11989,60 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
               <strong>Toelichting:</strong> ${activeProp.motivering}
             </div>
 
+            <!-- Volledige oplijsting van alle geïmpacteerde BI's -->
+            <div style="border:1px solid rgba(15,23,42,0.1); border-radius:10px; overflow:hidden;">
+              <div style="background:#f8fafc; padding:8px 12px; border-bottom:1px solid rgba(15,23,42,0.08); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:12px; font-weight:600; color:#0f172a;">Geïmpacteerde BI's (${targets.length})</span>
+                <span style="font-size:11.5px; color:#64748b;">${impactNote}</span>
+              </div>
+              <div style="max-height:210px; overflow-y:auto;">
+                ${impactedRowsHtml}
+              </div>
+            </div>
+
             <div style="padding-top:14px; border-top:1px solid rgba(15,23,42,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <span style="font-size:12px; color:#64748b;">${isApplied ? 'Reeds gepubliceerd in BI' : 'Wordt bewaard als concept (nog niet gepubliceerd)'}</span>
-              <div style="display:flex; gap:8px;">
+              <span style="font-size:12px; color:#64748b;">${isApplied ? 'Reeds gepubliceerd in BI' : (activeTargets.length > 0 ? 'Kies om direct te publiceren of eerst in concept na te kijken' : 'Alleen conceptontwerp(en) — wordt niet als actieve BI gepubliceerd')}</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 ${ppgiListMode === 'archive' ? `
                   <button class="btn-ppgi-dismiss" onclick="clearPpgiArchive()">Wis archief</button>
                   <span style="font-size:12px; font-weight:600; color:#047857; background:#ecfdf5; padding:6px 12px; border-radius:8px; border:1px solid #a7f3d0;">Gearchiveerd ${activeProp.published_version ? '(v' + activeProp.published_version + ')' : ''}</span>
                 ` : `
                   <button class="btn-ppgi-dismiss" onclick="archivePpgiProposal('${activeProp.id}')">Archiveer</button>
-                  <button class="btn-ppgi-apply" onclick="adoptProposalToBiEditor('${activeProp.id}', '${firstTarget}')">${targets.length > 1 ? `Naar concept (${targets.length} BI's) →` : 'Naar concept →'}</button>
+                  <button class="btn-bi-secondary" onclick="adoptProposalToBiEditor('${activeProp.id}', '${firstTarget}')">Naar concept</button>
+                  ${activeTargets.length > 0 ? `
+                    <button class="btn-bi-primary" onclick="publishPpgiProposalDirectly('${activeProp.id}')">Publiceer wijziging (${activeTargets.length} BI${activeTargets.length === 1 ? '' : "'s"})</button>
+                  ` : `
+                    <button class="btn-bi-primary" onclick="adoptProposalToBiEditor('${activeProp.id}', '${firstTarget}')">Ontwerp bijwerken (${designTargets.length})</button>
+                  `}
                 `}
               </div>
             </div>
           </div>
         `;
       }
+    }
+
+    function openBiFromPpgiImpact(termId) {
+      if (!termId) return;
+      currentSelectedBiTerminalId = termId;
+      switchMainTab('bi');
+    }
+
+    function publishPpgiProposalDirectly(propId) {
+      const allProps = getCurrentPpgiProposalsList();
+      const prop = allProps.find(p => p.id === propId);
+      if (!prop) return;
+
+      const { validTargets } = applySingleProposalToDrafts(prop);
+      saveBiDraftsStore();
+
+      const activeTargets = validTargets.filter(tid => getBiLifecycleStatus(tid) === 'active');
+      const primaryTermId = activeTargets[0] || validTargets[0] || 'cro_brit';
+
+      currentSelectedBiTerminalId = primaryTermId;
+      switchMainTab('bi');
+      populateBiSelectDropdown(true);
+      openNewVersionModal();
     }
 
     function dismissPpgiProposal(propId) {
