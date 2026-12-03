@@ -4520,21 +4520,26 @@ def get_bi_javascript():
       const genModels = models
         .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map(m => String(m.name || '').replace(/^models\//, ''))
-        .filter(name => /^gemini/i.test(name) && !/(embedding|imagen|veo|tts|audio|robotics|aqa|bison|gecko|image-generation|live|native-audio|computer-use)/i.test(name));
+        .filter(name => /^gemini/i.test(name) && !/(embedding|imagen|veo|tts|audio|robotics|aqa|bison|gecko|image|live|computer-use|deep-research|customtools|banana)/i.test(name));
 
-      // Rangschik: nieuwste stabiele/flash modellen eerst, dan pro, dan overige
+      // Rangschik: stabiele Flash/Hydrogen tekstmodellen (met ruime free-tier quota) eerst
       const scoreModel = (m) => {{
         const low = m.toLowerCase();
         let s = 0;
-        if (low.includes('gemini-4')) s += 400;
+        if (low === 'gemini-2.5-flash') s += 500;
+        else if (low === 'gemini-flash-latest') s += 480;
+        else if (low === 'gemini-2.5-flash-lite') s += 460;
+        else if (low === 'gemini-4-hydrogen') s += 450;
+        else if (low === 'gemini-3.8-flash') s += 440;
+        else if (low.includes('gemini-3') && low.includes('flash')) s += 420;
+        else if (low.includes('gemini-2.5') && low.includes('flash')) s += 400;
+        else if (low.includes('gemini-2.0') && low.includes('flash')) s += 350;
+        else if (low.includes('gemini-4')) s += 320;
         else if (low.includes('gemini-3')) s += 300;
-        else if (low.includes('gemini-2.5')) s += 250;
-        else if (low.includes('gemini-2.0')) s += 150;
-        else if (low.includes('flash-latest')) s += 260;
+        else if (low.includes('gemini-2.5')) s += 260;
         else if (low.includes('pro-latest')) s += 220;
-        if (low.includes('hydrogen') || low.includes('flash')) s += 40;
-        if (low.includes('lite')) s -= 10;
-        if (low.includes('preview') || low.includes('exp')) s -= 15;
+        if (low.includes('flash')) s += 30;
+        if (low.includes('preview') || low.includes('exp')) s -= 40;
         return s;
       }};
       return Array.from(new Set(genModels)).sort((a, b) => scoreModel(b) - scoreModel(a));
@@ -5796,8 +5801,8 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           'gemini-4-hydrogen'
         ].filter(Boolean)));
       }}
-      // Probeer maximaal de top 5 beschikbare modellen
-      candidateModels = candidateModels.slice(0, 5);
+      // Probeer maximaal de top 8 beschikbare tekstmodellen (slaat automatisch modellen zonder free-tier quota over)
+      candidateModels = candidateModels.slice(0, 8);
 
       let lastErr = null;
       let successData = null;
