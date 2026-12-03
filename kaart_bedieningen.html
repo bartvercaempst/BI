@@ -4430,11 +4430,65 @@
       color: #475569 !important;
       border: 1px solid var(--ui-border) !important;
       font-weight: 500 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
     }
     .bi-editor-tab.active {
       background: #1e293b !important;
       color: #ffffff !important;
       border-color: transparent !important;
+    }
+    .bi-tab-change-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #d9232e;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .bi-editor-tab.active .bi-tab-change-badge {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+    /* Concept-only highlights in BI document preview (verdwijnt automatisch na publiceren) */
+    .bi-draft-hl {
+      background: #fef9c3 !important;
+      border-left: 3px solid #d97706 !important;
+      padding: 4px 8px !important;
+      border-radius: 4px !important;
+      box-decoration-break: clone;
+    }
+    .bi-draft-hl-inline {
+      background: #fef08a !important;
+      padding: 1px 5px !important;
+      border-radius: 3px !important;
+      border-bottom: 2px solid #d97706 !important;
+    }
+    tr.bi-draft-hl-row td {
+      background: #fef9c3 !important;
+    }
+    tr.bi-draft-hl-row td:first-child {
+      border-left: 3px solid #d97706 !important;
+    }
+    .bi-draft-hl-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #f59e0b;
+      color: #ffffff;
+      vertical-align: middle;
     }
     .bi-editor-field label { color: #475569 !important; }
     .bi-editor-field input, .bi-editor-field textarea,
@@ -5035,6 +5089,15 @@
       .bi-h1, .bi-h2, .bi-h3 {
         page-break-after: avoid !important;
         break-after: avoid !important;
+      }
+      .bi-draft-hl, .bi-draft-hl-inline, tr.bi-draft-hl-row td {
+        background: transparent !important;
+        border-left: none !important;
+        border-bottom: none !important;
+        padding: inherit !important;
+      }
+      .bi-draft-hl-tag {
+        display: none !important;
       }
     }
 
@@ -8206,9 +8269,19 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       }
       const infra = bi.infrastructuur || (bi.installaties && bi.installaties.terminal) || {};
       const secTexts = getBiSectionTexts(bi);
-      const editAttr = (k) => biEditorOpen
-        ? `class="bi-p bi-editable-block" contenteditable="true" data-edit-text="${k}" title="Klik om deze tekst rechtstreeks aan te passen" oninput="onInlineDocTextEdit('${k}', this.innerText)"`
-        : `class="bi-p bi-editable-block" data-edit-text="${k}"`;
+      const draftDetails = (typeof computeBiDraftChangeDetails === 'function')
+        ? computeBiDraftChangeDetails(terminalId)
+        : { hasConcept: false, fields: {}, texts: {}, risicoSet: new Set(), contactSet: new Set(), procStepSet: new Set() };
+      const hlTag = `<span class="bi-draft-hl-tag">Concept</span>`;
+      const isContactChanged = (c) => draftDetails.hasConcept && draftDetails.contactSet.has(`${(c.dienst||'').trim()}||${(c.rol||'').trim()}||${(c.telefoon||'').trim()}`);
+      const isStepChanged = (pk, s) => draftDetails.hasConcept && draftDetails.procStepSet.has(`${pk}||${s.stap}||${(s.titel||'').trim()}||${(s.beschrijving||'').trim()}`);
+      const isRiskChanged = (r) => draftDetails.hasConcept && draftDetails.risicoSet.has((r.omschrijving || '').trim());
+      const editAttr = (k) => {
+        const hlCls = (draftDetails.hasConcept && draftDetails.texts[k]) ? ' bi-draft-hl' : '';
+        return biEditorOpen
+          ? `class="bi-p bi-editable-block${hlCls}" contenteditable="true" data-edit-text="${k}" title="Klik om deze tekst rechtstreeks aan te passen" oninput="onInlineDocTextEdit('${k}', this.innerText)"`
+          : `class="bi-p bi-editable-block${hlCls}" data-edit-text="${k}"${hlCls ? ' title="Gewijzigd in concept (nog niet gepubliceerd)"' : ''}`;
+      };
 
       const container = document.getElementById('biDocumentCard');
       if (container) container.classList.toggle('bi-doc-editing', !!biEditorOpen);
@@ -8282,7 +8355,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             </tr>
             <tr>
               <td class="bg-grey">Bron</td>
-              <td>${bi.metadata.bron_referentie}</td>
+              <td>${draftDetails.hasConcept && draftDetails.fields.bron_referentie ? `<span class="bi-draft-hl-inline">${bi.metadata.bron_referentie}</span>${hlTag}` : bi.metadata.bron_referentie}</td>
             </tr>
             <tr>
               <td class="bg-grey">Handtekening</td>
@@ -8351,9 +8424,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               <td colspan="3" class="header-group">DB Cargo Belgium (Operator)</td>
             </tr>
             ${opContacts.map(c => `
-              <tr>
+              <tr class="${isContactChanged(c) ? 'bi-draft-hl-row' : ''}">
                 <td class="bi-bar-red"></td>
-                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}</td>
+                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}${isContactChanged(c) ? hlTag : ''}</td>
                 <td><strong>${c.telefoon}</strong></td>
               </tr>
             `).join('')}
@@ -8362,9 +8435,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               <td colspan="3" class="header-group">Infrabel Seinhuis & Lokale Opvolging (${bi.hierarchie_levels.level_3_zone.seinhuis || bi.hierarchie_levels.level_3_zone.naam})</td>
             </tr>
             ${zoneContacts.map(c => `
-              <tr>
+              <tr class="${isContactChanged(c) ? 'bi-draft-hl-row' : ''}">
                 <td class="bi-bar-blue"></td>
-                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}</td>
+                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}${isContactChanged(c) ? hlTag : ''}</td>
                 <td>${c.telefoon && c.telefoon.includes('@') ? c.telefoon : `<strong>${c.telefoon}</strong>`}</td>
               </tr>
             `).join('')}
@@ -8373,9 +8446,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               <td colspan="3" class="header-group">${bi.metadata.terminal_naam} (Terminal / Klant)</td>
             </tr>
             ${termContacts.length > 0 ? termContacts.map(c => `
-              <tr>
+              <tr class="${isContactChanged(c) ? 'bi-draft-hl-row' : ''}">
                 <td class="bi-bar-grey"></td>
-                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}</td>
+                <td style="width: 45%;">${c.dienst} ${c.rol ? `(${c.rol})` : ''}${isContactChanged(c) ? hlTag : ''}</td>
                 <td><strong>${c.telefoon}</strong></td>
               </tr>
             `).join('') : `
@@ -8430,16 +8503,20 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       `;
 
       // Table 10: Bedieningstijden
+      const bedTijdenVal = bi.plaatselijke_regelgeving.bedieningstijden || '24/7, niet gespecificeerd, op verzoek van de klant';
+      const bedTijdenHtml = (draftDetails.hasConcept && draftDetails.fields.bedieningstijden)
+        ? `<span class="bi-draft-hl-inline">${bedTijdenVal}</span>${hlTag}`
+        : bedTijdenVal;
       const table10Html = `
         <table class="bi-word-table">
           <tbody>
             <tr>
               <td class="bg-grey" style="width: 30%;">Plaatsen van wagens</td>
-              <td>${bi.plaatselijke_regelgeving.bedieningstijden || '24/7, niet gespecificeerd, op verzoek van de klant'}</td>
+              <td>${bedTijdenHtml}</td>
             </tr>
             <tr>
               <td class="bg-grey">Uithalen van wagens</td>
-              <td>${bi.plaatselijke_regelgeving.bedieningstijden || '24/7, niet gespecificeerd, op verzoek van de klant'}</td>
+              <td>${bedTijdenHtml}</td>
             </tr>
           </tbody>
         </table>
@@ -8458,10 +8535,10 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             </thead>
             <tbody>
               ${bi.procedures.procedure_1_toegang.map(s => `
-                <tr>
+                <tr class="${isStepChanged('procedure_1_toegang', s) ? 'bi-draft-hl-row' : ''}">
                   <td class="bi-step-num-cell">${s.stap}</td>
                   <td>
-                    <strong>${s.titel}</strong>: ${s.beschrijving}
+                    <strong>${s.titel}</strong>: ${s.beschrijving}${isStepChanged('procedure_1_toegang', s) ? hlTag : ''}
                   </td>
                 </tr>
               `).join('')}
@@ -8482,10 +8559,10 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             </thead>
             <tbody>
               ${bi.procedures.procedure_3_verlaten.map(s => `
-                <tr>
+                <tr class="${isStepChanged('procedure_3_verlaten', s) ? 'bi-draft-hl-row' : ''}">
                   <td class="bi-step-num-cell">${s.stap}</td>
                   <td>
-                    <strong>${s.titel}</strong>: ${s.beschrijving}
+                    <strong>${s.titel}</strong>: ${s.beschrijving}${isStepChanged('procedure_3_verlaten', s) ? hlTag : ''}
                   </td>
                 </tr>
               `).join('')}
@@ -8507,10 +8584,10 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             </thead>
             <tbody>
               ${bi.procedures.procedure_2_rangering_spoor_872.map(s => `
-                <tr>
+                <tr class="${isStepChanged('procedure_2_rangering_spoor_872', s) ? 'bi-draft-hl-row' : ''}">
                   <td class="bi-step-num-cell">${s.stap}</td>
                   <td>
-                    <strong>${s.titel}</strong>: ${s.beschrijving}
+                    <strong>${s.titel}</strong>: ${s.beschrijving}${isStepChanged('procedure_2_rangering_spoor_872', s) ? hlTag : ''}
                   </td>
                 </tr>
               `).join('')}
@@ -8882,7 +8959,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             
             <div id="sec4_3_1">
               <h4 class="bi-h3">4.3.1  Sporen, Lengtes en Hellingsgraad op de aansluiting</h4>
-              <p class="bi-p"><strong>Toegangsspoor:</strong> ${infra.toegangsspoor || `Toegang vanaf ${bi.installaties.moederbundel.naam}`}</p>
+              <p class="bi-p${draftDetails.hasConcept && draftDetails.fields.toegangsspoor ? ' bi-draft-hl' : ''}"><strong>Toegangsspoor:</strong> ${infra.toegangsspoor || `Toegang vanaf ${bi.installaties.moederbundel.naam}`}${draftDetails.hasConcept && draftDetails.fields.toegangsspoor ? hlTag : ''}</p>
               <p class="bi-p"><strong>Bedieningssporen:</strong> ${infra.terminal_sporen || 'Bedienings- en laadsporen ter plaatse'}</p>
               <p class="bi-p"><strong>Nominale hellingsgraad van de aansluiting:</strong> <strong>${infra.hellingsgraad || '0-1 mm/m (vlak)'}</strong></p>
               
@@ -8895,7 +8972,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               </div>
             </div>
 
-            ${terminalId === 'cro_brit' ? `
+            ${terminalId === 'cro_brit' && !(draftDetails.hasConcept && draftDetails.fields.richting_lading) ? `
               <div id="sec4_3_2">
                 <h4 class="bi-h3">4.3.2  Richting van de auto’s op de trein</h4>
                 <div class="bi-word-callout">
@@ -8905,18 +8982,18 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             ` : (infra.richting_lading && infra.richting_lading !== 'NVT' && !infra.richting_lading.includes('dispatcher') ? `
               <div id="sec4_3_2">
                 <h4 class="bi-h3">4.3.2  Richting van de lading</h4>
-                <div class="bi-word-callout">
-                  <strong>RICHTING LADING:</strong> ${infra.richting_lading}
+                <div class="bi-word-callout${draftDetails.hasConcept && draftDetails.fields.richting_lading ? ' bi-draft-hl' : ''}">
+                  <strong>RICHTING LADING:</strong> ${infra.richting_lading}${draftDetails.hasConcept && draftDetails.fields.richting_lading ? hlTag : ''}
                 </div>
               </div>
             ` : '')}
 
             <div id="sec4_3_3">
               <h4 class="bi-h3">4.3.3  Beveiliging van de aansluiting</h4>
-              ${terminalId === 'cro_brit' ? `
+              ${terminalId === 'cro_brit' && !(draftDetails.hasConcept && draftDetails.fields.beveiliging_infrabel) ? `
                 <p class="bi-p">De aansluiting is beveiligd met een geslotteerde stuitklamp (stuitklamp 321) en een automatische spoorpoort. De sleutel (321) bevindt zich in de Siemensslotkast die is opgesteld nabij overweg 17 (afgesloten met Wilka G* sleutel).</p>
               ` : `
-                <p class="bi-p">De aansluiting is beveiligd met: <strong>${infra.beveiliging_infrabel || 'Handbediende wissels en/of stootjukken'}</strong>.</p>
+                <p class="bi-p${draftDetails.hasConcept && draftDetails.fields.beveiliging_infrabel ? ' bi-draft-hl' : ''}">De aansluiting is beveiligd met: <strong>${infra.beveiliging_infrabel || 'Handbediende wissels en/of stootjukken'}</strong>.${draftDetails.hasConcept && draftDetails.fields.beveiliging_infrabel ? hlTag : ''}</p>
               `}
             </div>
 
@@ -8954,10 +9031,17 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               <h3 class="bi-h2">5.4  Aanwezigheid andere Spoorwegondernemingen (SO)</h3>
               <p class="bi-p">Op de site kunnen andere spoorwegondernemingen actief zijn. Deze kunnen onterecht een rangeerbeweging uitvoeren. Maximale waakzaamheid en radiocontact houden is verplicht.</p>
             </div>
+            ${(bi.veiligheid_en_risicos || []).filter(r => r.type === 'PPGI Veiligheidsclausule' || isRiskChanged(r)).map((r, idx) => `
+              <div id="sec5_extra_${idx+1}" class="${isRiskChanged(r) ? 'bi-draft-hl' : ''}" style="margin-top:8px;">
+                <h3 class="bi-h2">5.${5 + idx}  ${r.type}: ${r.omschrijving.split(':')[0]}${isRiskChanged(r) ? hlTag : ''}</h3>
+                <p class="bi-p">${r.omschrijving.includes(':') ? r.omschrijving.split(':').slice(1).join(':').trim() : r.omschrijving}</p>
+                <p class="bi-p-small"><em>Bron: ${r.bron || 'PPGI'}</em></p>
+              </div>
+            `).join('')}
           ` : `
             ${(bi.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift').map((r, idx) => `
-              <div id="sec5_${idx+1}">
-                <h3 class="bi-h2">5.${idx+1}  ${r.type}: ${r.omschrijving.split(':')[0]}</h3>
+              <div id="sec5_${idx+1}" class="${isRiskChanged(r) ? 'bi-draft-hl' : ''}" style="${isRiskChanged(r) ? 'margin-bottom:8px;' : ''}">
+                <h3 class="bi-h2">5.${idx+1}  ${r.type}: ${r.omschrijving.split(':')[0]}${isRiskChanged(r) ? hlTag : ''}</h3>
                 <p class="bi-p">${r.omschrijving.includes(':') ? r.omschrijving.split(':').slice(1).join(':').trim() : r.omschrijving}</p>
                 <p class="bi-p-small"><em>Geverifieerde bron: ${r.bron}</em></p>
               </div>
@@ -9733,6 +9817,140 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       return diffs;
     }
 
+    function computeBiDraftChangeDetails(termId) {
+      const empty = {
+        hasConcept: false,
+        total: 0,
+        counts: { algemeen: 0, teksten: 0, risicos: 0, procedures: 0, contacten: 0 },
+        fields: { bron_referentie: false, beveiliging_infrabel: false, toegangsspoor: false, richting_lading: false, bedieningstijden: false },
+        texts: {},
+        risicoSet: new Set(),
+        contactSet: new Set(),
+        procStepSet: new Set()
+      };
+      const draft = biDraftsStore[termId];
+      if (!draft || !draft.overrides) return empty;
+      const base = getBasePublishedBi(termId);
+      if (!base) return empty;
+      const ov = draft.overrides;
+      const baseInfra = base.infrastructuur || (base.installaties && base.installaties.terminal) || {};
+
+      const res = {
+        hasConcept: false,
+        total: 0,
+        counts: { algemeen: 0, teksten: 0, risicos: 0, procedures: 0, contacten: 0 },
+        fields: { bron_referentie: false, beveiliging_infrabel: false, toegangsspoor: false, richting_lading: false, bedieningstijden: false },
+        texts: {},
+        risicoSet: new Set(),
+        contactSet: new Set(),
+        procStepSet: new Set()
+      };
+
+      // 1. Algemeen
+      if (ov.bron_referentie !== undefined && ov.bron_referentie.trim() !== (base.metadata.bron_referentie || '').trim()) {
+        res.fields.bron_referentie = true;
+        res.counts.algemeen++;
+      }
+      if (ov.beveiliging_infrabel !== undefined && ov.beveiliging_infrabel.trim() !== (baseInfra.beveiliging_infrabel || '').trim()) {
+        res.fields.beveiliging_infrabel = true;
+        res.counts.algemeen++;
+      }
+      if (ov.toegangsspoor !== undefined && ov.toegangsspoor.trim() !== (baseInfra.toegangsspoor || '').trim()) {
+        res.fields.toegangsspoor = true;
+        res.counts.algemeen++;
+      }
+      if (ov.richting_lading !== undefined && ov.richting_lading.trim() !== (baseInfra.richting_lading || '').trim()) {
+        res.fields.richting_lading = true;
+        res.counts.algemeen++;
+      }
+      if (ov.bedieningstijden !== undefined && ov.bedieningstijden.trim() !== ((base.plaatselijke_regelgeving && base.plaatselijke_regelgeving.bedieningstijden) || '').trim()) {
+        res.fields.bedieningstijden = true;
+        res.counts.algemeen++;
+      }
+
+      // 2. Tekstsecties
+      const baseTexts = getBiSectionTexts(base);
+      const ovTexts = ov.teksten || {};
+      BI_TEXT_SECTIONS_META.forEach(m => {
+        if (ovTexts[m.key] !== undefined && ovTexts[m.key].trim() !== (baseTexts[m.key] || '').trim()) {
+          res.texts[m.key] = true;
+          res.counts.teksten++;
+        }
+      });
+
+      // 3. Risico's
+      const baseRisks = (base.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift');
+      const baseRiskKeys = new Set(baseRisks.map(r => `${(r.type||'').trim()}||${(r.omschrijving||'').trim()}`));
+      const ovRisks = Array.isArray(ov.specifieke_risicos) ? ov.specifieke_risicos : baseRisks;
+      let addedOrChangedRisks = 0;
+      ovRisks.forEach(r => {
+        const k = `${(r.type||'').trim()}||${(r.omschrijving||'').trim()}`;
+        if (!baseRiskKeys.has(k)) {
+          res.risicoSet.add((r.omschrijving || '').trim());
+          addedOrChangedRisks++;
+        }
+      });
+      const removedRisks = baseRisks.filter(r => !ovRisks.some(o => (o.omschrijving||'').trim() === (r.omschrijving||'').trim())).length;
+      res.counts.risicos = addedOrChangedRisks + (addedOrChangedRisks === 0 ? removedRisks : 0);
+
+      // 4. Procedures
+      if (ov.procedures && base.procedures) {
+        ['procedure_1_toegang', 'procedure_2_rangering_spoor_872', 'procedure_3_verlaten'].forEach(pk => {
+          const bArr = base.procedures[pk] || [];
+          const oArr = ov.procedures[pk] || [];
+          const bStepKeys = new Set(bArr.map(s => `${s.stap}||${(s.titel||'').trim()}||${(s.beschrijving||'').trim()}`));
+          let procDiffs = 0;
+          oArr.forEach(s => {
+            const sk = `${s.stap}||${(s.titel||'').trim()}||${(s.beschrijving||'').trim()}`;
+            if (!bStepKeys.has(sk)) {
+              res.procStepSet.add(`${pk}||${sk}`);
+              procDiffs++;
+            }
+          });
+          if (procDiffs === 0 && oArr.length !== bArr.length) procDiffs = Math.abs(oArr.length - bArr.length);
+          res.counts.procedures += procDiffs;
+        });
+      }
+
+      // 5. Contacten
+      const baseContacts = (base.contactpersonen && base.contactpersonen.realtime) || [];
+      const baseContactKeys = new Set(baseContacts.map(c => `${(c.dienst||'').trim()}||${(c.rol||'').trim()}||${(c.telefoon||'').trim()}`));
+      const ovContacts = Array.isArray(ov.contacten_extra) ? ov.contacten_extra : baseContacts;
+      let contactDiffs = 0;
+      ovContacts.forEach(c => {
+        const ck = `${(c.dienst||'').trim()}||${(c.rol||'').trim()}||${(c.telefoon||'').trim()}`;
+        if (!baseContactKeys.has(ck)) {
+          res.contactSet.add(ck);
+          contactDiffs++;
+        }
+      });
+      const removedContacts = baseContacts.filter(c => !ovContacts.some(o => (o.dienst||'').trim() === (c.dienst||'').trim() && (o.telefoon||'').trim() === (c.telefoon||'').trim())).length;
+      res.counts.contacten = contactDiffs + (contactDiffs === 0 ? removedContacts : 0);
+
+      res.total = res.counts.algemeen + res.counts.teksten + res.counts.risicos + res.counts.procedures + res.counts.contacten;
+      res.hasConcept = res.total > 0;
+      return res;
+    }
+
+    function updateBiEditorTabBadges(termId) {
+      const details = computeBiDraftChangeDetails(termId);
+      const labels = {
+        algemeen: 'Algemeen',
+        teksten: 'Tekstsecties',
+        risicos: "Risico's",
+        procedures: 'Procedures',
+        contacten: 'Contacten'
+      };
+      document.querySelectorAll('#biEditorTabs .bi-editor-tab').forEach(btn => {
+        const tabKey = btn.getAttribute('data-tab');
+        if (!tabKey || !labels[tabKey]) return;
+        const cnt = details.counts[tabKey] || 0;
+        btn.innerHTML = cnt > 0
+          ? `<span>${labels[tabKey]}</span><span class="bi-tab-change-badge" title="${cnt} wijziging${cnt === 1 ? '' : 'en'} in concept">${cnt}</span>`
+          : `<span>${labels[tabKey]}</span>`;
+      });
+    }
+
     function getAllActiveDraftTerminalIds() {
       return Object.keys(biDraftsStore || {}).filter(id => computeBiDraftDiffs(id).length > 0);
     }
@@ -9786,6 +10004,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           ? `✓ ${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} gedetecteerd voor nieuwe versie` + (allDraftIds.length > 1 ? ` · Totaal ${allDraftIds.length} BI's in concept` : '')
           : 'Nog geen aanpassingen ten opzichte van de gepubliceerde versie';
       }
+      if (typeof updateBiEditorTabBadges === 'function') updateBiEditorTabBadges(termId);
     }
 
     function toggleBiEditor(forceState) {
