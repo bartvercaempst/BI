@@ -4881,21 +4881,67 @@ def get_bi_javascript():
       }}
 
       const baseContacts = (base.contactpersonen && base.contactpersonen.realtime) || [];
-      if (JSON.stringify(ov.contacten_extra || []) !== JSON.stringify(baseContacts)) {{
-        diffs.push(`Contactpersonen (Hoofdstuk 2.1) bijgewerkt`);
+      const ovContacts = ov.contacten_extra || [];
+      let hasContactDiff = false;
+      if (JSON.stringify(ovContacts) !== JSON.stringify(baseContacts)) {{
+        hasContactDiff = true;
+        const baseContactKeys = new Set(baseContacts.map(c => `${{(c.dienst||'').trim()}}||${{(c.telefoon||'').trim()}}`));
+        const changedContacts = ovContacts.filter(c => !baseContactKeys.has(`${{(c.dienst||'').trim()}}||${{(c.telefoon||'').trim()}}`));
+        const hasEmail = changedContacts.some(c => /@/.test(c.telefoon || '') || /mail/i.test(c.dienst || ''));
+        const hasNonEmail = changedContacts.some(c => !/@/.test(c.telefoon || '') && !/mail/i.test(c.dienst || ''));
+        if (hasEmail && !hasNonEmail) {{
+          diffs.push('E-mailadressen en mailboxen (Hoofdstuk 2.1) bijgewerkt');
+        }} else if (hasEmail && hasNonEmail) {{
+          diffs.push('Contactpersonen en e-mailadressen (Hoofdstuk 2.1) bijgewerkt');
+        }} else {{
+          diffs.push('Contactpersonen (Hoofdstuk 2.1) bijgewerkt');
+        }}
       }}
 
       const baseTexts = getBiSectionTexts(base);
       const ovTexts = ov.teksten || {{}};
+      const changedTextLabels = [];
       BI_TEXT_SECTIONS_META.forEach(m => {{
         if (ovTexts[m.key] !== undefined && ovTexts[m.key].trim() !== (baseTexts[m.key] || '').trim()) {{
-          diffs.push(`${{m.label}} tekstueel aangepast`);
+          changedTextLabels.push(m.label);
         }}
       }});
+      if (changedTextLabels.length === 1) {{
+        diffs.push(`${{changedTextLabels[0]}} tekstueel aangepast`);
+      }} else if (changedTextLabels.length > 1) {{
+        const shortHeads = changedTextLabels.map(l => l.split('—')[0].trim());
+        diffs.push(`Tekstsecties aangepast (${{shortHeads.join(', ')}})`);
+      }}
 
-      (draft.adoptedNotes || []).forEach(n => {{
-        if (!diffs.includes(n)) diffs.push(n);
-      }});
+      // Vat PPGI-notities samen per categorie (geen opsomming van elk apart e-mailadres of dubbele bronreferentie)
+      const notes = Array.isArray(draft.adoptedNotes) ? draft.adoptedNotes : [];
+      if (notes.length > 0) {{
+        const ppgiDocs = new Set();
+        let remainingOtherNotes = [];
+        notes.forEach(n => {{
+          const docMatch = n.match(/\(([^()]*\.(?:pdf|txt)[^()]*)\)/i);
+          if (docMatch) ppgiDocs.add(docMatch[1].trim());
+          const isEmailNote = /mailbox|e-?mail|contactadres|@/i.test(n);
+          const isRefNote = /ppgi-referentie|versie\s+\d/i.test(n);
+          const isRiskNote = /veiligheidsclausule|voorschrift|risico/i.test(n);
+          const isBevNote = /beveiliging|stuitklamp|ontspoortong|siemensslot/i.test(n);
+          // Sla individuele details over als die categorie al netjes is samengevat hierboven
+          if (isEmailNote && hasContactDiff) return;
+          if (isRefNote && (ov.bron_referentie || '') !== (base.metadata.bron_referentie || '')) return;
+          if (isRiskNote && JSON.stringify(ov.specifieke_risicos || []) !== JSON.stringify(baseRisks)) return;
+          if (isBevNote && (ov.beveiliging_infrabel || '') !== (infra.beveiliging_infrabel || '')) return;
+          remainingOtherNotes.push(n);
+        }});
+        if (remainingOtherNotes.length === 1) {{
+          if (!diffs.includes(remainingOtherNotes[0])) diffs.push(remainingOtherNotes[0]);
+        }} else if (remainingOtherNotes.length > 1) {{
+          diffs.push(`${{remainingOtherNotes.length}} bijkomende PPGI-aanpassingen verwerkt`);
+        }}
+        if (ppgiDocs.size > 0 && diffs.length > 0) {{
+          const srcLabel = `Verwerkt conform PPGI: ${{Array.from(ppgiDocs).join(', ')}}`;
+          if (!diffs.includes(srcLabel)) diffs.push(srcLabel);
+        }}
+      }}
 
       return diffs;
     }}
