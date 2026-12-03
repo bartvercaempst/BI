@@ -4502,6 +4502,22 @@
       background: #f8fafc !important;
       border: 1px solid var(--ui-border) !important;
     }
+    .bi-editor-field.is-changed input,
+    .bi-editor-field.is-changed textarea {
+      background: #fef9c3 !important;
+      border: 1.5px solid #d97706 !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14) !important;
+    }
+    .bi-editor-item-card.is-changed {
+      background: #fef9c3 !important;
+      border: 1.5px solid #d97706 !important;
+      border-left: 4px solid #d97706 !important;
+    }
+    .bi-editor-item-card.is-changed input,
+    .bi-editor-item-card.is-changed textarea {
+      background: #fffef5 !important;
+      border-color: #f59e0b !important;
+    }
     .bi-doc-card {
       border: 1px solid var(--ui-border) !important;
       border-radius: 12px !important;
@@ -10029,6 +10045,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           : 'Nog geen aanpassingen ten opzichte van de gepubliceerde versie';
       }
       if (typeof updateBiEditorTabBadges === 'function') updateBiEditorTabBadges(termId);
+      if (typeof syncBiEditorFieldHighlights === 'function') syncBiEditorFieldHighlights(termId);
     }
 
     function toggleBiEditor(forceState) {
@@ -10050,6 +10067,24 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       renderBiEditor();
     }
 
+    function syncBiEditorFieldHighlights(termId) {
+      const ch = computeBiDraftChangeDetails(termId);
+      document.querySelectorAll('#biEditorBody [data-draft-field]').forEach(el => {
+        const fk = el.getAttribute('data-draft-field');
+        const isCh = !!(ch.hasConcept && ch.fields[fk]);
+        el.classList.toggle('is-changed', isCh);
+        const tag = el.querySelector('.bi-draft-hl-tag');
+        if (tag) tag.style.display = isCh ? 'inline-block' : 'none';
+      });
+      document.querySelectorAll('#biEditorBody [data-draft-text]').forEach(el => {
+        const tk = el.getAttribute('data-draft-text');
+        const isCh = !!(ch.hasConcept && ch.texts[tk]);
+        el.classList.toggle('is-changed', isCh);
+        const tag = el.querySelector('.bi-draft-hl-tag');
+        if (tag) tag.style.display = isCh ? 'inline-block' : 'none';
+      });
+    }
+
     function renderBiEditor() {
       const termId = currentSelectedBiTerminalId;
       const bi = getResolvedBiForTerminal(termId);
@@ -10059,15 +10094,17 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       const bodyEl = document.getElementById('biEditorBody');
       if (!bodyEl || !bi) return;
 
-      if (titleEl) titleEl.textContent = `✏️ BI Bewerken — ${bi.metadata.terminal_naam} (huidige v${bi.metadata.huidige_versie})`;
+      if (titleEl) titleEl.textContent = `BI Bewerken — ${bi.metadata.terminal_naam} (huidige v${bi.metadata.huidige_versie})`;
 
       const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const ch = computeBiDraftChangeDetails(termId);
+      const chTag = (show) => `<span class="bi-draft-hl-tag" style="display:${show ? 'inline-block' : 'none'};">Gewijzigd</span>`;
 
       if (biEditorActiveTab === 'algemeen') {
         bodyEl.innerHTML = `
-          <div class="bi-editor-field">
+          <div class="bi-editor-field ${ch.fields.bron_referentie ? 'is-changed' : ''}" data-draft-field="bron_referentie">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <label style="margin:0;">Bronreferentie (PPGI / SSP)</label>
+              <label style="margin:0;">Bronreferentie (PPGI / SSP)${chTag(ch.fields.bron_referentie)}</label>
               <label style="display:inline-flex; align-items:center; gap:5px; font-size:11px; color:#0284c7; text-transform:none; cursor:pointer;">
                 <input type="checkbox" id="cascadeBronCheckbox" checked style="width:auto;" />
                 Gedeeld: wijzig mee in alle BI's van deze bundel (${getSharedBiSiblings(termId, 'moederbundel').length} BI's)
@@ -10075,32 +10112,32 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             </div>
             <input type="text" value="${esc(ov.bron_referentie)}" oninput="updateDraftSimpleField('bron_referentie', this.value, document.getElementById('cascadeBronCheckbox')?.checked)" />
           </div>
-          <div class="bi-editor-field">
-            <label>Beveiliging Infrabel (stuitklampen, sloten, ontspoortongen)</label>
+          <div class="bi-editor-field ${ch.fields.beveiliging_infrabel ? 'is-changed' : ''}" data-draft-field="beveiliging_infrabel">
+            <label>Beveiliging Infrabel (stuitklampen, sloten, ontspoortongen)${chTag(ch.fields.beveiliging_infrabel)}</label>
             <textarea rows="2" oninput="updateDraftSimpleField('beveiliging_infrabel', this.value)">${esc(ov.beveiliging_infrabel)}</textarea>
           </div>
-          <div class="bi-editor-field">
-            <label>Toegangsspoor</label>
+          <div class="bi-editor-field ${ch.fields.toegangsspoor ? 'is-changed' : ''}" data-draft-field="toegangsspoor">
+            <label>Toegangsspoor${chTag(ch.fields.toegangsspoor)}</label>
             <input type="text" value="${esc(ov.toegangsspoor)}" oninput="updateDraftSimpleField('toegangsspoor', this.value)" />
           </div>
-          <div class="bi-editor-field">
-            <label>Bedieningstijden (Hoofdstuk 7.2)</label>
+          <div class="bi-editor-field ${ch.fields.bedieningstijden ? 'is-changed' : ''}" data-draft-field="bedieningstijden">
+            <label>Bedieningstijden (Hoofdstuk 7.2)${chTag(ch.fields.bedieningstijden)}</label>
             <input type="text" value="${esc(ov.bedieningstijden)}" oninput="updateDraftSimpleField('bedieningstijden', this.value)" />
           </div>
-          <div class="bi-editor-field">
-            <label>Richting lading / opmerking plaatsing (Hoofdstuk 4.3.2)</label>
+          <div class="bi-editor-field ${ch.fields.richting_lading ? 'is-changed' : ''}" data-draft-field="richting_lading">
+            <label>Richting lading / opmerking plaatsing (Hoofdstuk 4.3.2)${chTag(ch.fields.richting_lading)}</label>
             <input type="text" value="${esc(ov.richting_lading)}" oninput="updateDraftSimpleField('richting_lading', this.value)" />
           </div>
         `;
       } else if (biEditorActiveTab === 'teksten') {
         const curTexts = ov.teksten || getBiSectionTexts(bi);
         bodyEl.innerHTML = `
-          <div style="font-size:12px; color:#7dd3fc; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); padding:8px 12px; border-radius:6px;">
-            💡 Je kunt onderstaande teksten hier aanpassen <strong>óf rechtstreeks op de blauw omlijnde alinea's in het A4-document klikken en typen</strong>.
+          <div style="font-size:12px; color:#0369a1; background:#f0f9ff; border:1px solid #bae6fd; padding:8px 12px; border-radius:6px;">
+            Je kunt onderstaande teksten hier aanpassen <strong>óf rechtstreeks op de alinea's in het A4-document klikken en typen</strong>.
           </div>
           ${BI_TEXT_SECTIONS_META.map(m => `
-            <div class="bi-editor-field">
-              <label>${m.label}</label>
+            <div class="bi-editor-field ${ch.texts[m.key] ? 'is-changed' : ''}" data-draft-text="${m.key}">
+              <label>${m.label}${chTag(ch.texts[m.key])}</label>
               <textarea rows="2" id="editorText_${m.key}" oninput="updateDraftSectionText('${m.key}', this.value)">${esc(curTexts[m.key] || '')}</textarea>
             </div>
           `).join('')}
@@ -10108,12 +10145,15 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       } else if (biEditorActiveTab === 'risicos') {
         const risks = ov.specifieke_risicos || [];
         bodyEl.innerHTML = `
-          ${risks.map((r, idx) => `
-            <div class="bi-editor-item-card">
+          ${risks.map((r, idx) => {
+            const isCh = ch.hasConcept && ch.risicoSet.has((r.omschrijving || '').trim());
+            return `
+            <div class="bi-editor-item-card ${isCh ? 'is-changed' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
                 <span style="font-size:10.5px; font-weight:600; color:${getRiskScope(r) === 'zone' ? '#0284c7' : '#64748b'}; background:${getRiskScope(r) === 'zone' ? '#eff6ff' : '#f1f5f9'}; padding:2px 8px; border-radius:6px;">
                   ${getRiskScope(r) === 'zone' ? `Gedeeld · ${bi.hierarchie_levels.level_3_zone.naam} (${getSharedBiSiblings(termId, 'zone').length} BI's)` : 'Alleen deze BI'}
                 </span>
+                ${chTag(isCh)}
               </div>
               <div class="bi-editor-item-row">
                 <input type="text" style="flex:1;" value="${esc(r.type)}" placeholder="Type risico" oninput="updateDraftRisk(${idx}, 'type', this.value)" />
@@ -10122,8 +10162,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
               </div>
               <textarea rows="2" placeholder="Omschrijving risico..." oninput="updateDraftRisk(${idx}, 'omschrijving', this.value)">${esc(r.omschrijving)}</textarea>
             </div>
-          `).join('')}
-          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftRisk()">➕ Risico / Veiligheidsclausule toevoegen</button>
+          `;
+          }).join('')}
+          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftRisk()">+ Risico / Veiligheidsclausule toevoegen</button>
         `;
       } else if (biEditorActiveTab === 'procedures') {
         const procs = ov.procedures || {};
@@ -10135,31 +10176,40 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         bodyEl.innerHTML = procDefs.map(pd => {
           const steps = procs[pd.key] || [];
           return `
-            <div style="border-bottom:1px solid #243247; padding-bottom:12px;">
-              <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin-bottom:8px;">${pd.label}</div>
-              ${steps.map((s, idx) => `
-                <div class="bi-editor-item-card" style="margin-bottom:8px;">
+            <div style="border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+              <div style="font-size:12.5px; font-weight:700; color:#0f172a; margin-bottom:8px;">${pd.label}</div>
+              ${steps.map((s, idx) => {
+                const sk = `${pd.key}||${s.stap}||${(s.titel||'').trim()}||${(s.beschrijving||'').trim()}`;
+                const isCh = ch.hasConcept && ch.procStepSet.has(sk);
+                return `
+                <div class="bi-editor-item-card ${isCh ? 'is-changed' : ''}" style="margin-bottom:8px;">
                   <div class="bi-editor-item-row">
-                    <strong style="color:#94a3b8; font-size:12px;">Stap ${idx + 1}</strong>
+                    <strong style="color:#475569; font-size:12px;">Stap ${idx + 1}</strong>
                     <input type="text" style="flex:1;" value="${esc(s.titel)}" placeholder="Titel stap" oninput="updateDraftStep('${pd.key}', ${idx}, 'titel', this.value)" />
-                    <button class="btn-ppgi-dismiss" onclick="removeDraftStep('${pd.key}', ${idx})">🗑️</button>
+                    ${chTag(isCh)}
+                    <button class="btn-ppgi-dismiss" onclick="removeDraftStep('${pd.key}', ${idx})" title="Verwijder stap">✕</button>
                   </div>
                   <textarea rows="2" placeholder="Beschrijving..." oninput="updateDraftStep('${pd.key}', ${idx}, 'beschrijving', this.value)">${esc(s.beschrijving)}</textarea>
                 </div>
-              `).join('')}
-              <button class="btn-bi-secondary" style="font-size:12px; padding:5px 10px;" onclick="addDraftStep('${pd.key}')">➕ Stap toevoegen</button>
+              `;
+              }).join('')}
+              <button class="btn-bi-secondary" style="font-size:12px; padding:5px 10px;" onclick="addDraftStep('${pd.key}')">+ Stap toevoegen</button>
             </div>
           `;
         }).join('');
       } else if (biEditorActiveTab === 'contacten') {
         const contacts = ov.contacten_extra || [];
         bodyEl.innerHTML = `
-          ${contacts.map((c, idx) => `
-            <div class="bi-editor-item-card">
+          ${contacts.map((c, idx) => {
+            const ck = `${(c.dienst||'').trim()}||${(c.rol||'').trim()}||${(c.telefoon||'').trim()}`;
+            const isCh = ch.hasConcept && ch.contactSet.has(ck);
+            return `
+            <div class="bi-editor-item-card ${isCh ? 'is-changed' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
                 <span style="font-size:10.5px; font-weight:600; color:${getContactScope(c) !== 'terminal' ? '#0284c7' : '#64748b'}; background:${getContactScope(c) !== 'terminal' ? '#eff6ff' : '#f1f5f9'}; padding:2px 8px; border-radius:6px;">
                   ${getContactScope(c) === 'operator' ? `Gedeeld · Alle BI's (${getSharedBiSiblings(termId, 'operator').length} BI's)` : (getContactScope(c) === 'zone' ? `Gedeeld · ${bi.hierarchie_levels.level_3_zone.naam} (${getSharedBiSiblings(termId, 'zone').length} BI's)` : 'Alleen deze BI')}
                 </span>
+                ${chTag(isCh)}
               </div>
               <div class="bi-editor-item-row" style="flex-wrap:wrap;">
                 <input type="text" style="flex:1; min-width:140px;" value="${esc(c.dienst)}" placeholder="Dienst" oninput="updateDraftContact(${idx}, 'dienst', this.value)" />
@@ -10168,8 +10218,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
                 <button class="btn-ppgi-dismiss" onclick="removeDraftContact(${idx})">✕</button>
               </div>
             </div>
-          `).join('')}
-          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftContact()">➕ Contactpersoon / Mailbox toevoegen</button>
+          `;
+          }).join('')}
+          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftContact()">+ Contactpersoon / Mailbox toevoegen</button>
         `;
       }
 
