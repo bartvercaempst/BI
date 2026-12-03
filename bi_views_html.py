@@ -2676,36 +2676,73 @@ def get_bi_javascript():
       }}
     }}
 
-    // Populate Terminal Dropdown
-    function populateBiSelectDropdown() {{
+    // Populate Terminal Dropdown (Hiërarchisch per Zone → Subzone / Moederbundel)
+    function populateBiSelectDropdown(forceRefresh) {{
       const select = document.getElementById('biTerminalSelect');
-      if (!select || select.children.length > 0) return;
+      if (!select) return;
+      if (select.children.length > 0 && !forceRefresh) return;
 
-      const groupDetailed = document.createElement('optgroup');
-      groupDetailed.label = "⭐ Gedetailleerde Bedieningsinstructies (Recentste V2.2)";
+      select.innerHTML = '';
 
-      const groupOthers = document.createElement('optgroup');
-      groupOthers.label = "📍 Overige Bedieningen (Hiërarchisch Gekoppeld)";
+      // Vaste volgorde van zones binnen regio (uitbreidbaar voor heel België)
+      const zoneOrder = ['zeebrugge', 'brugge', 'oostende', 'kortrijk'];
+      const groupsMap = new Map();
 
-      // Sort items
-      const sorted = [...allItems].sort((a,b) => a.name.localeCompare(b.name));
+      // Gebruik alle echte bedieningen (geen losse kaart-bundelpins)
+      const terminals = (allItems || []).filter(loc => !loc.is_bundel);
 
-      sorted.forEach(loc => {{
-        const opt = document.createElement('option');
-        opt.value = loc.id;
-        const isDetailed = (rawDetailedTerminals && rawDetailedTerminals[loc.id]);
-        opt.textContent = `${{loc.name}} ${{loc.has_bi ? '(Reeds BI)' : '(Nog geen BI)'}}`;
-        if (isDetailed) {{
-          groupDetailed.appendChild(opt);
-        }} else {{
-          groupOthers.appendChild(opt);
+      terminals.forEach(loc => {{
+        const bi = (typeof rawResolvedBIs !== 'undefined' && rawResolvedBIs[loc.id]) ? rawResolvedBIs[loc.id] : null;
+        const zoneCode = (bi && bi.hierarchie_levels && bi.hierarchie_levels.level_3_zone && bi.hierarchie_levels.level_3_zone.code) || loc.cluster || 'overig';
+        const zoneNaam = (bi && bi.hierarchie_levels && bi.hierarchie_levels.level_3_zone && bi.hierarchie_levels.level_3_zone.naam) || loc.zone_name || 'Overig';
+        const subNaam = (bi && bi.hierarchie_levels && bi.hierarchie_levels.level_4_moederbundel && bi.hierarchie_levels.level_4_moederbundel.naam) || loc.moederbundel || 'Algemeen';
+
+        // Korte, heldere groepskop: "Zeebrugge › Bundel Ramskapelle"
+        const shortZone = zoneNaam.replace(/^Zone\s+/i, '').trim();
+        const groupKey = `${{zoneCode}}::${{subNaam}}`;
+        const groupLabel = `${{shortZone}} › ${{subNaam}}`;
+
+        if (!groupsMap.has(groupKey)) {{
+          groupsMap.set(groupKey, {{
+            zoneCode: zoneCode,
+            label: groupLabel,
+            items: []
+          }});
         }}
+        groupsMap.get(groupKey).items.push({{ loc, bi }});
       }});
 
-      select.appendChild(groupDetailed);
-      select.appendChild(groupOthers);
+      // Sorteer groepen op Zone-volgorde en daarna alfabetisch op Subzone/Bundel
+      const sortedGroups = Array.from(groupsMap.values()).sort((a, b) => {{
+        const ia = zoneOrder.indexOf(a.zoneCode);
+        const ib = zoneOrder.indexOf(b.zoneCode);
+        const ra = ia === -1 ? 99 : ia;
+        const rb = ib === -1 ? 99 : ib;
+        if (ra !== rb) return ra - rb;
+        return a.label.localeCompare(b.label, 'nl');
+      }});
 
-      select.value = currentSelectedBiTerminalId;
+      sortedGroups.forEach(grp => {{
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = grp.label;
+
+        grp.items.sort((a, b) => a.loc.name.localeCompare(b.loc.name, 'nl')).forEach(({{ loc, bi }}) => {{
+          const opt = document.createElement('option');
+          opt.value = loc.id;
+          const customVer = (typeof customVersionsStore !== 'undefined' && customVersionsStore[loc.id]) ? customVersionsStore[loc.id].huidige_versie : null;
+          const hasDraft = (typeof biDraftsStore !== 'undefined' && biDraftsStore[loc.id]);
+          const ver = customVer || (loc.has_bi && bi && bi.metadata && bi.metadata.huidige_versie) || null;
+          const suffix = hasDraft ? ' · Concept' : (ver ? ` · v${{ver}}` : '');
+          opt.textContent = `${{loc.name}}${{suffix}}`;
+          optgroup.appendChild(opt);
+        }});
+
+        select.appendChild(optgroup);
+      }});
+
+      if (currentSelectedBiTerminalId) {{
+        select.value = currentSelectedBiTerminalId;
+      }}
     }}
 
     function onBiTerminalSelected(termId) {{
