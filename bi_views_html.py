@@ -553,9 +553,9 @@ def get_bi_styles():
       padding: 0 !important;
     }
 
-    /* Spooroverzicht Tabel (Strakke 1-regel uitlijning zonder wrapping) */
+    /* Spooroverzicht Tabel (Strakke 1-regel uitlijning; spoornummer nooit afkorten) */
     .bi-spoor-table {
-      table-layout: fixed;
+      table-layout: auto;
       width: 100%;
     }
     .bi-spoor-table th {
@@ -569,6 +569,17 @@ def get_bi_styles():
       font-size: 9pt !important;
       white-space: nowrap !important;
       vertical-align: middle !important;
+    }
+    .bi-spoor-table th:first-child,
+    .bi-spoor-table td:first-child {
+      width: 1% !important;
+      white-space: nowrap !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      padding-right: 12px !important;
+    }
+    .bi-spoor-table td:last-child {
+      max-width: 260px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -3436,7 +3447,7 @@ def get_bi_javascript():
             <table class="bi-word-table bi-spoor-table">
               <thead>
                 <tr>
-                  <th style="width: 11%;">Spoor</th>
+                  <th>Spoor</th>
                   <th style="width: 11%; text-align:center;">Bovenl.</th>
                   <th style="width: 10%; text-align:right;">LTL</th>
                   <th style="width: 10%; text-align:right;">LOL</th>
@@ -3491,7 +3502,7 @@ def get_bi_javascript():
             <table class="bi-word-table bi-spoor-table">
               <thead>
                 <tr>
-                  <th style="width: 12%;">Spoor</th>
+                  <th>Spoor</th>
                   <th style="width: 24%;">Bestemming</th>
                   <th style="width: 10%; text-align:center;">Bovenl.</th>
                   <th style="width: 11%; text-align:right;">LOL / LTL</th>
