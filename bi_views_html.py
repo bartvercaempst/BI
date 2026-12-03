@@ -2334,6 +2334,42 @@ def get_bi_styles():
       min-height: 0;
       overflow: hidden;
     }
+    .ppgi-wizard-pane {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .ppgi-wizard-pane.active {
+      display: flex;
+    }
+    .ppgi-wizard-centered {
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px;
+      gap: 18px;
+    }
+    .ppgi-wizard-card {
+      width: 100%;
+      max-width: 760px;
+      background: #ffffff;
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      box-shadow: var(--ui-shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .ppgi-wizard-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--ui-border);
+      flex-wrap: wrap;
+    }
     .ppgi-master-col {
       width: 370px;
       min-width: 320px;
@@ -2874,68 +2910,119 @@ def get_bi_html_markup(locations):
       </div>
     </div>
 
-    <!-- VIEW 3: PPGI MASTER-DETAIL WERKRUIMTE -->
+    <!-- VIEW 3: PPGI 3-STAPPEN WIZARD (1. UPLOADEN > 2. VERGELIJKEN > 3. OVERZICHT) -->
     <div id="ppgiReviewView">
 
-      <!-- Slim PPGI Topbar -->
-      <div class="ppgi-topbar bi-app-only">
-        <div class="ppgi-tb-left">
-          <h2>PPGI</h2>
-          <select id="ppgiRegionSelect" class="ppgi-select" style="height:34px; padding:0 10px; font-size:12.5px;" onchange="onPpgiRegionChanged()">
-            <option value="west_vlaanderen" selected>West-Vlaanderen (Piloot)</option>
-            <option value="antwerpen" disabled>Antwerpen (Gepland)</option>
-            <option value="oost_vlaanderen" disabled>Oost-Vlaanderen (Gepland)</option>
-            <option value="henegouwen" disabled>Henegouwen (Gepland)</option>
-            <option value="luik_limburg" disabled>Luik &amp; Limburg (Gepland)</option>
-          </select>
-          <select id="ppgiZoneSelect" class="ppgi-select" style="height:34px; padding:0 10px; font-size:12.5px;" onchange="updatePpgiZonePreview()">
-            <option value="auto" selected>Zone: Automatisch</option>
-            <option value="zeebrugge">Zeebrugge (FR/A)</option>
-            <option value="brugge">Brugge (FR/B)</option>
-            <option value="oostende">Oostende (PP-341)</option>
-            <option value="kortrijk">Kortrijk (FR/D)</option>
-          </select>
+      <!-- 3-Stappenplan Balk bovenaan met Vorige / Volgende navigatie -->
+      <div class="ppgi-stepper-bar bi-app-only" id="ppgiStepperBar" style="justify-content:space-between; background:#ffffff; padding:12px 24px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2 style="font-size:16px; font-weight:600; color:#0f172a; margin-right:8px; letter-spacing:-0.02em;">PPGI</h2>
+          <button class="ppgi-step-item active" id="ppgiStep1Pill" type="button" onclick="onPpgiStepClick(1)">
+            <span class="ppgi-step-num" id="ppgiStep1Num">1</span>
+            <span class="ppgi-step-text">
+              <span class="ppgi-step-title">Uploaden</span>
+              <span class="ppgi-step-sub" id="ppgiStep1Sub">Kies of sleep PPGI (PDF/TXT)</span>
+            </span>
+          </button>
+          <span class="ppgi-step-arrow">&rsaquo;</span>
+          <button class="ppgi-step-item" id="ppgiStep2Pill" type="button" onclick="onPpgiStepClick(2)">
+            <span class="ppgi-step-num" id="ppgiStep2Num">2</span>
+            <span class="ppgi-step-text">
+              <span class="ppgi-step-title">Vergelijken</span>
+              <span class="ppgi-step-sub" id="ppgiStep2Sub">Controleer alle BI's in de zone</span>
+            </span>
+          </button>
+          <span class="ppgi-step-arrow">&rsaquo;</span>
+          <button class="ppgi-step-item" id="ppgiStep3Pill" type="button" onclick="onPpgiStepClick(3)">
+            <span class="ppgi-step-num" id="ppgiStep3Num">3</span>
+            <span class="ppgi-step-text">
+              <span class="ppgi-step-title">Overzicht</span>
+              <span class="ppgi-step-sub" id="ppgiStep3Sub">Beoordeel verschillen &amp; publiceer</span>
+            </span>
+          </button>
         </div>
 
-        <div class="ppgi-tb-right">
-          <button class="btn-bi-secondary" onclick="document.getElementById('ppgiFileInput').click()">
-            Upload PPGI
-          </button>
-          <button class="btn-bi-primary" id="btnRunPpgiAnalysis" onclick="runPpgiAiComparison()" disabled style="opacity:0.5; cursor:not-allowed;">
-            Vergelijk
-          </button>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button class="btn-bi-secondary" id="btnPpgiPrevStep" type="button" onclick="ppgiWizardPrev()" style="display:none;">&larr; Vorige</button>
+          <button class="btn-bi-secondary" id="btnPpgiNextStep" type="button" onclick="ppgiWizardNext()" style="display:none;">Volgende &rarr;</button>
         </div>
       </div>
 
-      <!-- 3-Stappenplan: Uploaden > Vergelijken > Overzicht -->
-      <div class="ppgi-stepper-bar bi-app-only" id="ppgiStepperBar">
-        <button class="ppgi-step-item active" id="ppgiStep1Pill" type="button" onclick="onPpgiStepClick(1)">
-          <span class="ppgi-step-num" id="ppgiStep1Num">1</span>
-          <span class="ppgi-step-text">
-            <span class="ppgi-step-title">Uploaden</span>
-            <span class="ppgi-step-sub" id="ppgiStep1Sub">Kies of sleep PPGI (PDF/TXT)</span>
-          </span>
-        </button>
-        <span class="ppgi-step-arrow">&rsaquo;</span>
-        <button class="ppgi-step-item" id="ppgiStep2Pill" type="button" onclick="onPpgiStepClick(2)">
-          <span class="ppgi-step-num" id="ppgiStep2Num">2</span>
-          <span class="ppgi-step-text">
-            <span class="ppgi-step-title">Vergelijken</span>
-            <span class="ppgi-step-sub" id="ppgiStep2Sub">Controleer alle BI's in de zone</span>
-          </span>
-        </button>
-        <span class="ppgi-step-arrow">&rsaquo;</span>
-        <button class="ppgi-step-item" id="ppgiStep3Pill" type="button" onclick="onPpgiStepClick(3)">
-          <span class="ppgi-step-num" id="ppgiStep3Num">3</span>
-          <span class="ppgi-step-text">
-            <span class="ppgi-step-title">Overzicht</span>
-            <span class="ppgi-step-sub" id="ppgiStep3Sub">Beoordeel verschillen &amp; neem over</span>
-          </span>
-        </button>
+      <!-- STAP 1: UPLOADEN (rustige gecentreerde kaart) -->
+      <div class="ppgi-wizard-pane ppgi-wizard-centered active bi-app-only" id="ppgiWizardStep1">
+        <div class="ppgi-wizard-card">
+          <div>
+            <h3 style="font-size:17px; font-weight:600; color:#0f172a; margin:0;">Stap 1 · Upload een Infrabel PPGI</h3>
+            <p style="font-size:13px; color:#64748b; margin-top:4px;">Selecteer of sleep een nieuwe PPGI (PDF of TXT). De regio en zone worden automatisch herkend.</p>
+          </div>
+
+          <div class="ppgi-dropzone" id="ppgiDropzone" onclick="document.getElementById('ppgiFileInput').click()" style="max-width:none; padding:28px 20px !important; text-align:center;">
+            <input type="file" id="ppgiFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handlePpgiFileSelect(event)" />
+            <div style="font-size:14px; font-weight:600; color:#0f172a;" id="ppgiDropzoneTitle">Sleep een PPGI (PDF of TXT) hierheen of klik om een bestand te kiezen</div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;" id="ppgiDropzoneSub">Ondersteunt PPGI_1_FR_A (Zeebrugge), PPGI_1_FR_B (Brugge), PP-341 (Oostende), PPGI_1_FR_D (Kortrijk)</div>
+          </div>
+
+          <!-- Historiek van reeds gecontroleerde PPGI-versies -->
+          <div id="ppgiUploadHistoryBar" style="display:none; background:#f8fafc; border:1px solid rgba(15,23,42,0.08); border-radius:10px; padding:12px 14px; font-size:12px; color:#475569;"></div>
+
+          <div class="ppgi-wizard-footer">
+            <button class="btn-bi-secondary" id="btnPpgiJumpToExistingOverview" type="button" onclick="goToPpgiWizardStep(3)" style="display:none;">
+              Naar bestaand overzicht &rarr;
+            </button>
+            <div style="margin-left:auto; display:flex; gap:8px;">
+              <button class="btn-bi-secondary" type="button" onclick="document.getElementById('ppgiFileInput').click()">Kies bestand</button>
+              <button class="btn-bi-primary" id="btnPpgiStep1Next" type="button" onclick="goToPpgiWizardStep(2)" disabled style="opacity:0.5; cursor:not-allowed;">Volgende: Vergelijken &rarr;</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Master-Detail Split -->
-      <div class="ppgi-split-body bi-app-only">
+      <!-- STAP 2: VERGELIJKEN (controle document + zone + start vergelijking) -->
+      <div class="ppgi-wizard-pane ppgi-wizard-centered bi-app-only" id="ppgiWizardStep2">
+        <div class="ppgi-wizard-card">
+          <div>
+            <h3 style="font-size:17px; font-weight:600; color:#0f172a; margin:0;">Stap 2 · Controleer gegevens &amp; start vergelijking</h3>
+            <p style="font-size:13px; color:#64748b; margin-top:4px;">Controleer de gedetecteerde zone en het aantal BI's voordat de vergelijking start.</p>
+          </div>
+
+          <div id="ppgiStep2DocSummary" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; font-size:13px; color:#0f172a;"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <label style="font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:5px;">Regio</label>
+              <select id="ppgiRegionSelect" class="ppgi-select" style="width:100%; height:38px; padding:0 10px; font-size:13px;" onchange="onPpgiRegionChanged()">
+                <option value="west_vlaanderen" selected>West-Vlaanderen (Piloot)</option>
+                <option value="antwerpen" disabled>Antwerpen (Gepland)</option>
+                <option value="oost_vlaanderen" disabled>Oost-Vlaanderen (Gepland)</option>
+                <option value="henegouwen" disabled>Henegouwen (Gepland)</option>
+                <option value="luik_limburg" disabled>Luik &amp; Limburg (Gepland)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:5px;">Zone</label>
+              <select id="ppgiZoneSelect" class="ppgi-select" style="width:100%; height:38px; padding:0 10px; font-size:13px;" onchange="updatePpgiZonePreview()">
+                <option value="auto" selected>Zone: Automatisch</option>
+                <option value="zeebrugge">Zeebrugge (FR/A)</option>
+                <option value="brugge">Brugge (FR/B)</option>
+                <option value="oostende">Oostende (PP-341)</option>
+                <option value="kortrijk">Kortrijk (FR/D)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="font-size:12.5px; color:#334155; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 14px;" id="ppgiZoneBisInfo"></div>
+
+          <div class="ppgi-wizard-footer">
+            <button class="btn-bi-secondary" type="button" onclick="goToPpgiWizardStep(1)">&larr; Vorige: Andere PPGI</button>
+            <button class="btn-bi-primary" id="btnRunPpgiAnalysis" type="button" onclick="runPpgiAiComparison()" disabled style="opacity:0.5; cursor:not-allowed;">
+              Start vergelijking &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAP 3: OVERZICHT (enkel lijst + detailkaart, geen uploadbox meer) -->
+      <div class="ppgi-wizard-pane ppgi-split-body bi-app-only" id="ppgiWizardStep3">
         <!-- Left Master List -->
         <div class="ppgi-master-col">
           <div class="ppgi-master-meta" style="flex-direction:column; align-items:stretch; gap:8px;">
@@ -2952,26 +3039,14 @@ def get_bi_html_markup(locations):
           <div class="ppgi-proposals-list" id="ppgiProposalsContainer"></div>
         </div>
 
-        <!-- Right Detail & Upload Pane -->
+        <!-- Right Detail Pane -->
         <div class="ppgi-detail-col">
-          <div class="ppgi-dropzone" id="ppgiDropzone" onclick="document.getElementById('ppgiFileInput').click()">
-            <input type="file" id="ppgiFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handlePpgiFileSelect(event)" />
-            <div style="flex:1; min-width:0;">
-              <div style="font-size:13.5px; font-weight:600; color:#0f172a;" id="ppgiDropzoneTitle">Stap 1: Sleep een PPGI (PDF of TXT) hierheen of klik om te uploaden</div>
-              <div style="font-size:12px; color:#64748b; margin-top:2px;" id="ppgiDropzoneSub">Ondersteunt PPGI_1_FR_A (Zeebrugge), PPGI_1_FR_B (Brugge), PP-341 (Oostende), PPGI_1_FR_D (Kortrijk)</div>
-              <div style="font-size:12px; color:#334155; margin-top:4px;" id="ppgiZoneBisInfo"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:860px; flex-wrap:wrap;">
+            <div style="font-size:12px; color:#64748b;" id="ppgiAnalysisMetaText">
+              Overzicht van gevonden verschillen.
             </div>
-            <div id="ppgiDropzoneCtaWrap" style="display:none; flex-shrink:0;" onclick="event.stopPropagation()">
-              <button class="btn-bi-primary" id="btnRunPpgiAnalysisInline" type="button" onclick="runPpgiAiComparison()">Start vergelijking &rarr;</button>
-            </div>
+            <button class="btn-bi-secondary" type="button" style="font-size:12px; padding:5px 11px;" onclick="goToPpgiWizardStep(1)">&larr; Nieuwe PPGI uploaden</button>
           </div>
-
-          <div style="font-size:12px; color:#64748b; max-width:860px;" id="ppgiAnalysisMetaText">
-            Stap 1: Upload een PPGI &rarr; Stap 2: Klik op Vergelijk &rarr; Stap 3: Bekijk gevonden verschillen en voer ze in 1 klik door.
-          </div>
-
-          <!-- Historiek van reeds geuploade / gecontroleerde PPGI-versies -->
-          <div id="ppgiUploadHistoryBar" style="display:none; max-width:860px; background:#f8fafc; border:1px solid rgba(15,23,42,0.08); border-radius:10px; padding:10px 14px; font-size:12px; color:#475569;"></div>
 
           <!-- Stap 3 Actiebalk: Overzicht impact + 1-klik Alles doorvoeren -->
           <div id="ppgiOverviewActionBar" style="display:none; max-width:860px; background:#ffffff; border:1px solid rgba(15,23,42,0.1); border-left:4px solid var(--db-red); border-radius:12px; padding:12px 16px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; box-shadow:0 2px 10px rgba(15,23,42,0.04);">
@@ -3235,6 +3310,14 @@ def get_bi_javascript():
         }}
         renderBiDocument(currentSelectedBiTerminalId);
       }} else if (tab === 'ppgi') {{
+        const openCnt = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]).length;
+        if (openCnt > 0 || activePpgiAnalysisMeta) {{
+          currentPpgiWizardStep = 3;
+        }} else if (uploadedPpgiState.text) {{
+          currentPpgiWizardStep = 2;
+        }} else {{
+          currentPpgiWizardStep = 1;
+        }}
         renderPpgiProposals();
       }}
     }}
@@ -6021,7 +6104,39 @@ def get_bi_javascript():
       return uploadedPpgiState.detectedZone || 'zeebrugge';
     }}
 
-    function updatePpgiStepperUI(currentStep, customInfo) {{
+    let currentPpgiWizardStep = 1;
+
+    function goToPpgiWizardStep(stepNum) {{
+      if (stepNum === 2 && !uploadedPpgiState.text) {{
+        showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'info');
+        return;
+      }}
+      currentPpgiWizardStep = Math.max(1, Math.min(3, stepNum));
+      updatePpgiStepperUI(currentPpgiWizardStep);
+    }}
+
+    function ppgiWizardPrev() {{
+      if (currentPpgiWizardStep === 3) {{
+        goToPpgiWizardStep(uploadedPpgiState.text ? 2 : 1);
+      }} else if (currentPpgiWizardStep === 2) {{
+        goToPpgiWizardStep(1);
+      }}
+    }}
+
+    function ppgiWizardNext() {{
+      if (currentPpgiWizardStep === 1) {{
+        if (uploadedPpgiState.text) goToPpgiWizardStep(2);
+        else {{
+          const openCnt = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]).length;
+          if (openCnt > 0 || (archivedPpgiProposals && archivedPpgiProposals.length > 0)) goToPpgiWizardStep(3);
+          else showToast('Stap 1: Kies eerst een PPGI-bestand om door te gaan.', 'info');
+        }}
+      }} else if (currentPpgiWizardStep === 2) {{
+        runPpgiAiComparison();
+      }}
+    }}
+
+    function updatePpgiStepperUI(forcedStep, customInfo) {{
       const s1 = document.getElementById('ppgiStep1Pill');
       const s2 = document.getElementById('ppgiStep2Pill');
       const s3 = document.getElementById('ppgiStep3Pill');
@@ -6031,11 +6146,53 @@ def get_bi_javascript():
       const sub1 = document.getElementById('ppgiStep1Sub');
       const sub2 = document.getElementById('ppgiStep2Sub');
       const sub3 = document.getElementById('ppgiStep3Sub');
-      const dz = document.getElementById('ppgiDropzone');
-      const ctaWrap = document.getElementById('ppgiDropzoneCtaWrap');
+      const p1 = document.getElementById('ppgiWizardStep1');
+      const p2 = document.getElementById('ppgiWizardStep2');
+      const p3 = document.getElementById('ppgiWizardStep3');
+      const prevBtn = document.getElementById('btnPpgiPrevStep');
+      const nextBtn = document.getElementById('btnPpgiNextStep');
+      const jumpBtn = document.getElementById('btnPpgiJumpToExistingOverview');
+      const step1NextBtn = document.getElementById('btnPpgiStep1Next');
 
       if (!s1 || !s2 || !s3) return;
-      const step = currentStep || (activePpgiAnalysisMeta ? 3 : (uploadedPpgiState.text ? 2 : 1));
+      if (forcedStep) currentPpgiWizardStep = forcedStep;
+      const step = currentPpgiWizardStep || 1;
+
+      // Toon uitsluitend het paneel van de actieve stap
+      if (p1) p1.classList.toggle('active', step === 1);
+      if (p2) p2.classList.toggle('active', step === 2);
+      if (p3) p3.classList.toggle('active', step === 3);
+
+      const openCnt = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]).length;
+      const hasOverviewData = openCnt > 0 || (archivedPpgiProposals && archivedPpgiProposals.length > 0) || !!activePpgiAnalysisMeta;
+
+      if (jumpBtn) {{
+        jumpBtn.style.display = (step === 1 && hasOverviewData) ? 'inline-flex' : 'none';
+        if (openCnt > 0) jumpBtn.textContent = `Naar bestaand overzicht (${{openCnt}} open) →`;
+        else jumpBtn.textContent = 'Naar archief / overzicht →';
+      }}
+      if (step1NextBtn) {{
+        step1NextBtn.disabled = !uploadedPpgiState.text;
+        step1NextBtn.style.opacity = uploadedPpgiState.text ? '1' : '0.5';
+        step1NextBtn.style.cursor = uploadedPpgiState.text ? 'pointer' : 'not-allowed';
+      }}
+
+      // Topbar Vorige / Volgende knoppen
+      if (prevBtn) {{
+        prevBtn.style.display = (step > 1) ? 'inline-flex' : 'none';
+        prevBtn.textContent = step === 3 ? (uploadedPpgiState.text ? '← Vorige: Vergelijken' : '← Vorige: Uploaden') : '← Vorige: Uploaden';
+      }}
+      if (nextBtn) {{
+        if (step === 1 && (uploadedPpgiState.text || hasOverviewData)) {{
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = uploadedPpgiState.text ? 'Volgende: Vergelijken →' : `Overzicht (${{openCnt}}) →`;
+        }} else if (step === 2 && uploadedPpgiState.text) {{
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.textContent = 'Start vergelijking →';
+        }} else {{
+          nextBtn.style.display = 'none';
+        }}
+      }}
 
       [s1, s2, s3].forEach(el => el.classList.remove('active', 'done'));
 
@@ -6044,11 +6201,9 @@ def get_bi_javascript():
         if (n1) n1.textContent = '1';
         if (n2) n2.textContent = '2';
         if (n3) n3.textContent = '3';
-        if (sub1) sub1.textContent = 'Kies of sleep PPGI (PDF/TXT)';
+        if (sub1) sub1.textContent = uploadedPpgiState.fileName || 'Kies of sleep PPGI (PDF/TXT)';
         if (sub2) sub2.textContent = "Controleer alle BI's in de zone";
-        if (sub3) sub3.textContent = 'Beoordeel verschillen & neem over';
-        if (dz) dz.classList.remove('compact');
-        if (ctaWrap) ctaWrap.style.display = 'none';
+        if (sub3) sub3.textContent = openCnt > 0 ? `${{openCnt}} open verschil(len)` : 'Beoordeel verschillen & publiceer';
       }} else if (step === 2) {{
         s1.classList.add('done');
         s2.classList.add('active');
@@ -6060,9 +6215,7 @@ def get_bi_javascript():
         const zoneBis = getTerminalsInZone(zoneId);
         if (sub1) sub1.textContent = uploadedPpgiState.fileName || 'Bestand ingelezen';
         if (sub2) sub2.textContent = customInfo || `Klaar · ${{zoneBis.length}} BI's (${{zoneObj ? zoneObj.naam : zoneId}})`;
-        if (sub3) sub3.textContent = 'Beoordeel verschillen & neem over';
-        if (dz) dz.classList.remove('compact');
-        if (ctaWrap) ctaWrap.style.display = 'block';
+        if (sub3) sub3.textContent = openCnt > 0 ? `${{openCnt}} open verschil(len)` : 'Beoordeel verschillen & publiceer';
       }} else {{
         s1.classList.add('done');
         s2.classList.add('done');
@@ -6070,7 +6223,6 @@ def get_bi_javascript():
         if (n1) n1.textContent = '✓';
         if (n2) n2.textContent = '✓';
         if (n3) n3.textContent = '3';
-        const openCnt = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]).length;
         if (sub1 && (uploadedPpgiState.fileName || activePpgiAnalysisMeta?.fileName)) {{
           sub1.textContent = uploadedPpgiState.fileName || activePpgiAnalysisMeta.fileName;
         }}
@@ -6078,52 +6230,55 @@ def get_bi_javascript():
           sub2.textContent = `${{activePpgiAnalysisMeta.biCount}} BI's vergeleken`;
         }}
         if (sub3) {{
-          sub3.textContent = openCnt > 0 ? `${{openCnt}} open verschil(len)` : 'Geen open verschillen';
+          sub3.textContent = openCnt > 0 ? `${{openCnt}} open verschil(len)` : '0 open verschillen';
         }}
-        if (dz && uploadedPpgiState.text) dz.classList.add('compact');
-        if (ctaWrap) ctaWrap.style.display = 'none';
       }}
     }}
 
     function onPpgiStepClick(stepNum) {{
       if (stepNum === 1) {{
-        document.getElementById('ppgiFileInput')?.click();
+        goToPpgiWizardStep(1);
       }} else if (stepNum === 2) {{
         if (uploadedPpgiState.text) {{
-          runPpgiAiComparison();
+          goToPpgiWizardStep(2);
         }} else {{
           showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'info');
-          document.getElementById('ppgiFileInput')?.click();
+          goToPpgiWizardStep(1);
         }}
       }} else if (stepNum === 3) {{
-        const detail = document.getElementById('ppgiSelectedDetailPane');
-        if (detail) detail.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+        goToPpgiWizardStep(3);
       }}
     }}
 
     function updatePpgiZonePreview() {{
       const infoEl = document.getElementById('ppgiZoneBisInfo');
+      const docSumEl = document.getElementById('ppgiStep2DocSummary');
       const btn = document.getElementById('btnRunPpgiAnalysis');
       const zoneId = getEffectivePpgiZone();
       const zoneObj = rawHierarchicalLevels.zones[zoneId];
       const zoneBis = getTerminalsInZone(zoneId);
+      const activeCount = zoneBis.filter(b => getBiLifecycleStatus(b.terminal_id) === 'active').length;
+      const designCount = zoneBis.length - activeCount;
 
       if (uploadedPpgiState.text) {{
+        if (docSumEl) {{
+          docSumEl.innerHTML = `
+            <div><span style="color:#64748b; font-size:11px; display:block;">Bestand</span><strong>${{uploadedPpgiState.fileName}}</strong></div>
+            <div><span style="color:#64748b; font-size:11px; display:block;">PPGI-versie &amp; omvang</span><strong>${{uploadedPpgiState.detectedVersion}} · ${{uploadedPpgiState.pageCount}} pag.</strong></div>
+            <div><span style="color:#64748b; font-size:11px; display:block;">Gedetecteerde zone</span><strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong></div>
+          `;
+        }}
         if (infoEl) {{
-          infoEl.innerHTML = `<strong>${{uploadedPpgiState.fileName}}</strong> (${{uploadedPpgiState.detectedVersion}}) · Gekoppeld aan <strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong> (${{zoneBis.length}} BI's worden vergeleken)`;
+          infoEl.innerHTML = `Klaar om te vergelijken met <strong>${{zoneBis.length}} BI's</strong> in <strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong> (${{activeCount}} actieve BI's · ${{designCount}} conceptontwerpen).`;
         }}
         if (btn) {{
           btn.disabled = false;
           btn.style.opacity = '1';
           btn.style.cursor = 'pointer';
         }}
-        if (!activePpgiAnalysisMeta) updatePpgiStepperUI(2);
       }} else {{
         if (infoEl && zoneObj) {{
-          const selVal = document.getElementById('ppgiZoneSelect')?.value || 'auto';
-          infoEl.innerHTML = selVal === 'auto'
-            ? "Upload een PPGI-bestand: de zone en bijhorende BI's worden automatisch gedetecteerd."
-            : `<strong>${{zoneObj.naam}}</strong>: ${{zoneBis.length}} BI's klaar voor vergelijking zodra je een PPGI uploadt.`;
+          infoEl.innerHTML = `Upload eerst een PPGI-bestand in Stap 1.`;
         }}
       }}
     }}
