@@ -3707,6 +3707,20 @@
       gap: 10px;
     }
 
+    /* Directe tekstbewerking in A4-document wanneer Bewerken actief is */
+    .bi-doc-editing .bi-editable-block {
+      outline: 1.5px dashed #38bdf8;
+      outline-offset: 3px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.06);
+      cursor: text;
+      transition: background 0.15s, outline-color 0.15s;
+    }
+    .bi-doc-editing .bi-editable-block:focus {
+      outline: 2px solid #0284c7;
+      background: rgba(56, 189, 248, 0.13);
+    }
+
     .publish-diff-list {
       background: #0b1120;
       border: 1px solid #334155;
@@ -4337,6 +4351,7 @@
         </div>
         <div class="bi-editor-tabs" id="biEditorTabs">
           <button class="bi-editor-tab active" data-tab="algemeen" onclick="switchBiEditorTab('algemeen')">📋 Algemeen & Bron</button>
+          <button class="bi-editor-tab" data-tab="teksten" onclick="switchBiEditorTab('teksten')">📝 Tekstsecties</button>
           <button class="bi-editor-tab" data-tab="risicos" onclick="switchBiEditorTab('risicos')">⚠️ Risico's</button>
           <button class="bi-editor-tab" data-tab="procedures" onclick="switchBiEditorTab('procedures')">🚆 Stappenplannen</button>
           <button class="bi-editor-tab" data-tab="contacten" onclick="switchBiEditorTab('contacten')">📞 Contacten</button>
@@ -6832,6 +6847,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         if (Array.isArray(ov.contacten_extra)) {
           targetBi.contactpersonen.realtime = JSON.parse(JSON.stringify(ov.contacten_extra));
         }
+        if (ov.teksten && typeof ov.teksten === 'object') {
+          targetBi.teksten = Object.assign({}, targetBi.teksten || {}, ov.teksten);
+        }
       }
 
       // Apply published version & overrides from LocalStorage / Supabase if exists
@@ -6900,8 +6918,13 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         sel.value = terminalId;
       }
       const infra = bi.infrastructuur || (bi.installaties && bi.installaties.terminal) || {};
+      const secTexts = getBiSectionTexts(bi);
+      const editAttr = (k) => biEditorOpen
+        ? `class="bi-p bi-editable-block" contenteditable="true" data-edit-text="${k}" title="Klik om deze tekst rechtstreeks aan te passen" oninput="onInlineDocTextEdit('${k}', this.innerText)"`
+        : `class="bi-p bi-editable-block" data-edit-text="${k}"`;
 
       const container = document.getElementById('biDocumentCard');
+      if (container) container.classList.toggle('bi-doc-editing', !!biEditorOpen);
       const breadcrumbs = document.getElementById('biBreadcrumbsContainer');
 
       if (typeof updateBiDraftUI === 'function') updateBiDraftUI(terminalId);
@@ -7429,7 +7452,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           
           <div id="sec1_1">
             <h3 class="bi-h2">1.1  Doel</h3>
-            <p class="bi-p">Het beschrijven van een uniforme en veilige werkwijze op de bediening van ${bi.metadata.terminal_naam} en omliggende bundelsporen.</p>
+            <p ${editAttr('doel')}>${secTexts.doel}</p>
           </div>
 
           <div id="sec1_2">
@@ -7481,7 +7504,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           
           <div id="sec3_1">
             <h3 class="bi-h2">3.1  Ontsnappingsroutes</h3>
-            <p class="bi-p">Op de terminal ${bi.metadata.terminal_naam} zijn er geen specifieke gemarkeerde ontsnappingsroutes aangeduid. Bij nood verlaat men het spoor via de breedste veilige zijde weg van het spoorverkeer.</p>
+            <p ${editAttr('ontsnappingsroutes')}>${secTexts.ontsnappingsroutes}</p>
           </div>
 
           <div id="sec3_2">
@@ -7649,7 +7672,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
 
         <div id="sec6" style="margin-top:20px;">
           <h2 class="bi-h1">6  Bijzonderheden</h2>
-          <p class="bi-p">${terminalId === 'cro_brit' ? 'Lijnkennis van L202B en havenlijnen Zeebrugge is te allen tijde vereist.' : `Lijnkennis van ${bi.installaties.moederbundel.naam} en actiezone ${bi.hierarchie_levels.level_3_zone.naam} is te allen tijde vereist.`}</p>
+          <p ${editAttr('bijzonderheden')}>${secTexts.bijzonderheden}</p>
         </div>
 
         <div class="bi-page-break"></div>
@@ -7698,17 +7721,17 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             
             <div id="sec7_3_1">
               <h4 class="bi-h3">7.3.1  Toegelaten rangeringen</h4>
-              <p class="bi-p">Enkel de “Gewone rangering” is toegelaten (= opgeduwde of getrokken beweging in kleine beweging).</p>
+              <p ${editAttr('rangeringen')}>${secTexts.rangeringen}</p>
             </div>
 
             <div id="sec7_3_2">
               <h4 class="bi-h3">7.3.2  Snelheden</h4>
-              <p class="bi-p">De maximumsnelheid op heel de site bedraagt <strong>5 km/h</strong>, zowel voor een getrokken als opgeduwde beweging.</p>
+              <p ${editAttr('snelheden')}>${secTexts.snelheden}</p>
             </div>
 
             <div id="sec7_3_3">
               <h4 class="bi-h3">7.3.3  Immobilisatie</h4>
-              <p class="bi-p">Stellen moeten geïmmobiliseerd worden door middel van schroefremmen. In alle omstandigheden is een rempercentage van 2% vereist voor het immobiliseren van voertuigen.</p>
+              <p ${editAttr('immobilisatie')}>${secTexts.immobilisatie}</p>
               <div class="bi-word-callout">
                 <strong>🌪️ STORMWEER REGLEMENTERING:</strong> Indien er stormweer actief is of aangekondigd wordt, dient men rekening te houden met een minimum hellingswaarde van <strong>6 ‰</strong> voor het berekenen van de immobilisatiekracht. Bijkomend moet er nagekeken worden of alle voertuigen onderling met elkaar gekoppeld zijn. Het gebruik van stopblokken is <strong>STRIKT VERBODEN</strong>.
               </div>
@@ -7716,7 +7739,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
 
             <div id="sec7_3_4">
               <h4 class="bi-h3">7.3.4  Remproeven en technische controles</h4>
-              <p class="bi-p">Technische controle, remproeven en onderzoek van wagens en lading mag enkel worden uitgevoerd door een bevoegde schouwer/rangeerder in het bezit van een geldig attest. Remproeven mogen ook door de bestuurder alleen uitgevoerd worden bij afwezigheid van ander personeel.</p>
+              <p ${editAttr('remproeven')}>${secTexts.remproeven}</p>
             </div>
           </div>
 
@@ -7934,6 +7957,34 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       return base;
     }
 
+    const BI_TEXT_SECTIONS_META = [
+      { key: 'doel', label: 'Hoofdstuk 1.1 — Doel' },
+      { key: 'ontsnappingsroutes', label: 'Hoofdstuk 3.1 — Ontsnappingsroutes' },
+      { key: 'bijzonderheden', label: 'Hoofdstuk 6 — Bijzonderheden' },
+      { key: 'rangeringen', label: 'Hoofdstuk 7.3.1 — Toegelaten rangeringen' },
+      { key: 'snelheden', label: 'Hoofdstuk 7.3.2 — Snelheden' },
+      { key: 'immobilisatie', label: 'Hoofdstuk 7.3.3 — Immobilisatie' },
+      { key: 'remproeven', label: 'Hoofdstuk 7.3.4 — Remproeven & technische controles' }
+    ];
+
+    function getBiSectionTexts(bi) {
+      const tid = bi.terminal_id || '';
+      const mbNaam = (bi.installaties && bi.installaties.moederbundel && bi.installaties.moederbundel.naam) || '';
+      const zoneNaam = (bi.hierarchie_levels && bi.hierarchie_levels.level_3_zone && bi.hierarchie_levels.level_3_zone.naam) || '';
+      const defaults = {
+        doel: `Het beschrijven van een uniforme en veilige werkwijze op de bediening van ${bi.metadata.terminal_naam} en omliggende bundelsporen.`,
+        ontsnappingsroutes: `Op de terminal ${bi.metadata.terminal_naam} zijn er geen specifieke gemarkeerde ontsnappingsroutes aangeduid. Bij nood verlaat men het spoor via de breedste veilige zijde weg van het spoorverkeer.`,
+        bijzonderheden: tid === 'cro_brit'
+          ? 'Lijnkennis van L202B en havenlijnen Zeebrugge is te allen tijde vereist.'
+          : `Lijnkennis van ${mbNaam} en actiezone ${zoneNaam} is te allen tijde vereist.`,
+        rangeringen: 'Enkel de “Gewone rangering” is toegelaten (= opgeduwde of getrokken beweging in kleine beweging).',
+        snelheden: 'De maximumsnelheid op heel de site bedraagt 5 km/h, zowel voor een getrokken als opgeduwde beweging.',
+        immobilisatie: 'Stellen moeten geïmmobiliseerd worden door middel van schroefremmen. In alle omstandigheden is een rempercentage van 2% vereist voor het immobiliseren van voertuigen.',
+        remproeven: 'Technische controle, remproeven en onderzoek van wagens en lading mag enkel worden uitgevoerd door een bevoegde schouwer/rangeerder in het bezit van een geldig attest. Remproeven mogen ook door de bestuurder alleen uitgevoerd worden bij afwezigheid van ander personeel.'
+      };
+      return Object.assign(defaults, (bi && bi.teksten) || {});
+    }
+
     function ensureBiDraft(termId) {
       if (!biDraftsStore[termId]) {
         const base = getBasePublishedBi(termId);
@@ -7945,6 +7996,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             beveiliging_infrabel: infra.beveiliging_infrabel || '',
             richting_lading: infra.richting_lading || '',
             toegangsspoor: infra.toegangsspoor || '',
+            teksten: JSON.parse(JSON.stringify(getBiSectionTexts(base))),
             specifieke_risicos: JSON.parse(JSON.stringify((base.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift'))),
             procedures: JSON.parse(JSON.stringify(base.procedures || {})),
             contacten_extra: JSON.parse(JSON.stringify((base.contactpersonen && base.contactpersonen.realtime) || []))
@@ -7952,6 +8004,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           adoptedProposalIds: [],
           adoptedNotes: []
         };
+      } else if (!biDraftsStore[termId].overrides.teksten) {
+        const base = getBasePublishedBi(termId);
+        biDraftsStore[termId].overrides.teksten = JSON.parse(JSON.stringify(getBiSectionTexts(base)));
       }
       return biDraftsStore[termId];
     }
@@ -7997,6 +8052,14 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         diffs.push(`Contactpersonen (Hoofdstuk 2.1) bijgewerkt`);
       }
 
+      const baseTexts = getBiSectionTexts(base);
+      const ovTexts = ov.teksten || {};
+      BI_TEXT_SECTIONS_META.forEach(m => {
+        if (ovTexts[m.key] !== undefined && ovTexts[m.key].trim() !== (baseTexts[m.key] || '').trim()) {
+          diffs.push(`${m.label} tekstueel aangepast`);
+        }
+      });
+
       (draft.adoptedNotes || []).forEach(n => {
         if (!diffs.includes(n)) diffs.push(n);
       });
@@ -8036,6 +8099,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         ensureBiDraft(currentSelectedBiTerminalId);
         renderBiEditor();
       }
+      renderBiDocument(currentSelectedBiTerminalId);
     }
 
     function switchBiEditorTab(tabName) {
@@ -8081,6 +8145,19 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
             <label>Richting lading / opmerking plaatsing (Hoofdstuk 4.3.2)</label>
             <input type="text" value="${esc(ov.richting_lading)}" oninput="updateDraftSimpleField('richting_lading', this.value)" />
           </div>
+        `;
+      } else if (biEditorActiveTab === 'teksten') {
+        const curTexts = ov.teksten || getBiSectionTexts(bi);
+        bodyEl.innerHTML = `
+          <div style="font-size:12px; color:#7dd3fc; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); padding:8px 12px; border-radius:6px;">
+            💡 Je kunt onderstaande teksten hier aanpassen <strong>óf rechtstreeks op de blauw omlijnde alinea's in het A4-document klikken en typen</strong>.
+          </div>
+          ${BI_TEXT_SECTIONS_META.map(m => `
+            <div class="bi-editor-field">
+              <label>${m.label}</label>
+              <textarea rows="2" id="editorText_${m.key}" oninput="updateDraftSectionText('${m.key}', this.value)">${esc(curTexts[m.key] || '')}</textarea>
+            </div>
+          `).join('')}
         `;
       } else if (biEditorActiveTab === 'risicos') {
         const risks = ov.specifieke_risicos || [];
@@ -8148,6 +8225,26 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       draft.overrides[field] = value;
       saveBiDraftsStore();
       renderBiDocument(currentSelectedBiTerminalId);
+    }
+
+    function updateDraftSectionText(key, value) {
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (!draft.overrides.teksten) draft.overrides.teksten = {};
+      draft.overrides.teksten[key] = value;
+      saveBiDraftsStore();
+      const docEl = document.querySelector(`#biDocumentCard [data-edit-text="${key}"]`);
+      if (docEl && docEl !== document.activeElement) docEl.innerText = value;
+      updateBiDraftUI(currentSelectedBiTerminalId);
+    }
+
+    function onInlineDocTextEdit(key, value) {
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (!draft.overrides.teksten) draft.overrides.teksten = {};
+      draft.overrides.teksten[key] = value;
+      saveBiDraftsStore();
+      const edEl = document.getElementById(`editorText_${key}`);
+      if (edEl && edEl !== document.activeElement) edEl.value = value;
+      updateBiDraftUI(currentSelectedBiTerminalId);
     }
 
     function updateDraftRisk(idx, field, value) {
