@@ -2898,9 +2898,6 @@ def get_bi_html_markup(locations):
         </div>
 
         <div class="ppgi-tb-right">
-          <button class="btn-bi-secondary" id="btnAiSettings" onclick="openAiSettingsModal()">
-            <span id="aiEngineBadgeText">AI-instellingen</span>
-          </button>
           <button class="btn-bi-secondary" onclick="document.getElementById('ppgiFileInput').click()">
             Upload PPGI
           </button>
