@@ -9111,14 +9111,22 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         });
         saveBiLifecycleStore();
 
-        // Registreer auteur-goedkeuring in versiebeheer & 1.2 Auteurs
+        // Per versie slechts 1 regel in versiehistoriek: werk bestaande versieregel bij (geen dubbele rijen)
         let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
-        versions.push({
-          versie: bi.metadata.huidige_versie || '1.0',
-          datum: formattedDate,
-          auteur: person,
-          wijziging: `Herlezen en goedgekeurd door auteur (${person}) — ingediend voor QSHE groen licht.${note ? ' ' + note : ''}`
-        });
+        const curVer = bi.metadata.huidige_versie || '1.0';
+        const existingIdx = versions.findIndex(v => String(v.versie) === String(curVer));
+        if (existingIdx >= 0) {
+          versions[existingIdx].auteur = person;
+          versions[existingIdx].datum = formattedDate;
+          if (note) versions[existingIdx].wijziging = note;
+        } else {
+          versions.push({
+            versie: curVer,
+            datum: formattedDate,
+            auteur: person,
+            wijziging: note || 'Eerste uitgave conform uniforme structuur.'
+          });
+        }
         const existingParts = String(bi.metadata.auteurs || '').split(/[;,]/).map(s => s.trim()).filter(Boolean);
         if (!existingParts.some(p => p.toLowerCase().includes(person.toLowerCase()))) existingParts.push(person);
         const record = Object.assign({}, customVersionsStore[termId] || {}, {
@@ -9154,13 +9162,8 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           if (typeof handleFilter === 'function') handleFilter();
         }
 
-        let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
-        versions.push({
-          versie: bi.metadata.huidige_versie || '1.0',
-          datum: formattedDate,
-          auteur: person,
-          wijziging: `QSHE groen licht gegeven (${person}) — BI officieel geactiveerd.${note ? ' ' + note : ''}`
-        });
+        // QSHE-goedkeuring staat onder 1.4 Autorisatie, NIET als extra regel in versiehistoriek (1 uitleg per versie)
+        const versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
         const record = Object.assign({}, customVersionsStore[termId] || {}, {
           huidige_versie: bi.metadata.huidige_versie || '1.0',
           versie_datum: formattedDate,
