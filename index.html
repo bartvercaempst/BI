@@ -5776,7 +5776,7 @@
           </select>
           <select id="ppgiZoneSelect" class="ppgi-select" style="height:34px; padding:0 10px; font-size:12.5px;" onchange="updatePpgiZonePreview()">
             <option value="auto" selected>Zone: Automatisch</option>
-            <option value="zeebrugge">Zeebrugge (PP-311 / 321)</option>
+            <option value="zeebrugge">Zeebrugge (FR/A)</option>
             <option value="brugge">Brugge (FR/B)</option>
             <option value="oostende">Oostende (PP-341)</option>
             <option value="kortrijk">Kortrijk (FR/D)</option>
@@ -5844,7 +5844,7 @@
             <input type="file" id="ppgiFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handlePpgiFileSelect(event)" />
             <div style="flex:1; min-width:0;">
               <div style="font-size:13.5px; font-weight:600; color:#0f172a;" id="ppgiDropzoneTitle">Stap 1: Sleep een PPGI (PDF of TXT) hierheen of klik om te uploaden</div>
-              <div style="font-size:12px; color:#64748b; margin-top:2px;" id="ppgiDropzoneSub">Ondersteunt PP-311, PP-321, PP-341, PPGI_1_FR_B, PPGI_1_FR_D</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;" id="ppgiDropzoneSub">Ondersteunt PPGI_1_FR_A (Zeebrugge), PPGI_1_FR_B (Brugge), PP-341 (Oostende), PPGI_1_FR_D (Kortrijk)</div>
               <div style="font-size:12px; color:#334155; margin-top:4px;" id="ppgiZoneBisInfo"></div>
             </div>
             <div id="ppgiDropzoneCtaWrap" style="display:none; flex-shrink:0;" onclick="event.stopPropagation()">
@@ -10934,7 +10934,7 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       if (/fr[_\/-]?d|kortrijk|poperinge|lauwe|lijn\s*69|l69/.test(sample)) return 'kortrijk';
       if (/pp[-_\s]?341|oostende|plassendale|proviron|tilbury/.test(sample)) return 'oostende';
       if (/fr[_\/-]?b|alstom|lichtervelde|roeselare|blankenberge|de\s*panne|otwd/.test(sample)) return 'brugge';
-      if (/pp[-_\s]?311|pp[-_\s]?321|zeebrugge|ramskapelle|pelikaan|zwankendamme|brittaniadok/.test(sample)) return 'zeebrugge';
+      if (/fr[_\/-]?a|pp[-_\s]?311|pp[-_\s]?321|zeebrugge|ramskapelle|pelikaan|zwankendamme|brittaniadok/.test(sample)) return 'zeebrugge';
       return 'zeebrugge';
     }
 
