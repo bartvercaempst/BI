@@ -5784,7 +5784,18 @@
           </div>
 
           <div style="font-size:12px; color:#64748b; max-width:860px;" id="ppgiAnalysisMetaText">
-            Stap 1: Upload een PPGI &rarr; Stap 2: Klik op Vergelijk &rarr; Stap 3: Bekijk gevonden verschillen in het overzicht.
+            Stap 1: Upload een PPGI &rarr; Stap 2: Klik op Vergelijk &rarr; Stap 3: Bekijk gevonden verschillen en voer ze in 1 klik door.
+          </div>
+
+          <!-- Stap 3 Actiebalk: Overzicht impact + 1-klik Alles doorvoeren -->
+          <div id="ppgiOverviewActionBar" style="display:none; max-width:860px; background:#ffffff; border:1px solid rgba(15,23,42,0.1); border-left:4px solid var(--db-red); border-radius:12px; padding:12px 16px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; box-shadow:0 2px 10px rgba(15,23,42,0.04);">
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div style="font-size:13.5px; font-weight:600; color:#0f172a;" id="ppgiOverviewSummaryTitle">Gevonden wijzigingen</div>
+              <div style="font-size:12px; color:#64748b;" id="ppgiOverviewSummarySub"></div>
+            </div>
+            <button class="btn-bi-primary" id="btnAdoptAllPpgi" type="button" onclick="adoptAllPpgiProposalsToConcept()">
+              Alles doorvoeren naar concept &rarr;
+            </button>
           </div>
 
           <div id="ppgiSelectedDetailPane"></div>
@@ -9987,16 +9998,29 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       }
       if (bannerTxt && (diffs.length > 0 || allDraftIds.length > 0)) {
         if (allDraftIds.length > 1) {
-          const chipsHtml = allDraftIds.map(id => {
+          const activeDraftIds = allDraftIds.filter(id => getBiLifecycleStatus(id) === 'active');
+          const designDraftIds = allDraftIds.filter(id => getBiLifecycleStatus(id) !== 'active');
+          const renderChip = (id, isDesign) => {
             const b = rawResolvedBIs[id];
             const nm = b ? b.metadata.terminal_naam : id;
             const isCur = id === termId;
-            return `<button type="button" onclick="switchToDraftBi('${id}')" style="padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; cursor:pointer; border:1px solid ${isCur ? '#d9232e' : '#cbd5e1'}; background:${isCur ? '#d9232e' : '#ffffff'}; color:${isCur ? '#ffffff' : '#334155'};">${nm}</button>`;
-          }).join('');
-          bannerTxt.innerHTML = `Gedeeld concept actief in <strong>${allDraftIds.length} BI's</strong> (${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} op deze BI). Klik op een BI om te bekijken, of klik op <strong>Publiceren</strong> om alle ${allDraftIds.length} BI's samen te publiceren.`
+            const bg = isCur ? '#d9232e' : (isDesign ? '#fffbeb' : '#ffffff');
+            const bd = isCur ? '#d9232e' : (isDesign ? '#fcd34d' : '#cbd5e1');
+            const col = isCur ? '#ffffff' : (isDesign ? '#92400e' : '#334155');
+            const tag = isDesign ? ' · Ontwerp' : '';
+            return `<button type="button" onclick="switchToDraftBi('${id}')" style="padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; cursor:pointer; border:1px solid ${bd}; background:${bg}; color:${col};">${nm}${tag}</button>`;
+          };
+          const summaryParts = [];
+          if (activeDraftIds.length > 0) summaryParts.push(`<strong>${activeDraftIds.length} actieve BI${activeDraftIds.length === 1 ? '' : "'s"}</strong>`);
+          if (designDraftIds.length > 0) summaryParts.push(`<strong>${designDraftIds.length} conceptontwerp${designDraftIds.length === 1 ? '' : 'en'}</strong> (nog niet actief)`);
+          const chipsHtml = activeDraftIds.map(id => renderChip(id, false)).concat(designDraftIds.map(id => renderChip(id, true))).join('');
+          bannerTxt.innerHTML = `Concept actief in ${summaryParts.join(' en ')}. Klik op een BI om te bekijken, of klik op <strong>Publiceren</strong> om de actieve BI's bij te werken (conceptontwerpen blijven in opmaak).`
             + `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${chipsHtml}</div>`;
         } else {
-          bannerTxt.textContent = `${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} bewaard als concept. Ga gerust verder met aanpassen en klik op 'Publiceren' zodra alles klaar is.`;
+          const isDesignOnly = getBiLifecycleStatus(termId) !== 'active';
+          bannerTxt.textContent = isDesignOnly
+            ? `${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} bijgewerkt in dit conceptontwerp (nog geen actieve BI).`
+            : `${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} bewaard als concept. Ga gerust verder met aanpassen en klik op 'Publiceren' zodra alles klaar is.`;
         }
       }
       if (editorSum) {
@@ -10382,9 +10406,15 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       const diffList = document.getElementById('publishAutoDiffList');
 
       const otherDraftIds = getAllActiveDraftTerminalIds().filter(id => id !== termId);
-      const multiNote = otherDraftIds.length > 0
-        ? ` <br/><span style="color:#047857; font-weight:600;">+ ${otherDraftIds.length} andere BI${otherDraftIds.length === 1 ? '' : "'s"} met openstaand concept worden automatisch mee gepubliceerd.</span>`
-        : '';
+      const otherActiveDraftIds = otherDraftIds.filter(id => getBiLifecycleStatus(id) === 'active');
+      const otherDesignDraftIds = otherDraftIds.filter(id => getBiLifecycleStatus(id) !== 'active');
+      let multiNote = '';
+      if (otherActiveDraftIds.length > 0) {
+        multiNote += `<br/><span style="color:#047857; font-weight:600;">+ ${otherActiveDraftIds.length} andere actieve BI${otherActiveDraftIds.length === 1 ? '' : "'s"} met openstaand concept worden automatisch mee gepubliceerd.</span>`;
+      }
+      if (otherDesignDraftIds.length > 0) {
+        multiNote += `<br/><span style="color:#b45309; font-size:12px;">${otherDesignDraftIds.length} conceptontwerp${otherDesignDraftIds.length === 1 ? '' : 'en'} (nog niet actief) blijven netjes bijgewerkt in Opmaak en worden nog niet gepubliceerd.</span>`;
+      }
       intro.innerHTML = `Publiceer een nieuwe officiële versie van de Bedieningsinstructie voor <strong>${bi.metadata.terminal_naam}</strong> (huidige versie: <strong>v${bi.metadata.huidige_versie}</strong>).${multiNote}`;
 
       const currentVerNum = parseFloat(String(bi.metadata.huidige_versie).replace(/[^0-9.]/g, '')) || 1.0;
@@ -10512,9 +10542,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       renderBiDocument(termId);
       renderPpgiProposals();
 
-      // Publiceer ook eventuele gedeelde zuster-BI concepten in dezelfde zone/bundel mee
+      // Publiceer ook eventuele andere ACTIEVE BI-concepten mee (niet-actieve conceptontwerpen blijven in Opmaak!)
       let extraPublishedCount = 0;
-      const otherDraftIds = Object.keys(biDraftsStore || {}).filter(id => id !== termId);
+      const otherDraftIds = Object.keys(biDraftsStore || {}).filter(id => id !== termId && getBiLifecycleStatus(id) === 'active');
       for (const sid of otherDraftIds) {
         const sDiffs = computeBiDraftDiffs(sid);
         if (sDiffs.length > 0) {
@@ -11388,6 +11418,35 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           : '';
         metaText.innerHTML = `<strong>${activePpgiAnalysisMeta.engine}</strong> · ${activePpgiAnalysisMeta.fileName} · ${activePpgiAnalysisMeta.zoneName} (${activePpgiAnalysisMeta.biCount} BI's vergeleken)${errPart}`;
       }
+
+      // Update Stap 3 Overzicht Actiebalk (Impact op Actieve BI's vs Conceptontwerpen + 1-klik knop)
+      const actionBar = document.getElementById('ppgiOverviewActionBar');
+      const sumTitle = document.getElementById('ppgiOverviewSummaryTitle');
+      const sumSub = document.getElementById('ppgiOverviewSummarySub');
+      const btnAll = document.getElementById('btnAdoptAllPpgi');
+      if (actionBar) {
+        if (ppgiListMode === 'open' && openProps.length > 0) {
+          const allImpactedIds = new Set();
+          openProps.forEach(p => (p.target_terminals || []).forEach(tid => { if (tid) allImpactedIds.add(tid); }));
+          const activeImpacted = Array.from(allImpactedIds).filter(tid => getBiLifecycleStatus(tid) === 'active');
+          const designImpacted = Array.from(allImpactedIds).filter(tid => getBiLifecycleStatus(tid) !== 'active');
+          actionBar.style.display = 'flex';
+          if (sumTitle) {
+            sumTitle.textContent = `${openProps.length} gevonden wijziging${openProps.length === 1 ? '' : 'en'} klaar om door te voeren`;
+          }
+          if (sumSub) {
+            const parts = [];
+            if (activeImpacted.length > 0) parts.push(`<strong>${activeImpacted.length} actieve BI${activeImpacted.length === 1 ? '' : "'s"}</strong>`);
+            if (designImpacted.length > 0) parts.push(`<strong>${designImpacted.length} conceptontwerp${designImpacted.length === 1 ? '' : 'en'}</strong> (nog niet actief — enkel ontwerp wordt bijgewerkt)`);
+            sumSub.innerHTML = parts.length > 0 ? `Impact op ${parts.join(' en ')}.` : 'Klik op de knop om alle wijzigingen in concept te zetten.';
+          }
+          if (btnAll) {
+            btnAll.textContent = `Alles doorvoeren (${openProps.length}) →`;
+          }
+        } else {
+          actionBar.style.display = 'none';
+        }
+      }
       updatePpgiStepperUI();
 
       if (allProps.length === 0) {
@@ -11433,10 +11492,21 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         const isApplied = !!appliedProposalsStore[activeProp.id];
         const targets = activeProp.target_terminals || ['cro_brit'];
         const firstTarget = targets[0] || 'cro_brit';
-        const targetChipsHtml = targets.slice(0, 6).map(tid => {
+        const activeTargets = targets.filter(tid => getBiLifecycleStatus(tid) === 'active');
+        const designTargets = targets.filter(tid => getBiLifecycleStatus(tid) !== 'active');
+        const renderTargetChip = (tid, isDesign) => {
           const b = rawResolvedBIs[tid];
-          return `<span class="ppgi-target-chip">${b ? b.metadata.terminal_naam : tid}</span>`;
-        }).join('') + (targets.length > 6 ? `<span class="ppgi-target-chip">+${targets.length - 6} meer</span>` : '');
+          const nm = b ? b.metadata.terminal_naam : tid;
+          if (isDesign) {
+            return `<span class="ppgi-target-chip" style="background:#fffbeb !important; border-color:#fcd34d !important; color:#92400e !important;" title="Nog geen actieve BI — enkel het conceptontwerp wordt bijgewerkt">${nm} <em style="font-style:normal; opacity:0.85;">(Ontwerp)</em></span>`;
+          }
+          return `<span class="ppgi-target-chip" style="background:#ecfdf5 !important; border-color:#a7f3d0 !important; color:#065f46 !important;" title="Actieve BI">${nm}</span>`;
+        };
+        const orderedChips = activeTargets.map(t => renderTargetChip(t, false)).concat(designTargets.map(t => renderTargetChip(t, true)));
+        const targetChipsHtml = orderedChips.slice(0, 10).join('') + (orderedChips.length > 10 ? `<span class="ppgi-target-chip">+${orderedChips.length - 10} meer</span>` : '');
+        const impactNote = (activeTargets.length > 0 && designTargets.length > 0)
+          ? `${activeTargets.length} actieve BI${activeTargets.length === 1 ? '' : "'s"} · ${designTargets.length} conceptontwerp${designTargets.length === 1 ? '' : 'en'}`
+          : (designTargets.length > 0 ? `${designTargets.length} conceptontwerp${designTargets.length === 1 ? '' : 'en'} (nog niet actief)` : `${activeTargets.length} actieve BI${activeTargets.length === 1 ? '' : "'s"}`);
 
         detailPane.innerHTML = `
           <div class="ppgi-detail-card">
@@ -11449,7 +11519,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
             </div>
 
             <div class="ppgi-target-chips" style="margin-top:0;">
-              <span style="font-size:11.5px; color:#64748b; font-weight:600;">BI:</span>
+              <span style="font-size:11.5px; color:#64748b; font-weight:600;">Impact (${impactNote}):</span>
               ${targetChipsHtml}
             </div>
 
@@ -11492,21 +11562,17 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       showToast(`Voorstel ${propId} genegeerd.`, 'info');
     }
 
-    // Geijkte overdracht van PPGI-voorstel naar de BI-Editor (past toe op ALLE betrokken BI's in target_terminals)
-    function adoptProposalToBiEditor(propId, targetTerminalId) {
-      const allProps = getCurrentPpgiProposalsList();
-      const prop = allProps.find(p => p.id === propId);
-      if (!prop) return;
-
+    // Helper: pas één PPGI-voorstel toe op alle betrokken BI's (actieve BI's in concept, niet-actieve enkel in conceptontwerp)
+    function applySingleProposalToDrafts(prop, fallbackTerminalId) {
       const rawTargets = (Array.isArray(prop.target_terminals) && prop.target_terminals.length > 0)
         ? prop.target_terminals
-        : [targetTerminalId || 'cro_brit'];
-      const validTargets = Array.from(new Set(rawTargets.filter(tid => tid && (rawResolvedBIs[tid] || tid === targetTerminalId))));
-      if (validTargets.length === 0) validTargets.push(targetTerminalId || 'cro_brit');
+        : [fallbackTerminalId || 'cro_brit'];
+      const validTargets = Array.from(new Set(rawTargets.filter(tid => tid && (rawResolvedBIs[tid] || tid === fallbackTerminalId))));
+      if (validTargets.length === 0) validTargets.push(fallbackTerminalId || 'cro_brit');
 
-      const primaryTermId = (targetTerminalId && validTargets.includes(targetTerminalId)) ? targetTerminalId : validTargets[0];
       const doel = prop.doel_veld || 'risico';
       const note = `PPGI (${prop.id}): ${prop.titel} (${prop.bron_document})`;
+      let targetTab = 'risicos';
 
       validTargets.forEach(tid => {
         const draft = ensureBiDraft(tid);
@@ -11514,7 +11580,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
 
         if (doel === 'bron_referentie') {
           ov.bron_referentie = prop.voorgestelde_waarde_ppgi;
-          biEditorActiveTab = 'algemeen';
+          targetTab = 'algemeen';
         } else if (doel === 'beveiliging') {
           const val = prop.voorgestelde_waarde_ppgi || '';
           if (!ov.beveiliging_infrabel) {
@@ -11522,10 +11588,10 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           } else if (!ov.beveiliging_infrabel.includes(val)) {
             ov.beveiliging_infrabel = `${ov.beveiliging_infrabel} | ${val}`;
           }
-          biEditorActiveTab = 'algemeen';
+          targetTab = 'algemeen';
         } else if (doel === 'bedieningstijden') {
           ov.bedieningstijden = prop.voorgestelde_waarde_ppgi;
-          biEditorActiveTab = 'algemeen';
+          targetTab = 'algemeen';
         } else if (doel === 'contact') {
           const emailMatch = (prop.voorgestelde_waarde_ppgi || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
           const telVal = emailMatch ? emailMatch[0] : prop.voorgestelde_waarde_ppgi;
@@ -11537,7 +11603,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
               niveau: 'Niveau 3: Seinhuis'
             });
           }
-          biEditorActiveTab = 'contacten';
+          targetTab = 'contacten';
         } else if (doel === 'procedure_aanvoer' || doel === 'procedure_rangering') {
           const pKey = doel === 'procedure_rangering' ? 'procedure_2_rangering_spoor_872' : 'procedure_1_toegang';
           if (!ov.procedures[pKey]) ov.procedures[pKey] = [];
@@ -11548,7 +11614,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
               beschrijving: prop.voorgestelde_waarde_ppgi
             });
           }
-          biEditorActiveTab = 'procedures';
+          targetTab = 'procedures';
         } else {
           const riskDesc = `${prop.titel}: ${prop.voorgestelde_waarde_ppgi}`;
           if (!ov.specifieke_risicos.some(r => r.omschrijving === riskDesc)) {
@@ -11558,14 +11624,69 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
               bron: prop.bron_document
             });
           }
-          biEditorActiveTab = 'risicos';
+          targetTab = 'risicos';
         }
 
         if (!draft.adoptedProposalIds.includes(prop.id)) draft.adoptedProposalIds.push(prop.id);
         if (!draft.adoptedNotes.includes(note)) draft.adoptedNotes.push(note);
       });
 
+      return { validTargets, targetTab };
+    }
+
+    // 1-klik knop: voer ALLE gevonden openstaande PPGI-wijzigingen door naar alle betrokken BI's & conceptontwerpen
+    function adoptAllPpgiProposalsToConcept() {
+      const openProps = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]);
+      if (openProps.length === 0) {
+        showToast('Geen openstaande PPGI-wijzigingen om door te voeren.', 'info');
+        return;
+      }
+
+      const impactedSet = new Set();
+      let firstTab = 'algemeen';
+      openProps.forEach((prop, idx) => {
+        const res = applySingleProposalToDrafts(prop);
+        res.validTargets.forEach(t => impactedSet.add(t));
+        if (idx === 0) firstTab = res.targetTab;
+      });
+
       saveBiDraftsStore();
+
+      const allImpacted = Array.from(impactedSet);
+      const activeImpacted = allImpacted.filter(tid => getBiLifecycleStatus(tid) === 'active');
+      const designImpacted = allImpacted.filter(tid => getBiLifecycleStatus(tid) !== 'active');
+      const primaryTermId = activeImpacted[0] || designImpacted[0] || 'cro_brit';
+
+      biEditorActiveTab = firstTab;
+      currentSelectedBiTerminalId = primaryTermId;
+      switchMainTab('bi');
+      populateBiSelectDropdown(true);
+      toggleBiEditor(true);
+      switchBiEditorTab(biEditorActiveTab);
+
+      const parts = [];
+      if (activeImpacted.length > 0) parts.push(`${activeImpacted.length} actieve BI${activeImpacted.length === 1 ? '' : "'s"}`);
+      if (designImpacted.length > 0) parts.push(`${designImpacted.length} conceptontwerp${designImpacted.length === 1 ? '' : 'en'} (nog niet actief)`);
+      showToast(
+        `Alle ${openProps.length} wijzigingen doorgevoerd naar concept voor ${parts.join(' en ')}. Bekijk de gemarkeerde tekst en klik op 'Publiceren' voor de actieve BI's.`,
+        'success'
+      );
+    }
+
+    // Geijkte overdracht van één PPGI-voorstel naar de BI-Editor (past toe op ALLE betrokken BI's in target_terminals)
+    function adoptProposalToBiEditor(propId, targetTerminalId) {
+      const allProps = getCurrentPpgiProposalsList();
+      const prop = allProps.find(p => p.id === propId);
+      if (!prop) return;
+
+      const { validTargets, targetTab } = applySingleProposalToDrafts(prop, targetTerminalId);
+      biEditorActiveTab = targetTab;
+      saveBiDraftsStore();
+
+      const activeTargets = validTargets.filter(tid => getBiLifecycleStatus(tid) === 'active');
+      const primaryTermId = (targetTerminalId && validTargets.includes(targetTerminalId))
+        ? targetTerminalId
+        : (activeTargets[0] || validTargets[0]);
 
       currentSelectedBiTerminalId = primaryTermId;
       switchMainTab('bi');
@@ -11574,7 +11695,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       switchBiEditorTab(biEditorActiveTab);
       showToast(
         validTargets.length > 1
-          ? `Voorstel ${prop.id} overgenomen in concept voor ${validTargets.length} BI's. Klik op de BI-chips om te controleren of klik op 'Publiceren' om alle ${validTargets.length} BI's samen bij te werken.`
+          ? `Voorstel ${prop.id} overgenomen in concept voor ${validTargets.length} BI's (${activeTargets.length} actief, ${validTargets.length - activeTargets.length} conceptontwerp).`
           : `Voorstel ${prop.id} overgenomen in BI-Editor. Pas aan waar nodig en klik op 'Publiceren'.`,
         'success'
       );
