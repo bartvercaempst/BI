@@ -6723,54 +6723,26 @@
         card.className = `loc-card ${item.id === activeMarkerId ? 'selected' : ''}`;
         card.id = `card_${item.id}`;
 
-        let badgeHtml = '';
-        if (item.is_bundel) {
-          badgeHtml = '<span class="loc-status-badge badge-bundel">BUNDEL</span>';
-        } else if (item.has_bi) {
-          badgeHtml = '<span class="loc-status-badge badge-bi-yes">✓ BI OK</span>';
-        } else {
-          badgeHtml = '<span class="loc-status-badge badge-bi-no">! GEEN BI</span>';
-        }
+        const dotClass = item.is_bundel ? 'sdot-amber' : (item.has_bi ? 'sdot-green' : 'sdot-red');
+        const statusTitle = item.is_bundel ? 'Moederbundel' : (item.has_bi ? 'Actieve BI' : 'Nog geen BI');
+        const subMeta = item.is_bundel
+          ? 'Moederbundel'
+          : `${item.moederbundel || item.adres}${item.zone ? ' · ' + item.zone : ''}`;
 
-        const customBadge = item.is_custom_coord 
-          ? '<span class="badge-custom-coord" title="Handmatig aangepast">📍 Aangepast</span>' 
+        const distBadgeHtml = (item._distance !== undefined)
+          ? `<span class="loc-card-distance" style="background:transparent !important; border:none !important; color:#64748b !important; font-size:11.5px; font-weight:500; padding:0; white-space:nowrap;">${item._distanceText}</span>`
           : '';
 
-        // Aliases rendering in card
-        let aliasesHtml = '';
-        if (item.aliases && item.aliases.length > 0) {
-          const displayed = item.aliases.slice(0, 3);
-          aliasesHtml = `
-            <div class="loc-card-aliases">
-              <span>🔗</span>
-              ${displayed.map(a => `<span class="loc-card-aliases-tag">${a}</span>`).join('')}
-              ${item.aliases.length > 3 ? `<span style="color:#64748b;">+${item.aliases.length - 3}</span>` : ''}
-            </div>
-          `;
-        }
-
-        let distBadgeHtml = '';
-        if (item._distance !== undefined) {
-          distBadgeHtml = `<span class="loc-card-distance" title="Afstand vanaf jouw GPS-positie">📏 ${item._distanceText}</span>`;
-        }
-
         card.innerHTML = `
-          <div class="loc-card-header">
-            <div class="loc-card-title">${item.name}</div>
-            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-              ${distBadgeHtml}
-              ${badgeHtml}
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+              <span class="sdot ${dotClass}" title="${statusTitle}" style="margin:0; width:8px; height:8px; flex-shrink:0;"></span>
+              <div style="min-width:0; flex:1;">
+                <div class="loc-card-title" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3;">${item.name}</div>
+                <div style="font-size:11.5px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">${subMeta}</div>
+              </div>
             </div>
-          </div>
-          <div class="loc-card-details">
-            <div>📍 ${item.moederbundel || item.adres}</div>
-            <div style="color:#64748b; font-size:10px;">Sporen: ${item.sporen}</div>
-            ${aliasesHtml}
-          </div>
-          <div class="loc-card-meta">
-            <span>${item.zone}</span>
-            <span>${item.type}</span>
-            ${customBadge}
+            ${distBadgeHtml}
           </div>
         `;
 
@@ -6781,19 +6753,19 @@
         listEl.appendChild(card);
       });
 
-      // Update count statistics
+      // Update count statistics (strak & zonder emoji-drukte)
       const biYesCount = allItems.filter(x => !x.is_bundel && x.has_bi).length;
       const biNoCount = allItems.filter(x => !x.is_bundel && !x.has_bi).length;
       const bundelCount = allItems.filter(x => x.is_bundel).length;
 
-      const sortSuffix = (isGpsSorted && userGpsPosition) ? ' • 🎯 Op afstand' : '';
-      document.getElementById('resultCount').textContent = `${items.length} locaties getoond${sortSuffix}`;
-      document.getElementById('filterAll').textContent = `Alle (${allItems.length})`;
-      document.getElementById('filterBiYes').textContent = `🟢 Reeds BI (${biYesCount})`;
-      document.getElementById('filterBiNo').textContent = `🔴 Nog geen BI (${biNoCount})`;
-      document.getElementById('filterBundels').textContent = `🟡 Bundels (${bundelCount})`;
-      document.getElementById('legBiYesText').textContent = `Reeds een BI (${biYesCount} locaties)`;
-      document.getElementById('legBiNoText').textContent = `Nog GEEN BI (${biNoCount} locaties)`;
+      const sortSuffix = (isGpsSorted && userGpsPosition) ? ' · Op afstand' : '';
+      document.getElementById('resultCount').textContent = `${items.length} locaties${sortSuffix}`;
+      document.getElementById('filterAll').textContent = `Alle`;
+      document.getElementById('filterBiYes').innerHTML = `<span class="sdot sdot-green"></span>BI (${biYesCount})`;
+      document.getElementById('filterBiNo').innerHTML = `<span class="sdot sdot-red"></span>Geen BI (${biNoCount})`;
+      document.getElementById('filterBundels').innerHTML = `<span class="sdot sdot-amber"></span>Bundels (${bundelCount})`;
+      document.getElementById('legBiYesText').textContent = `Actieve BI (${biYesCount})`;
+      document.getElementById('legBiNoText').textContent = `Geen BI (${biNoCount})`;
     }
 
     // Filter Logic
