@@ -4697,6 +4697,62 @@
       border: 1px solid #e2e8f0;
       color: #475569;
     }
+    /* Blurred Progress Overlay tijdens PPGI-vergelijking */
+    .ppgi-progress-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(248, 250, 252, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 20px;
+    }
+    .ppgi-progress-overlay.active {
+      display: flex;
+    }
+    .ppgi-progress-card {
+      width: 440px;
+      max-width: 94vw;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-top: 3px solid var(--db-red);
+      border-radius: 16px;
+      padding: 28px 26px 24px 26px;
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .ppgi-spinner-ring {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3.5px solid #f1f5f9;
+      border-top-color: var(--db-red);
+      animation: ppgiSpin 0.85s linear infinite;
+    }
+    @keyframes ppgiSpin {
+      to { transform: rotate(360deg); }
+    }
+    .ppgi-progress-track {
+      width: 100%;
+      height: 7px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ppgi-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--db-red), #ef4444);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
     .ppgi-split-body {
       flex: 1;
       display: flex;
@@ -5923,6 +5979,24 @@
           <button class="btn-modal-action btn-modal-primary" onclick="saveAiSettings()">Opslaan</button>
           <button class="btn-modal-action" onclick="clearAiSettings()" style="color:#be123c;">Wis sleutel</button>
           <button class="btn-modal-action" onclick="closeAiSettingsModal()">Sluiten</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY: VOORTGANG TIJDENS PPGI-VERGELIJKING (FLOU ACHTERGROND) -->
+    <div class="ppgi-progress-overlay" id="ppgiProgressOverlay">
+      <div class="ppgi-progress-card">
+        <div class="ppgi-spinner-ring"></div>
+        <div>
+          <div style="font-size:15.5px; font-weight:600; color:#0f172a; letter-spacing:-0.015em;" id="ppgiProgressTitle">PPGI vergelijken...</div>
+          <div style="font-size:12.5px; color:#475569; margin-top:4px; line-height:1.45;" id="ppgiProgressSub">Even geduld, de zone-BI's worden gecontroleerd.</div>
+        </div>
+        <div class="ppgi-progress-track">
+          <div class="ppgi-progress-fill" id="ppgiProgressFill"></div>
+        </div>
+        <div style="width:100%; display:flex; justify-content:space-between; font-size:11.5px; color:#64748b;">
+          <span id="ppgiProgressStage">Voorbereiden</span>
+          <strong id="ppgiProgressPct" style="color:#0f172a;">10%</strong>
         </div>
       </div>
     </div>
@@ -11309,6 +11383,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
 }`;
 
       // Haal live de beschikbare modellen op voor deze API-sleutel zodat we altijd een geldig model gebruiken
+      updatePpgiProgressOverlay(30, 'Verbinding met Gemini AI', 'Beschikbaar AI-model op jouw API-sleutel controleren...', 'Stap 2/4 · Model kiezen');
       let candidateModels = [];
       try {
         const liveModels = await discoverAvailableGeminiModels(apiKey);
@@ -11339,6 +11414,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       let usedModel = candidateModels[0];
 
       for (const modelName of candidateModels) {
+        updatePpgiProgressOverlay(60, 'Volledige PPGI analyseren', `${modelName} vergelijkt ${fileName} (${uploadedPpgiState.pageCount || '?'} pag.) met ${zoneBis.length} BI's in ${zoneObj.naam}...`, 'Stap 3/4 · AI-analyse');
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
           const resp = await fetch(url, {
@@ -11522,6 +11598,26 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       return proposals;
     }
 
+    function updatePpgiProgressOverlay(pct, title, sub, stage) {
+      const ov = document.getElementById('ppgiProgressOverlay');
+      if (!ov) return;
+      ov.classList.add('active');
+      const tEl = document.getElementById('ppgiProgressTitle');
+      const sEl = document.getElementById('ppgiProgressSub');
+      const stEl = document.getElementById('ppgiProgressStage');
+      const pEl = document.getElementById('ppgiProgressPct');
+      const fill = document.getElementById('ppgiProgressFill');
+      if (tEl && title) tEl.textContent = title;
+      if (sEl && sub) sEl.textContent = sub;
+      if (stEl && stage) stEl.textContent = stage;
+      if (pEl) pEl.textContent = `${Math.round(pct)}%`;
+      if (fill) fill.style.width = `${Math.min(100, Math.max(5, pct))}%`;
+    }
+
+    function hidePpgiProgressOverlay() {
+      document.getElementById('ppgiProgressOverlay')?.classList.remove('active');
+    }
+
     async function runPpgiAiComparison(forceRepeat) {
       if (!uploadedPpgiState.text) {
         showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'warning');
@@ -11551,6 +11647,12 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         inlineBtn.textContent = 'Bezig met vergelijken...';
       }
       updatePpgiStepperUI(2, 'Bezig met vergelijken...');
+      updatePpgiProgressOverlay(
+        15,
+        'PPGI vergelijken met Zone-BI’s',
+        `Voorbereiden van ${zoneBis.length} BI's in ${zoneObj.naam} voor vergelijking met ${uploadedPpgiState.fileName}...`,
+        'Stap 1/4 · Gegevens bundelen'
+      );
 
       const cfg = getAiSettings();
       let proposals = [];
@@ -11565,14 +11667,18 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
             engineUsed = `Gemini AI (${aiRes.modelUsed || cfg.model || 'gemini-4-hydrogen'})`;
           } catch(aiErr) {
             console.warn('Gemini API fallback naar lokale analyser:', aiErr);
+            updatePpgiProgressOverlay(75, 'Lokale PPGI-analyser', 'API niet bereikbaar, lokale controle wordt uitgevoerd...', 'Stap 3/4 · Lokale scan');
             proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
             const rawReason = String(aiErr && aiErr.message ? aiErr.message : aiErr || 'Onbekende fout');
             apiFallbackReason = rawReason.length > 140 ? rawReason.slice(0, 140) + '...' : rawReason;
             engineUsed = 'Lokale PPGI-Analyser (fallback na API-fout)';
           }
         } else {
+          updatePpgiProgressOverlay(60, 'Lokale PPGI-analyser', `Scannen van ${uploadedPpgiState.fileName} t.o.v. ${zoneBis.length} BI's in ${zoneObj.naam}...`, 'Stap 3/4 · Lokale scan');
           proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
         }
+
+        updatePpgiProgressOverlay(92, 'Overzicht opbouwen', `${proposals.length} gevonden wijziging(en) koppelen aan betrokken BI's...`, 'Stap 4/4 · Afronden');
 
         activePpgiProposals = proposals;
         ppgiListMode = 'open';
@@ -11611,6 +11717,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           apiFallbackReason ? 'warning' : 'success'
         );
       } finally {
+        hidePpgiProgressOverlay();
         if (btn) {
           btn.disabled = false;
           btn.textContent = 'Vergelijk';
