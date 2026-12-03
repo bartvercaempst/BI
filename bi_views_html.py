@@ -2465,9 +2465,16 @@ def get_bi_html_markup(locations):
       <div class="ppgi-split-body bi-app-only">
         <!-- Left Master List -->
         <div class="ppgi-master-col">
-          <div class="ppgi-master-meta">
-            <span><strong id="ppgiMetricTotal" style="color:#0f172a;">5</strong> verschillen · <strong id="ppgiMetricHigh" style="color:#be123c;">2</strong> hoog · <strong id="ppgiMetricApplied" style="color:#047857;">0</strong> verwerkt</span>
-            <span id="ppgiMetricMedium" style="display:none;">2</span>
+          <div class="ppgi-master-meta" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <div style="display:flex; gap:6px;">
+              <button class="filter-chip active" id="ppgiTabOpen" style="flex:1; text-align:center;" onclick="setPpgiListMode('open')">Open (<span id="ppgiOpenCount">0</span>)</button>
+              <button class="filter-chip" id="ppgiTabArchive" style="flex:1; text-align:center;" onclick="setPpgiListMode('archive')">Archief (<span id="ppgiArchiveCount">0</span>)</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+              <span><strong id="ppgiMetricTotal" style="color:#0f172a;">0</strong> totaal · <strong id="ppgiMetricHigh" style="color:#be123c;">0</strong> hoog</span>
+              <span><strong id="ppgiMetricApplied" style="color:#047857;">0</strong> gepubliceerd</span>
+              <span id="ppgiMetricMedium" style="display:none;">0</span>
+            </div>
           </div>
           <div class="ppgi-proposals-list" id="ppgiProposalsContainer"></div>
         </div>
@@ -2482,7 +2489,7 @@ def get_bi_html_markup(locations):
           </div>
 
           <div style="font-size:12px; color:#64748b; max-width:860px;" id="ppgiAnalysisMetaText">
-            Standaard audit (PP-321 v37.0) — Upload een nieuwe PPGI om live te vergelijken met de BI's in die zone.
+            Upload een nieuwe PPGI (PDF of TXT) en klik op 'Vergelijk' om alle BI's in die zone te controleren.
           </div>
 
           <div id="ppgiSelectedDetailPane"></div>
@@ -3760,7 +3767,17 @@ def get_bi_javascript():
       detectedVersion: '',
       selectedZone: 'auto'
     }};
-    let activePpgiProposals = null; // null = standaard audit, array = live geüploade PPGI vergelijking
+    const STORAGE_PPGI_PROPOSALS_KEY = 'db_cargo_ppgi_proposals_v2';
+    const STORAGE_PPGI_ARCHIVE_KEY = 'db_cargo_ppgi_archive_v2';
+    let activePpgiProposals = [];
+    let archivedPpgiProposals = [];
+    let ppgiListMode = 'open'; // 'open' | 'archive'
+    try {{
+      const savedP = localStorage.getItem(STORAGE_PPGI_PROPOSALS_KEY);
+      if (savedP) activePpgiProposals = JSON.parse(savedP);
+      const savedA = localStorage.getItem(STORAGE_PPGI_ARCHIVE_KEY);
+      if (savedA) archivedPpgiProposals = JSON.parse(savedA);
+    }} catch(e) {{}}
     let activePpgiAnalysisMeta = null;
 
     try {{
@@ -4365,8 +4382,19 @@ def get_bi_javascript():
 
       // Markeer eventuele meegenomen PPGI-voorstellen als gepubliceerd
       if (draft && Array.isArray(draft.adoptedProposalIds)) {{
-        draft.adoptedProposalIds.forEach(pid => {{ appliedProposalsStore[pid] = true; }});
-        try {{ localStorage.setItem(STORAGE_APPLIED_PROPOSALS_KEY, JSON.stringify(appliedProposalsStore)); }} catch(e) {{}}
+        draft.adoptedProposalIds.forEach(pid => {{
+          appliedProposalsStore[pid] = true;
+          const found = (activePpgiProposals || []).find(x => x.id === pid);
+          if (found && !archivedPpgiProposals.some(a => a.id === pid)) {{
+            archivedPpgiProposals.unshift(Object.assign({{}}, found, {{ archived_at: formattedDate, published_version: newVer }}));
+          }}
+        }});
+        activePpgiProposals = (activePpgiProposals || []).filter(x => !draft.adoptedProposalIds.includes(x.id));
+        try {{
+          localStorage.setItem(STORAGE_APPLIED_PROPOSALS_KEY, JSON.stringify(appliedProposalsStore));
+          localStorage.setItem(STORAGE_PPGI_PROPOSALS_KEY, JSON.stringify(activePpgiProposals));
+          localStorage.setItem(STORAGE_PPGI_ARCHIVE_KEY, JSON.stringify(archivedPpgiProposals));
+        }} catch(e) {{}}
       }}
 
       // Verwijder concept na publiceren
@@ -4877,6 +4905,8 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         }}
 
         activePpgiProposals = proposals;
+        ppgiListMode = 'open';
+        try {{ localStorage.setItem(STORAGE_PPGI_PROPOSALS_KEY, JSON.stringify(activePpgiProposals)); }} catch(e) {{}}
         activePpgiAnalysisMeta = {{
           fileName: uploadedPpgiState.fileName,
           zoneName: zoneObj.naam,
@@ -4901,12 +4931,40 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
     // STAP 3: PPGI VOORSTELLEN RENDEREN & OVERNEMEN NAAR BI-EDITOR
     // ========================================================
     function getCurrentPpgiProposalsList() {{
-      if (Array.isArray(activePpgiProposals)) return activePpgiProposals;
-      return rawPpgiProposals.map(p => ({{
-        ...p,
-        target_terminals: p.target_terminals || (p.id === 'PROP-2026-004' ? getTerminalsInZone('zeebrugge').map(b => b.terminal_id) : ['cro_brit']),
-        doel_veld: p.doel_veld || (p.id === 'PROP-2026-004' ? 'contact' : (p.id === 'PROP-2026-001' ? 'procedure_rangering' : 'risico'))
-      }}));
+      return Array.isArray(activePpgiProposals) ? activePpgiProposals : [];
+    }}
+
+    function setPpgiListMode(mode) {{
+      ppgiListMode = mode;
+      selectedPpgiPropId = null;
+      document.getElementById('ppgiTabOpen')?.classList.toggle('active', mode === 'open');
+      document.getElementById('ppgiTabArchive')?.classList.toggle('active', mode === 'archive');
+      renderPpgiProposals();
+    }}
+
+    function archivePpgiProposal(propId) {{
+      const idx = (activePpgiProposals || []).findIndex(p => p.id === propId);
+      if (idx >= 0) {{
+        const item = activePpgiProposals.splice(idx, 1)[0];
+        const now = new Date();
+        const dStr = `${{String(now.getDate()).padStart(2,'0')}}-${{String(now.getMonth()+1).padStart(2,'0')}}-${{now.getFullYear()}}`;
+        if (!archivedPpgiProposals.some(a => a.id === propId)) {{
+          archivedPpgiProposals.unshift(Object.assign({{}}, item, {{ archived_at: dStr }}));
+        }}
+        try {{
+          localStorage.setItem(STORAGE_PPGI_PROPOSALS_KEY, JSON.stringify(activePpgiProposals));
+          localStorage.setItem(STORAGE_PPGI_ARCHIVE_KEY, JSON.stringify(archivedPpgiProposals));
+        }} catch(e) {{}}
+      }}
+      renderPpgiProposals();
+      showToast(`Voorstel ${{propId}} verplaatst naar Archief.`, 'info');
+    }}
+
+    function clearPpgiArchive() {{
+      archivedPpgiProposals = [];
+      try {{ localStorage.removeItem(STORAGE_PPGI_ARCHIVE_KEY); }} catch(e) {{}}
+      renderPpgiProposals();
+      showToast('PPGI-archief gewist.', 'info');
     }}
 
     let selectedPpgiPropId = null;
@@ -4929,30 +4987,36 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       const detailPane = document.getElementById('ppgiSelectedDetailPane');
       if (!container) return;
 
-      const allProps = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id]);
-      let appliedCount = 0;
+      const openProps = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]);
+      const archiveProps = Array.isArray(archivedPpgiProposals) ? archivedPpgiProposals : [];
+      const allProps = (ppgiListMode === 'archive') ? archiveProps : openProps;
+
       let highCount = 0;
       let medCount = 0;
-
-      allProps.forEach(p => {{
-        if (appliedProposalsStore[p.id]) appliedCount++;
+      openProps.forEach(p => {{
         if (p.urgentie === 'HOOG') highCount++;
         if (p.urgentie === 'MEDIUM') medCount++;
       }});
 
+      const openCntEl = document.getElementById('ppgiOpenCount');
+      const archCntEl = document.getElementById('ppgiArchiveCount');
+      if (openCntEl) openCntEl.textContent = openProps.length;
+      if (archCntEl) archCntEl.textContent = archiveProps.length;
+      document.getElementById('ppgiTabOpen')?.classList.toggle('active', ppgiListMode === 'open');
+      document.getElementById('ppgiTabArchive')?.classList.toggle('active', ppgiListMode === 'archive');
+
       const ppgiBadge = document.getElementById('ppgiBadgeCount');
       if (ppgiBadge) {{
-        const remaining = allProps.length - appliedCount;
-        ppgiBadge.textContent = remaining;
-        ppgiBadge.style.display = remaining > 0 ? 'inline-flex' : 'none';
+        ppgiBadge.textContent = openProps.length;
+        ppgiBadge.style.display = openProps.length > 0 ? 'inline-flex' : 'none';
       }}
 
       const mTotal = document.getElementById('ppgiMetricTotal');
       const mApplied = document.getElementById('ppgiMetricApplied');
       const mHigh = document.getElementById('ppgiMetricHigh');
       const mMed = document.getElementById('ppgiMetricMedium');
-      if (mTotal) mTotal.textContent = allProps.length;
-      if (mApplied) mApplied.textContent = appliedCount;
+      if (mTotal) mTotal.textContent = openProps.length;
+      if (mApplied) mApplied.textContent = archiveProps.length;
       if (mHigh) mHigh.textContent = highCount;
       if (mMed) mMed.textContent = medCount;
 
@@ -4962,9 +5026,13 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       }}
 
       if (allProps.length === 0) {{
-        container.innerHTML = `<div style="padding:18px; color:#64748b; font-size:12.5px;">Geen openstaande verschillen.</div>`;
+        container.innerHTML = ppgiListMode === 'archive'
+          ? `<div style="padding:18px; color:#64748b; font-size:12.5px;">Nog geen gearchiveerde PPGI-wijzigingen.</div>`
+          : `<div style="padding:18px; color:#64748b; font-size:12.5px;">Geen openstaande PPGI-verschillen.</div>`;
         if (detailPane) {{
-          detailPane.innerHTML = `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Alle BI's zijn up-to-date</strong><p style="font-size:13px; color:#64748b;">Upload een nieuwe PPGI om opnieuw te vergelijken.</p></div>`;
+          detailPane.innerHTML = ppgiListMode === 'archive'
+            ? `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Archief is leeg</strong><p style="font-size:13px; color:#64748b;">Zodra je een PPGI-voorstel publiceert of archiveert, verschijnt het hier als naslagwerk.</p></div>`
+            : `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Klaar voor een nieuwe PPGI</strong><p style="font-size:13px; color:#64748b;">Upload hierboven een Infrabel PPGI (PDF of TXT) en klik op <strong>Vergelijk</strong> om alle BI's binnen die zone automatisch te controleren.</p></div>`;
         }}
         return;
       }}
@@ -5038,10 +5106,11 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
             <div style="padding-top:14px; border-top:1px solid rgba(15,23,42,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <span style="font-size:12px; color:#64748b;">${{isApplied ? 'Reeds gepubliceerd in BI' : 'Wordt bewaard als concept (nog niet gepubliceerd)'}}</span>
               <div style="display:flex; gap:8px;">
-                ${{!isApplied ? `<button class="btn-ppgi-dismiss" onclick="dismissPpgiProposal('${{activeProp.id}}')">Negeer</button>` : ''}}
-                ${{isApplied ? `
-                  <span style="font-size:12px; font-weight:600; color:#047857; background:#ecfdf5; padding:6px 12px; border-radius:8px; border:1px solid #a7f3d0;">Gepubliceerd</span>
+                ${{ppgiListMode === 'archive' ? `
+                  <button class="btn-ppgi-dismiss" onclick="clearPpgiArchive()">Wis archief</button>
+                  <span style="font-size:12px; font-weight:600; color:#047857; background:#ecfdf5; padding:6px 12px; border-radius:8px; border:1px solid #a7f3d0;">Gearchiveerd ${{activeProp.published_version ? '(v' + activeProp.published_version + ')' : ''}}</span>
                 ` : `
+                  <button class="btn-ppgi-dismiss" onclick="archivePpgiProposal('${{activeProp.id}}')">Archiveer</button>
                   <button class="btn-ppgi-apply" onclick="adoptProposalToBiEditor('${{activeProp.id}}', '${{firstTarget}}')">Naar concept →</button>
                 `}}
               </div>

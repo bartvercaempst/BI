@@ -2499,7 +2499,7 @@ def build_map_html(locations, bundels):
       <button class="nav-tab-btn" id="tabBtnPpgi" onclick="switchMainTab('ppgi')" title="PPGI Upload & AI-vergelijking">
         <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
         <span class="tab-label">PPGI</span>
-        <span class="tab-badge" id="ppgiBadgeCount">5</span>
+        <span class="tab-badge" id="ppgiBadgeCount" style="display:none;">0</span>
       </button>
     </div>
 
