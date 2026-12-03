@@ -2216,6 +2216,153 @@ def get_bi_styles():
       display: none !important;
     }
 
+
+    /* ======================================================== */
+    /* BI LIFECYCLE (OPMAAK -> WACHT OP QSHE -> ACTIEF)         */
+    /* ======================================================== */
+    .bi-pending-toggle-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--ui-border-strong);
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+    .bi-pending-toggle-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .bi-pending-toggle-btn.open {
+      background: #fff1f2;
+      border-color: rgba(217, 35, 46, 0.25);
+      color: #0f172a;
+    }
+    .bi-pending-count {
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+    .bi-pending-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .bi-pending-drawer.open { display: flex; }
+    .bi-pending-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .bi-pending-tab {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bi-pending-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: var(--ui-border);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .bi-pending-item {
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--ui-border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      transition: all 0.12s;
+    }
+    .bi-pending-item:hover {
+      border-color: rgba(15, 23, 42, 0.22);
+      background: #f8fafc;
+    }
+    .bi-pending-item.selected {
+      border-left: 3px solid var(--db-red);
+      background: #fffafa;
+    }
+
+    .bi-lifecycle-bar {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto 14px auto;
+      background: #ffffff;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: var(--ui-shadow-sm);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bi-lifecycle-bar.active { display: flex; }
+    .bi-lifecycle-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .bi-lc-step {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--ui-border);
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+    .bi-lc-step.current {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+      font-weight: 600;
+    }
+    .bi-lc-step.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-weight: 600;
+    }
+    .bi-lc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--ui-border);
+      font-size: 12px;
+      color: #475569;
+    }
+
     /* Responsive fallback (Mobile <= 900px) */
     @media (max-width: 900px) {
       body { flex-direction: column !important; }
@@ -2270,7 +2417,7 @@ def get_bi_styles():
       .mobile-drawer-backdrop, .mobile-nav-pill, .modal-backdrop,
       #mapView, #ppgiReviewView, .bi-top-toolbar, .bi-breadcrumbs-wrap,
       .action-banner, .toast-notification, .sidebar-toggle, .map-legend,
-      .detail-overlay, .btn-coord-tool, .bi-app-only, .bi-draft-banner, .bi-editor-panel {
+      .detail-overlay, .btn-coord-tool, .bi-app-only, .bi-draft-banner, .bi-editor-panel, .bi-lifecycle-bar, .bi-outline-sidebar {
         display: none !important;
       }
       .main-container {
@@ -2335,10 +2482,24 @@ def get_bi_html_markup(locations):
       <!-- Left Sticky Outline Sidebar -->
       <aside class="bi-outline-sidebar bi-app-only">
         <div>
-          <div class="bi-outline-label">Bediening</div>
+          <div class="bi-outline-label">Actieve BI's</div>
           <select id="biTerminalSelect" class="bi-select-dropdown" onchange="onBiTerminalSelected(this.value)">
             <!-- Populated via JS -->
           </select>
+
+          <!-- Aparte knop onder Actieve BI's voor locaties zonder actieve BI (Opmaak & Wacht op QSHE) -->
+          <button class="bi-pending-toggle-btn" id="btnTogglePendingBis" onclick="togglePendingBiDrawer()">
+            <span>Nog geen actieve BI</span>
+            <span class="bi-pending-count" id="biPendingTotalCount">0</span>
+          </button>
+
+          <div class="bi-pending-drawer" id="biPendingDrawer">
+            <div class="bi-pending-tabs">
+              <button class="bi-pending-tab active" id="btnPendingTabDraft" onclick="setPendingBiTab('draft')">Opmaak (<span id="pendingDraftCnt">0</span>)</button>
+              <button class="bi-pending-tab" id="btnPendingTabQshe" onclick="setPendingBiTab('qshe')">QSHE (<span id="pendingQsheCnt">0</span>)</button>
+            </div>
+            <div id="biPendingList" style="display:flex; flex-direction:column; gap:5px;"></div>
+          </div>
         </div>
 
         <div>
@@ -2383,6 +2544,19 @@ def get_bi_html_markup(locations):
             <button class="btn-bi-success" onclick="printBiDocument()" title="Exporteer als PDF">
               <span>PDF</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Goedkeuringsstatus Balk (enkel voor BI's in Opmaak of Wacht op QSHE) -->
+        <div class="bi-lifecycle-bar bi-app-only" id="biLifecycleBar">
+          <div class="bi-lifecycle-steps">
+            <div class="bi-lc-step" id="lcStep1">1. Opmaak &amp; Auteur</div>
+            <div class="bi-lc-step" id="lcStep2">2. Wacht op QSHE</div>
+            <div class="bi-lc-step" id="lcStep3">3. Actieve BI</div>
+          </div>
+          <div class="bi-lc-footer">
+            <span id="biLifecycleStatusText">Deze locatie heeft nog geen actieve BI.</span>
+            <div id="biLifecycleActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
           </div>
         </div>
 
@@ -2540,6 +2714,31 @@ def get_bi_html_markup(locations):
       </div>
     </div>
 
+    <!-- MODAL: GOEDKEURING AUTEUR / QSHE GROEN LICHT -->
+    <div class="modal-backdrop" id="biApprovalModal">
+      <div class="modal-box" style="width: 500px; max-width: 95vw;">
+        <h2>
+          <span id="biApprovalModalTitle">Goedkeuring</span>
+          <button class="modal-close" onclick="closeBiApprovalModal()">&times;</button>
+        </h2>
+        <div class="modal-body">
+          <p id="biApprovalModalIntro" style="font-size:13px; color:#475569; line-height:1.5;"></p>
+          <div class="modal-input-group" style="margin-top:12px;">
+            <label id="biApprovalPersonLabel">Naam</label>
+            <input type="text" id="biApprovalPersonInput" placeholder="Volledige naam..." spellcheck="false" />
+          </div>
+          <div class="modal-input-group">
+            <label>Opmerking (optioneel)</label>
+            <textarea id="biApprovalNoteInput" rows="2" style="padding:8px 10px; font-size:13px;" placeholder="Eventuele toelichting voor het logboek..."></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-action btn-modal-primary" id="biApprovalConfirmBtn" onclick="confirmBiApprovalAction()">Bevestigen</button>
+          <button class="btn-modal-action" onclick="closeBiApprovalModal()">Annuleren</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: AI INSTELLINGEN -->
     <div class="modal-backdrop" id="aiSettingsModal">
       <div class="modal-box" style="width: 520px; max-width: 95vw;">
@@ -2688,8 +2887,8 @@ def get_bi_javascript():
       const zoneOrder = ['zeebrugge', 'brugge', 'oostende', 'kortrijk'];
       const groupsMap = new Map();
 
-      // Gebruik alle echte bedieningen (geen losse kaart-bundelpins)
-      const terminals = (allItems || []).filter(loc => !loc.is_bundel);
+      // Hoofd-dropdown toont Actieve BI's (niet-actieve staan in de aparte knop eronder)
+      const terminals = (allItems || []).filter(loc => !loc.is_bundel && (getBiLifecycleStatus(loc.id) === 'active' || loc.id === currentSelectedBiTerminalId));
 
       terminals.forEach(loc => {{
         const bi = (typeof rawResolvedBIs !== 'undefined' && rawResolvedBIs[loc.id]) ? rawResolvedBIs[loc.id] : null;
@@ -2896,6 +3095,8 @@ def get_bi_javascript():
       const breadcrumbs = document.getElementById('biBreadcrumbsContainer');
 
       if (typeof updateBiDraftUI === 'function') updateBiDraftUI(terminalId);
+      if (typeof updateBiLifecycleBar === 'function') updateBiLifecycleBar(terminalId);
+      if (typeof renderPendingBiDrawer === 'function') renderPendingBiDrawer();
       const sbMeta = document.getElementById('biSidebarMeta');
       if (sbMeta) {{
         sbMeta.innerHTML = `
@@ -2987,8 +3188,8 @@ def get_bi_javascript():
               <td>${{bi.metadata.autorisatie_ingangsdatum}}</td>
             </tr>
             <tr>
-              <td>Goedkeuring</td>
-              <td>${{bi.metadata.goedkeuring_systeem}}</td>
+              <td>Goedkeuring QSHE</td>
+              <td>${{(biLifecycleStore[terminalId] && biLifecycleStore[terminalId].qshe_approved_by) ? `Groen licht door ${{biLifecycleStore[terminalId].qshe_approved_by}} (${{biLifecycleStore[terminalId].qshe_approved_at}})` : (getBiLifecycleStatus(terminalId) === 'pending_qshe' ? 'In afwachting van QSHE groen licht' : (getBiLifecycleStatus(terminalId) === 'draft' ? 'Nog niet goedgekeurd (Opmaak)' : bi.metadata.goedkeuring_systeem))}}</td>
             </tr>
           </tbody>
         </table>
@@ -3789,6 +3990,253 @@ def get_bi_javascript():
     // ========================================================
     // STATE VOOR BI-DRAFTS, PUBLICEREN, SUPABASE & PPGI-UPLOAD
     // ========================================================
+    const STORAGE_BI_LIFECYCLE_KEY = 'db_cargo_bi_lifecycle_v1';
+    let biLifecycleStore = {{}}; // {{ termId: {{ status: 'draft'|'pending_qshe'|'active', author_approved_by, author_approved_at, qshe_approved_by, qshe_approved_at }} }}
+    let pendingBiTab = 'draft'; // 'draft' | 'qshe'
+    let pendingApprovalMode = null; // 'author' | 'qshe'
+
+    try {{
+      const lcRaw = localStorage.getItem(STORAGE_BI_LIFECYCLE_KEY);
+      if (lcRaw) biLifecycleStore = JSON.parse(lcRaw);
+    }} catch(e) {{}}
+
+    function saveBiLifecycleStore() {{
+      try {{ localStorage.setItem(STORAGE_BI_LIFECYCLE_KEY, JSON.stringify(biLifecycleStore)); }} catch(e) {{}}
+    }}
+
+    function getBiLifecycleStatus(termId) {{
+      if (biLifecycleStore[termId] && biLifecycleStore[termId].status) {{
+        return biLifecycleStore[termId].status;
+      }}
+      const loc = (typeof allItems !== 'undefined') ? allItems.find(x => x.id === termId) : null;
+      return (loc && loc.has_bi) ? 'active' : 'draft';
+    }}
+
+    function togglePendingBiDrawer(forceOpen) {{
+      const drawer = document.getElementById('biPendingDrawer');
+      const btn = document.getElementById('btnTogglePendingBis');
+      if (!drawer) return;
+      const next = (typeof forceOpen === 'boolean') ? forceOpen : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', next);
+      if (btn) btn.classList.toggle('open', next);
+      if (next) renderPendingBiDrawer();
+    }}
+
+    function setPendingBiTab(tab) {{
+      pendingBiTab = tab;
+      document.getElementById('btnPendingTabDraft')?.classList.toggle('active', tab === 'draft');
+      document.getElementById('btnPendingTabQshe')?.classList.toggle('active', tab === 'qshe');
+      renderPendingBiDrawer();
+    }}
+
+    function renderPendingBiDrawer() {{
+      const terminals = (typeof allItems !== 'undefined') ? allItems.filter(x => !x.is_bundel) : [];
+      const draftItems = terminals.filter(t => getBiLifecycleStatus(t.id) === 'draft');
+      const qsheItems = terminals.filter(t => getBiLifecycleStatus(t.id) === 'pending_qshe');
+
+      const totalEl = document.getElementById('biPendingTotalCount');
+      const dCnt = document.getElementById('pendingDraftCnt');
+      const qCnt = document.getElementById('pendingQsheCnt');
+      if (totalEl) totalEl.textContent = draftItems.length + qsheItems.length;
+      if (dCnt) dCnt.textContent = draftItems.length;
+      if (qCnt) qCnt.textContent = qsheItems.length;
+
+      const listEl = document.getElementById('biPendingList');
+      if (!listEl) return;
+
+      const items = (pendingBiTab === 'qshe') ? qsheItems : draftItems;
+      if (items.length === 0) {{
+        listEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; padding:8px; text-align:center;">${{pendingBiTab === 'qshe' ? "Geen BI's in afwachting van QSHE." : 'Alle locaties zijn ingediend of actief.'}}</div>`;
+        return;
+      }}
+
+      listEl.innerHTML = items.sort((a, b) => a.name.localeCompare(b.name, 'nl')).map(loc => {{
+        const isSel = loc.id === currentSelectedBiTerminalId;
+        const lc = biLifecycleStore[loc.id] || {{}};
+        const sub = pendingBiTab === 'qshe'
+          ? `Auteur OK (${{lc.author_approved_by || 'Auteur'}})`
+          : `${{loc.zone_name || loc.zone || ''}}`;
+        return `
+          <button class="bi-pending-item ${{isSel ? 'selected' : ''}}" onclick="selectPendingBi('${{loc.id}}')">
+            <span style="font-size:12px; font-weight:600; color:#0f172a;">${{loc.name}}</span>
+            <span style="font-size:10.5px; color:${{pendingBiTab === 'qshe' ? '#b45309' : '#64748b'}};">${{sub}}</span>
+          </button>
+        `;
+      }}).join('');
+    }}
+
+    function selectPendingBi(termId) {{
+      currentSelectedBiTerminalId = termId;
+      renderBiDocument(termId);
+      renderPendingBiDrawer();
+    }}
+
+    function updateBiLifecycleBar(termId) {{
+      const bar = document.getElementById('biLifecycleBar');
+      if (!bar) return;
+      const status = getBiLifecycleStatus(termId);
+      const lc = biLifecycleStore[termId] || {{}};
+
+      if (status === 'active') {{
+        bar.classList.remove('active');
+        return;
+      }}
+
+      bar.classList.add('active');
+      const s1 = document.getElementById('lcStep1');
+      const s2 = document.getElementById('lcStep2');
+      const s3 = document.getElementById('lcStep3');
+      const txt = document.getElementById('biLifecycleStatusText');
+      const acts = document.getElementById('biLifecycleActions');
+
+      if (status === 'draft') {{
+        s1.className = 'bi-lc-step current';
+        s2.className = 'bi-lc-step';
+        s3.className = 'bi-lc-step';
+        txt.innerHTML = '<strong>Opmaak:</strong> Nog geen actieve BI. Herlees en laat goedkeuren door een auteur om door te sturen naar QSHE.';
+        acts.innerHTML = `<button class="btn-bi-primary" onclick="openBiApprovalModal('author')">Goedkeuren door Auteur →</button>`;
+      }} else if (status === 'pending_qshe') {{
+        s1.className = 'bi-lc-step done';
+        s2.className = 'bi-lc-step current';
+        s3.className = 'bi-lc-step';
+        txt.innerHTML = `<strong>Wacht op QSHE:</strong> Auteur goedgekeurd door <strong>${{lc.author_approved_by || 'Auteur'}}</strong> (${{lc.author_approved_at || ''}}). Wordt actief na groen licht QSHE.`;
+        acts.innerHTML = `
+          <button class="btn-bi-secondary" onclick="revertBiToDraft('${{termId}}')">Terug naar opmaak</button>
+          <button class="btn-bi-primary" style="background:linear-gradient(135deg,#059669,#047857) !important;" onclick="openBiApprovalModal('qshe')">QSHE Groen Licht (Activeer)</button>
+        `;
+      }}
+    }}
+
+    function openBiApprovalModal(mode) {{
+      pendingApprovalMode = mode;
+      const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
+      const title = document.getElementById('biApprovalModalTitle');
+      const intro = document.getElementById('biApprovalModalIntro');
+      const lbl = document.getElementById('biApprovalPersonLabel');
+      const inp = document.getElementById('biApprovalPersonInput');
+      const note = document.getElementById('biApprovalNoteInput');
+      const btn = document.getElementById('biApprovalConfirmBtn');
+
+      if (note) note.value = '';
+      if (mode === 'author') {{
+        title.textContent = 'Goedkeuring door Auteur';
+        intro.innerHTML = `Bevestig dat <strong>${{bi.metadata.terminal_naam}}</strong> is herlezen en goedgekeurd. De BI gaat hierna naar het tussenstadium <strong>Wacht op QSHE</strong>.`;
+        lbl.textContent = 'Naam Auteur';
+        inp.value = 'Bart VERCAEMPST Teamleader DBC.BE';
+        btn.textContent = 'Goedkeuren & naar QSHE';
+      }} else {{
+        title.textContent = 'QSHE Groen Licht — BI Activeren';
+        intro.innerHTML = `Bevestig het groen licht van <strong>QSHE</strong> voor <strong>${{bi.metadata.terminal_naam}}</strong>. De BI wordt hierdoor officieel <strong>Actief</strong> en verplaatst naar Actieve BI's.`;
+        lbl.textContent = 'Naam QSHE-verantwoordelijke';
+        inp.value = 'QSHE Afdeling DB Cargo Belgium';
+        btn.textContent = 'Groen licht & Activeren';
+      }}
+      document.getElementById('biApprovalModal')?.classList.add('active');
+    }}
+
+    function closeBiApprovalModal() {{
+      document.getElementById('biApprovalModal')?.classList.remove('active');
+    }}
+
+    function revertBiToDraft(termId) {{
+      biLifecycleStore[termId] = Object.assign({{}}, biLifecycleStore[termId] || {{}}, {{ status: 'draft' }});
+      saveBiLifecycleStore();
+      renderPendingBiDrawer();
+      updateBiLifecycleBar(termId);
+      showToast('BI teruggezet naar Opmaak.', 'info');
+    }}
+
+    async function confirmBiApprovalAction() {{
+      const termId = currentSelectedBiTerminalId;
+      const person = (document.getElementById('biApprovalPersonInput')?.value || '').trim();
+      const note = (document.getElementById('biApprovalNoteInput')?.value || '').trim();
+      if (!person) {{
+        alert('Vul een naam in.');
+        return;
+      }}
+      const now = new Date();
+      const formattedDate = `${{String(now.getDate()).padStart(2,'0')}}-${{String(now.getMonth()+1).padStart(2,'0')}}-${{now.getFullYear()}}`;
+      const bi = getResolvedBiForTerminal(termId);
+      const prevLc = biLifecycleStore[termId] || {{}};
+
+      if (pendingApprovalMode === 'author') {{
+        biLifecycleStore[termId] = Object.assign({{}}, prevLc, {{
+          status: 'pending_qshe',
+          author_approved_by: person,
+          author_approved_at: formattedDate
+        }});
+        saveBiLifecycleStore();
+
+        // Registreer auteur-goedkeuring in versiebeheer & 1.2 Auteurs
+        let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
+        versions.push({{
+          versie: bi.metadata.huidige_versie || '1.0',
+          datum: formattedDate,
+          auteur: person,
+          wijziging: `Herlezen en goedgekeurd door auteur (${{person}}) — ingediend voor QSHE groen licht.${{note ? ' ' + note : ''}}`
+        }});
+        const existingParts = String(bi.metadata.auteurs || '').split(/[;,]/).map(s => s.trim()).filter(Boolean);
+        if (!existingParts.some(p => p.toLowerCase().includes(person.toLowerCase()))) existingParts.push(person);
+        const record = Object.assign({{}}, customVersionsStore[termId] || {{}}, {{
+          huidige_versie: bi.metadata.huidige_versie || '1.0',
+          versie_datum: formattedDate,
+          auteurs: existingParts.join('; '),
+          lifecycle: biLifecycleStore[termId],
+          versiebeheer: versions
+        }});
+        customVersionsStore[termId] = record;
+        try {{ localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore)); }} catch(e) {{}}
+        pushPublishedBiToSupabase(termId, bi, record);
+
+        closeBiApprovalModal();
+        pendingBiTab = 'qshe';
+        setPendingBiTab('qshe');
+        renderBiDocument(termId);
+        showToast(`✓ Goedgekeurd door auteur (${{person}}). Wacht nu op QSHE groen licht.`, 'success');
+      }} else if (pendingApprovalMode === 'qshe') {{
+        biLifecycleStore[termId] = Object.assign({{}}, prevLc, {{
+          status: 'active',
+          qshe_approved_by: person,
+          qshe_approved_at: formattedDate
+        }});
+        saveBiLifecycleStore();
+
+        // Zet locatie op has_bi = true op de kaart + herteken markers/lijst
+        const loc = (typeof allItems !== 'undefined') ? allItems.find(x => x.id === termId) : null;
+        if (loc) {{
+          loc.has_bi = true;
+          loc.bi_version = 'v1.0';
+          if (typeof buildMapMarkers === 'function') buildMapMarkers();
+          if (typeof handleFilter === 'function') handleFilter();
+        }}
+
+        let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
+        versions.push({{
+          versie: bi.metadata.huidige_versie || '1.0',
+          datum: formattedDate,
+          auteur: person,
+          wijziging: `QSHE groen licht gegeven (${{person}}) — BI officieel geactiveerd.${{note ? ' ' + note : ''}}`
+        }});
+        const record = Object.assign({{}}, customVersionsStore[termId] || {{}}, {{
+          huidige_versie: bi.metadata.huidige_versie || '1.0',
+          versie_datum: formattedDate,
+          auteurs: bi.metadata.auteurs,
+          qshe_approved_by: person,
+          qshe_approved_at: formattedDate,
+          lifecycle: biLifecycleStore[termId],
+          versiebeheer: versions
+        }});
+        customVersionsStore[termId] = record;
+        try {{ localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore)); }} catch(e) {{}}
+        closeBiApprovalModal();
+        populateBiSelectDropdown(true);
+        renderPendingBiDrawer();
+        renderBiDocument(termId);
+        showToast(`✓ QSHE groen licht geregistreerd! ${{bi.metadata.terminal_naam}} is nu een Actieve BI.`, 'success');
+        pushPublishedBiToSupabase(termId, bi, record);
+      }}
+    }}
+
     const STORAGE_BI_DRAFTS_KEY = 'db_cargo_bi_drafts_v1';
     const STORAGE_AI_SETTINGS_KEY = 'db_cargo_ai_settings_v1';
     const STORAGE_DISMISSED_PROPS_KEY = 'db_cargo_dismissed_props_v1';

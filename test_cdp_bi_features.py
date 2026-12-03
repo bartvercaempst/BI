@@ -30,14 +30,14 @@ async def run_cdp_tests():
     ]
     
     proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(2)
+    time.sleep(3)
     
     try:
         req = urllib.request.urlopen(f"http://127.0.0.1:{port}/json")
         tabs = json.loads(req.read().decode('utf-8'))
         target_tab = None
         for t in tabs:
-            if "BI Generator" in t.get("title", ""):
+            if "BI Generator" in t.get("title", "") or "index.html" in t.get("url", ""):
                 target_tab = t
                 break
         
@@ -706,8 +706,60 @@ async def run_cdp_tests():
             assert cascade_res['poperingeUpdated'], "Editing a Zone Kortrijk contact must immediately update Poperinge BI!"
             assert cascade_res['zeebruggeIsolated'], "Zone Kortrijk edit must NOT bleed into Zone Zeebrugge (C.RO)!"
 
+            # Test 30: BI Lifecycle (Opmaak -> Auteur Goedkeuren / Wacht op QSHE -> QSHE Groen Licht -> Actief)
+            lifecycle_res = await eval_js(r"""
+                (function() {
+                    biLifecycleStore = {};
+                    localStorage.removeItem(STORAGE_BI_LIFECYCLE_KEY);
+                    switchMainTab('bi');
+                    
+                    // Open the separate 'Nog geen actieve BI' button in left sidebar
+                    togglePendingBiDrawer(true);
+                    const initialPendingCount = parseInt(document.getElementById('biPendingTotalCount')?.innerText || '0', 10);
+                    
+                    // Select a location without active BI (e.g. 'efico')
+                    selectPendingBi('efico');
+                    const status1 = getBiLifecycleStatus('efico');
+                    const barVisible1 = document.getElementById('biLifecycleBar')?.classList.contains('active');
+                    
+                    // Step 1: Author approves -> moves to pending_qshe
+                    openBiApprovalModal('author');
+                    document.getElementById('biApprovalPersonInput').value = 'Bart Vercaempst';
+                    confirmBiApprovalAction();
+                    const status2 = getBiLifecycleStatus('efico');
+                    const qsheCntAfterAuthor = parseInt(document.getElementById('pendingQsheCnt')?.innerText || '0', 10);
+                    
+                    // Step 2: QSHE gives green light -> becomes active!
+                    openBiApprovalModal('qshe');
+                    document.getElementById('biApprovalPersonInput').value = 'QSHE Veiligheidsdienst';
+                    confirmBiApprovalAction();
+                    const status3 = getBiLifecycleStatus('efico');
+                    const barVisible3 = document.getElementById('biLifecycleBar')?.classList.contains('active');
+                    const sec1_4Text = document.getElementById('sec1_4')?.innerText || '';
+                    const locHasBi = allItems.find(x => x.id === 'efico')?.has_bi;
+                    
+                    return {
+                        initialPendingCount: initialPendingCount,
+                        status1: status1,
+                        barVisible1: barVisible1,
+                        status2: status2,
+                        qsheCntAfterAuthor: qsheCntAfterAuthor,
+                        status3: status3,
+                        barVisible3: barVisible3,
+                        sec1_4HasQshe: sec1_4Text.includes('QSHE Veiligheidsdienst'),
+                        locHasBi: locHasBi
+                    };
+                })()
+            """)
+            print(f"[TEST 30] BI Lifecycle & QSHE: Pending={lifecycle_res['initialPendingCount']}, Flow={lifecycle_res['status1']}->{lifecycle_res['status2']}->{lifecycle_res['status3']}, QsheCnt={lifecycle_res['qsheCntAfterAuthor']}, ActiveMap={lifecycle_res['locHasBi']}, Auth1_4={lifecycle_res['sec1_4HasQshe']}")
+            assert lifecycle_res['initialPendingCount'] >= 15, "Must list locations without active BI under separate button!"
+            assert lifecycle_res['status1'] == 'draft' and lifecycle_res['barVisible1']
+            assert lifecycle_res['status2'] == 'pending_qshe' and lifecycle_res['qsheCntAfterAuthor'] >= 1
+            assert lifecycle_res['status3'] == 'active' and not lifecycle_res['barVisible3']
+            assert lifecycle_res['sec1_4HasQshe'] and lifecycle_res['locHasBi']
+
             print("\n=======================================================")
-            print("SUCCESS! ALL 29 TESTS PASSED:")
+            print("SUCCESS! ALL 30 TESTS PASSED:")
             print("1. Scrolling works all the way to Chapter 8 (no clipping)")
             print("2. Layout is IDENTICAL to Word/PDF template")
             print("3. Print / PDF CSS spans all pages properly")
