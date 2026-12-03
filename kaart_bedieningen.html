@@ -4618,6 +4618,29 @@
     .publish-diff-list { background: #f8fafc !important; border: 1px solid var(--ui-border) !important; }
     .publish-diff-item { color: #047857 !important; }
 
+
+    /* Visual polish fixes (light legend text, soft meta pills, no zoom overlap) */
+    .map-legend, .map-legend span, .legend-row, .legend-header-title {
+      color: #334155 !important;
+    }
+    .loc-card-meta span {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      border: 1px solid rgba(15, 23, 42, 0.06) !important;
+      font-weight: 500 !important;
+    }
+    .map-float-layers {
+      right: 62px !important;
+      bottom: 20px !important;
+    }
+    .btn-map-gps {
+      right: 12px !important;
+      bottom: 92px !important;
+    }
+    .sidebar-toggle {
+      display: none !important;
+    }
+
     /* Responsive fallback (Mobile <= 900px) */
     @media (max-width: 900px) {
       body { flex-direction: column !important; }
