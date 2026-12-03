@@ -2476,60 +2476,40 @@ def build_map_html(locations, bundels):
 </head>
 <body class="show-labels">
 
-  <!-- Top Header Navigation -->
-  <header>
+  <!-- Left Vertical Navigation Rail (Desktop) / Slim Top Bar (Mobile) -->
+  <header class="app-rail">
     <div class="brand">
-      <span class="app-logo">BI</span>
+      <span class="app-logo" title="DB Cargo Belgium — BI Generator">BI</span>
+      <span class="rail-region-pill" title="Pilootregio West-Vlaanderen (uitbreidbaar naar België)">WVL</span>
       <div class="brand-titles">
         <h1>BI Generator</h1>
       </div>
     </div>
 
-    <!-- Main Top Navigation Tabs -->
+    <!-- Main Navigation (3 korte, bondige hoofdonderdelen) -->
     <div class="header-main-tabs">
-      <button class="nav-tab-btn active" id="tabBtnMap" onclick="switchMainTab('map')" title="Interactieve satellietkaart met private aansluitingen">
-        <span>🗺️</span><span class="tab-label"> Kaart & Bedieningen</span>
+      <button class="nav-tab-btn active" id="tabBtnMap" onclick="switchMainTab('map')" title="Kaart & locaties">
+        <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+        <span class="tab-label">Kaart</span>
       </button>
-      <button class="nav-tab-btn" id="tabBtnBi" onclick="switchMainTab('bi')" title="Genereer een uniforme Bedieningsinstructie (BI) en exporteer als PDF">
-        <span>📄</span><span class="tab-label"> BI Generator & PDF</span>
+      <button class="nav-tab-btn" id="tabBtnBi" onclick="switchMainTab('bi')" title="Bedieningsinstructies (BI)">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+        <span class="tab-label">BI's</span>
       </button>
-      <button class="nav-tab-btn" id="tabBtnPpgi" onclick="switchMainTab('ppgi')" title="Vergelijk recentste BI met officiële Infrabel PPGI documenten">
-        <span>🔍</span><span class="tab-label"> PPGI Vergelijker</span>
+      <button class="nav-tab-btn" id="tabBtnPpgi" onclick="switchMainTab('ppgi')" title="PPGI Upload & AI-vergelijking">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span class="tab-label">PPGI</span>
         <span class="tab-badge" id="ppgiBadgeCount">5</span>
       </button>
     </div>
 
-    <!-- Quick Hub Jump Buttons -->
-    <div class="header-center">
-      <button class="hub-btn hub-btn-gps" id="headerGpsBtn" onclick="locateUserPosition()" title="Detecteer mijn GPS-positie en vind direct de dichtstbijzijnde bundels">🎯 Mijn Locatie</button>
-      <button class="hub-btn active" data-hub="wvl" onclick="zoomToHub('wvl', this)">🌐 Alles</button>
-      <button class="hub-btn" data-hub="zeebrugge" onclick="zoomToHub('zeebrugge', this)">⚓ Zeebrugge</button>
-      <button class="hub-btn" data-hub="oostende" onclick="zoomToHub('oostende', this)">🚢 Oostende</button>
-      <button class="hub-btn" data-hub="brugge" onclick="zoomToHub('brugge', this)">🏰 Brugge</button>
-      <button class="hub-btn" data-hub="kortrijk" onclick="zoomToHub('kortrijk', this)">🏭 Kortrijk</button>
-    </div>
-
-    <!-- Right Controls: Layer, Sporen, Coördinaten -->
-    <div class="header-right">
-      <div class="layer-selector">
-        <button class="layer-opt active" id="btnLayerSat" onclick="setBaseLayer('sat')" title="Satellietweergave">
-          <span class="layer-icon">🛰️</span><span class="layer-text"> Satelliet</span>
-        </button>
-        <button class="layer-opt" id="btnLayerStreet" onclick="setBaseLayer('street')" title="Stratenkaart (OpenStreetMap)">
-          <span class="layer-icon">🗺️</span><span class="layer-text"> Kaart</span>
-        </button>
-      </div>
-
-      <button class="btn-header-action active" id="btnLayerRail" onclick="toggleRailLayer()" title="Spoorlijnen & infrastructuur aan/uit">
-        <span class="btn-icon">🚆</span><span class="btn-text"> Sporen</span>
+    <!-- Rail Footer Utilities (Cloud & AI Instellingen op 1 vaste plek) -->
+    <div class="rail-footer-actions">
+      <button class="rail-util-btn" onclick="openAiSettingsModal()" title="AI-instellingen (Gemini 4)">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path></svg>
       </button>
-
-      <button class="btn-header-action" onclick="openExportModal()" title="Beheer & Exporteer Coördinaten">
-        <span class="btn-icon">💾</span><span class="btn-text"> Coördinaten</span>
-      </button>
-
-      <button class="btn-header-action" id="btnInstallPwa" onclick="installApp()" title="Installeer als webapp op smartphone, tablet of pc">
-        <span class="btn-icon">📲</span><span class="btn-text"> App</span>
+      <button class="rail-util-btn" onclick="openExportModal()" title="Coördinaten & Cloud-sync">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
       </button>
     </div>
 
@@ -2736,20 +2716,20 @@ def build_map_html(locations, bundels):
       <div class="sidebar-header">
         <div class="search-input-wrap">
           <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="Zoek op naam, alias (bijv. ECS 1), spoor..." oninput="handleFilter()" />
+          <input type="text" id="searchInput" class="search-input" placeholder="Zoek locatie of spoor..." oninput="handleFilter()" />
         </div>
         <div class="filter-tabs">
           <button class="filter-chip active" id="filterAll" onclick="setFilter('all', this)">Alle</button>
-          <button class="filter-chip chip-green" id="filterBiYes" onclick="setFilter('bi-yes', this)">🟢 Reeds BI</button>
-          <button class="filter-chip chip-red" id="filterBiNo" onclick="setFilter('bi-no', this)">🔴 Nog geen BI</button>
-          <button class="filter-chip chip-gold" id="filterBundels" onclick="setFilter('bundel', this)">🟡 Bundels</button>
-          <button class="filter-chip chip-gps" id="filterGps" onclick="toggleGpsSort(this)" title="Sorteer locaties op afstand vanaf jouw GPS-positie">🎯 Dichtbij</button>
+          <button class="filter-chip chip-green" id="filterBiYes" onclick="setFilter('bi-yes', this)"><span class="sdot sdot-green"></span>BI</button>
+          <button class="filter-chip chip-red" id="filterBiNo" onclick="setFilter('bi-no', this)"><span class="sdot sdot-red"></span>Geen BI</button>
+          <button class="filter-chip chip-gold" id="filterBundels" onclick="setFilter('bundel', this)"><span class="sdot sdot-amber"></span>Bundels</button>
+          <button class="filter-chip chip-gps" id="filterGps" onclick="toggleGpsSort(this)" title="Sorteer op GPS-afstand">Dichtbij</button>
         </div>
       </div>
 
       <div class="sidebar-stats">
         <span id="resultCount">Laden...</span>
-        <span>West-Vlaanderen Zone</span>
+        <span>West-Vlaanderen</span>
       </div>
 
       <div class="locations-list" id="locationsList">
@@ -2764,7 +2744,7 @@ def build_map_html(locations, bundels):
 
     <!-- Floating GPS Locate Button on Map -->
     <button class="btn-map-gps" id="btnMapGps" onclick="locateUserPosition()" title="Mijn GPS-locatie bepalen (vind direct de bundels op jouw locatie)" aria-label="Mijn GPS-locatie">
-      <span class="gps-icon">🎯</span>
+      <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>
     </button>
 
     <!-- Floating Nearby Bundels & Bedieningen Card -->
@@ -2782,6 +2762,26 @@ def build_map_html(locations, bundels):
       </div>
       <div class="gps-nearby-sub">Dichtstbijzijnde Infrabel bundels & bedieningen op jouw locatie:</div>
       <div class="gps-nearby-list" id="gpsNearbyList"></div>
+    </div>
+
+    <!-- Floating Zone Switcher (Map Only) -->
+    <div class="header-center map-float-zones">
+      <button class="hub-btn active" data-hub="wvl" onclick="zoomToHub('wvl', this)">Alles</button>
+      <button class="hub-btn" data-hub="zeebrugge" onclick="zoomToHub('zeebrugge', this)">Zeebrugge</button>
+      <button class="hub-btn" data-hub="brugge" onclick="zoomToHub('brugge', this)">Brugge</button>
+      <button class="hub-btn" data-hub="oostende" onclick="zoomToHub('oostende', this)">Oostende</button>
+      <button class="hub-btn" data-hub="kortrijk" onclick="zoomToHub('kortrijk', this)">Kortrijk</button>
+      <button class="hub-btn hub-btn-gps" id="headerGpsBtn" onclick="locateUserPosition()" title="Mijn GPS-locatie">Dichtbij</button>
+    </div>
+
+    <!-- Floating Map Layer Controls (Bottom Right) -->
+    <div class="header-right map-float-layers">
+      <div class="layer-selector">
+        <button class="layer-opt active" id="btnLayerSat" onclick="setBaseLayer('sat')">Satelliet</button>
+        <button class="layer-opt" id="btnLayerStreet" onclick="setBaseLayer('street')">Kaart</button>
+      </div>
+      <button class="btn-header-action active" id="btnLayerRail" onclick="toggleRailLayer()">Sporen</button>
+      <button class="btn-header-action" id="btnInstallPwa" onclick="installApp()" style="display:none;">App</button>
     </div>
 
     <!-- Leaflet Map Container -->
@@ -2830,7 +2830,7 @@ def build_map_html(locations, bundels):
         </div>
         <div class="detail-item" id="detailTrackOverviewSection">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <div class="detail-item-label" style="margin-bottom:0;">📐 Spooroverzicht & Hellingsgraad</div>
+            <div class="detail-item-label" style="margin-bottom:0;">Sporen & Helling</div>
             <span id="detailGradientBadge" class="gradient-badge badge-gradient-ok">0-1 mm/m (vlak)</span>
           </div>
           <div id="detailHellingAlert" class="detail-helling-alert" style="display:none;"></div>
@@ -2853,11 +2853,11 @@ def build_map_html(locations, bundels):
 
       <div class="detail-actions">
         <button id="btnOpenBiFromDetail" class="btn-action-primary" onclick="openBiForActiveLocation()" style="margin-bottom:8px; width:100%; justify-content:center; background:#2563eb; color:white; border:1px solid #3b82f6; padding:10px 14px; border-radius:6px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
-          <span>📄</span> Bekijk Volledige Bedieningsinstructie (BI)
+          Open BI
         </button>
         <a id="detailNavBtn" href="#" target="_blank" class="btn-action-secondary">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-          Open in Google Maps Satelliet
+          Google Maps
         </a>
       </div>
 
@@ -2865,8 +2865,7 @@ def build_map_html(locations, bundels):
       <details class="admin-edit-accordion" id="adminEditAccordion">
         <summary class="admin-edit-summary">
           <div class="admin-edit-summary-left">
-            <span>⚙️</span>
-            <span>Geavanceerd: BI koppelen & GPS positie</span>
+            <span>Beheer & GPS</span>
           </div>
           <span class="admin-edit-arrow">▾</span>
         </summary>

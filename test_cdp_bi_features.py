@@ -550,7 +550,7 @@ async def run_cdp_tests():
             # Test 26: PPGI Upload, Zone Auto-Detection & AI/Local Comparison against Zone BIs
             ppgi_upload_res = await eval_js(r"""
                 (async function() {
-                    switchMainTab('ppgi');
+                    customVersionsStore = {}; biDraftsStore = {}; appliedProposalsStore = {}; localStorage.removeItem(STORAGE_CUSTOM_BI_VERSIONS_KEY); localStorage.removeItem(STORAGE_BI_DRAFTS_KEY); switchMainTab('ppgi');
                     const samplePpgiText = [
                         'INFRABEL PPGI_1_FR_D Kortrijk — Versie 3.0 (01/12/2026)',
                         'Actiezone Kortrijk & Lijn 69 (Poperinge)',
