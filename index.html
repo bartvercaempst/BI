@@ -11857,11 +11857,36 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       if (allProps.length === 0) {
         container.innerHTML = ppgiListMode === 'archive'
           ? `<div style="padding:18px; color:#64748b; font-size:12.5px;">Nog geen gearchiveerde PPGI-wijzigingen.</div>`
-          : `<div style="padding:18px; color:#64748b; font-size:12.5px;">Geen openstaande PPGI-verschillen.</div>`;
+          : (activePpgiAnalysisMeta
+            ? `<div style="padding:18px; color:#047857; font-size:12.5px; font-weight:600;">✓ 0 verschillen gevonden (${activePpgiAnalysisMeta.biCount} BI's up-to-date).</div>`
+            : `<div style="padding:18px; color:#64748b; font-size:12.5px;">Geen openstaande PPGI-verschillen.</div>`);
         if (detailPane) {
-          detailPane.innerHTML = ppgiListMode === 'archive'
-            ? `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Archief is leeg</strong><p style="font-size:13px; color:#64748b;">Zodra je een PPGI-voorstel publiceert of archiveert, verschijnt het hier als naslagwerk.</p></div>`
-            : `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Klaar voor een nieuwe PPGI</strong><p style="font-size:13px; color:#64748b;">Upload hierboven een Infrabel PPGI (PDF of TXT) en klik op <strong>Vergelijk</strong> om alle BI's binnen die zone automatisch te controleren.</p></div>`;
+          if (ppgiListMode === 'archive') {
+            detailPane.innerHTML = `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Archief is leeg</strong><p style="font-size:13px; color:#64748b;">Zodra je een PPGI-voorstel publiceert of archiveert, verschijnt het hier als naslagwerk.</p></div>`;
+          } else if (activePpgiAnalysisMeta) {
+            detailPane.innerHTML = `
+              <div class="ppgi-detail-card" style="border-left:4px solid #059669;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="width:28px; height:28px; border-radius:50%; background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:14px;">✓</span>
+                    <div>
+                      <strong style="color:#0f172a; font-size:16px;">Uitslag: Geen verschillen gevonden</strong>
+                      <div style="font-size:12px; color:#047857; font-weight:500;">Alle ${activePpgiAnalysisMeta.biCount} BI's in ${activePpgiAnalysisMeta.zoneName} zijn up-to-date.</div>
+                    </div>
+                  </div>
+                  <button class="btn-bi-secondary" type="button" onclick="document.getElementById('ppgiFileInput').click()">Andere PPGI uploaden</button>
+                </div>
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; font-size:12.5px; color:#334155; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+                  <div><span style="color:#64748b; font-size:11px; display:block;">Geüpload document</span><strong>${activePpgiAnalysisMeta.fileName}</strong></div>
+                  <div><span style="color:#64748b; font-size:11px; display:block;">Gecontroleerde zone</span><strong>${activePpgiAnalysisMeta.zoneName} (${activePpgiAnalysisMeta.biCount} BI's)</strong></div>
+                  <div><span style="color:#64748b; font-size:11px; display:block;">Analyser</span><strong>${activePpgiAnalysisMeta.engine}</strong></div>
+                </div>
+                <p style="font-size:13px; color:#475569; margin:0;">De inhoud van deze PPGI vertoont geen nieuwe of afwijkende bepalingen t.o.v. de huidige Bedieningsinstructies in deze zone. Er zijn geen aanpassingen nodig.</p>
+              </div>
+            `;
+          } else {
+            detailPane.innerHTML = `<div class="ppgi-detail-card"><strong style="color:#0f172a;">Klaar voor een nieuwe PPGI</strong><p style="font-size:13px; color:#64748b;">Upload hierboven een Infrabel PPGI (PDF of TXT) en klik op <strong>Vergelijk</strong> om alle BI's binnen die zone automatisch te controleren.</p></div>`;
+          }
         }
         return;
       }
