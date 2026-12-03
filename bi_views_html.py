@@ -6279,6 +6279,17 @@ def get_bi_javascript():
       const dz = document.getElementById('ppgiDropzone');
       const dzTitle = document.getElementById('ppgiDropzoneTitle');
       const dzSub = document.getElementById('ppgiDropzoneSub');
+
+      // Verouderde Zeebrugge-protocollen (PP-311 / PP-321) zijn vervangen door PPGI_1_FR_A_Zeebrugge_Haven
+      if (/pp[-_\s]?(311|321)/i.test(file.name || '')) {{
+        const fi = document.getElementById('ppgiFileInput');
+        if (fi) fi.value = '';
+        if (dzTitle) dzTitle.textContent = `Verouderd protocol (${{file.name}}) — niet ingelezen`;
+        if (dzSub) dzSub.textContent = 'PP-311 en PP-321 zijn vervangen door PPGI_1_FR_A_Zeebrugge_Haven.pdf. Upload FR/A in plaats daarvan.';
+        showToast(`${{file.name}} is vervangen door PPGI_1_FR_A_Zeebrugge_Haven.pdf en hoeft niet meer geanalyseerd te worden.`, 'warning');
+        return;
+      }}
+
       if (dzTitle) dzTitle.textContent = `Bezig met inlezen van "${{file.name}}"...`;
 
       try {{
