@@ -2073,6 +2073,135 @@ def get_bi_styles():
       gap: 8px;
       flex-wrap: wrap;
     }
+    /* 3-Step PPGI Workflow Bar: Uploaden > Vergelijken > Overzicht */
+    .ppgi-stepper-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--ui-border);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .ppgi-step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      flex-shrink: 0;
+    }
+    .ppgi-step-item:hover {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: var(--ui-border);
+    }
+    .ppgi-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #64748b;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .ppgi-step-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ppgi-step-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.2;
+    }
+    .ppgi-step-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.2;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ppgi-step-item.active {
+      background: #ffffff;
+      border-color: rgba(217, 35, 46, 0.28);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .ppgi-step-item.active .ppgi-step-num {
+      background: var(--db-red);
+      color: #ffffff;
+    }
+    .ppgi-step-item.active .ppgi-step-title {
+      color: #0f172a;
+    }
+    .ppgi-step-item.active .ppgi-step-sub {
+      color: #475569;
+    }
+    .ppgi-step-item.done .ppgi-step-num {
+      background: #059669;
+      color: #ffffff;
+    }
+    .ppgi-step-item.done .ppgi-step-title {
+      color: #047857;
+    }
+    .ppgi-step-item.done .ppgi-step-sub {
+      color: #64748b;
+    }
+    .ppgi-step-arrow {
+      color: #cbd5e1;
+      font-size: 16px;
+      font-weight: 600;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .ppgi-dropzone.compact {
+      padding: 11px 16px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      text-align: left !important;
+    }
+    .ppgi-api-test-status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: none;
+    }
+    .ppgi-api-test-status.ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .ppgi-api-test-status.err {
+      display: block;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+    .ppgi-api-test-status.loading {
+      display: block;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
     .ppgi-split-body {
       flex: 1;
       display: flex;
@@ -2646,6 +2775,33 @@ def get_bi_html_markup(locations):
         </div>
       </div>
 
+      <!-- 3-Stappenplan: Uploaden > Vergelijken > Overzicht -->
+      <div class="ppgi-stepper-bar bi-app-only" id="ppgiStepperBar">
+        <button class="ppgi-step-item active" id="ppgiStep1Pill" type="button" onclick="onPpgiStepClick(1)">
+          <span class="ppgi-step-num" id="ppgiStep1Num">1</span>
+          <span class="ppgi-step-text">
+            <span class="ppgi-step-title">Uploaden</span>
+            <span class="ppgi-step-sub" id="ppgiStep1Sub">Kies of sleep PPGI (PDF/TXT)</span>
+          </span>
+        </button>
+        <span class="ppgi-step-arrow">&rsaquo;</span>
+        <button class="ppgi-step-item" id="ppgiStep2Pill" type="button" onclick="onPpgiStepClick(2)">
+          <span class="ppgi-step-num" id="ppgiStep2Num">2</span>
+          <span class="ppgi-step-text">
+            <span class="ppgi-step-title">Vergelijken</span>
+            <span class="ppgi-step-sub" id="ppgiStep2Sub">Controleer alle BI's in de zone</span>
+          </span>
+        </button>
+        <span class="ppgi-step-arrow">&rsaquo;</span>
+        <button class="ppgi-step-item" id="ppgiStep3Pill" type="button" onclick="onPpgiStepClick(3)">
+          <span class="ppgi-step-num" id="ppgiStep3Num">3</span>
+          <span class="ppgi-step-text">
+            <span class="ppgi-step-title">Overzicht</span>
+            <span class="ppgi-step-sub" id="ppgiStep3Sub">Beoordeel verschillen &amp; neem over</span>
+          </span>
+        </button>
+      </div>
+
       <!-- Master-Detail Split -->
       <div class="ppgi-split-body bi-app-only">
         <!-- Left Master List -->
@@ -2668,13 +2824,18 @@ def get_bi_html_markup(locations):
         <div class="ppgi-detail-col">
           <div class="ppgi-dropzone" id="ppgiDropzone" onclick="document.getElementById('ppgiFileInput').click()">
             <input type="file" id="ppgiFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handlePpgiFileSelect(event)" />
-            <div style="font-size:13.5px; font-weight:600; color:#0f172a;" id="ppgiDropzoneTitle">Sleep een PPGI (PDF of TXT) hierheen of klik op 'Upload PPGI'</div>
-            <div style="font-size:12px; color:#64748b;" id="ppgiDropzoneSub">Ondersteunt PP-311, PP-321, PP-341, PPGI_1_FR_B, PPGI_1_FR_D</div>
-            <div style="font-size:12px; color:#334155; margin-top:4px;" id="ppgiZoneBisInfo"></div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:13.5px; font-weight:600; color:#0f172a;" id="ppgiDropzoneTitle">Stap 1: Sleep een PPGI (PDF of TXT) hierheen of klik om te uploaden</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;" id="ppgiDropzoneSub">Ondersteunt PP-311, PP-321, PP-341, PPGI_1_FR_B, PPGI_1_FR_D</div>
+              <div style="font-size:12px; color:#334155; margin-top:4px;" id="ppgiZoneBisInfo"></div>
+            </div>
+            <div id="ppgiDropzoneCtaWrap" style="display:none; flex-shrink:0;" onclick="event.stopPropagation()">
+              <button class="btn-bi-primary" id="btnRunPpgiAnalysisInline" type="button" onclick="runPpgiAiComparison()">Start vergelijking &rarr;</button>
+            </div>
           </div>
 
           <div style="font-size:12px; color:#64748b; max-width:860px;" id="ppgiAnalysisMetaText">
-            Upload een nieuwe PPGI (PDF of TXT) en klik op 'Vergelijk' om alle BI's in die zone te controleren.
+            Stap 1: Upload een PPGI &rarr; Stap 2: Klik op Vergelijk &rarr; Stap 3: Bekijk gevonden verschillen in het overzicht.
           </div>
 
           <div id="ppgiSelectedDetailPane"></div>
@@ -2752,7 +2913,7 @@ def get_bi_html_markup(locations):
 
     <!-- MODAL: AI INSTELLINGEN -->
     <div class="modal-backdrop" id="aiSettingsModal">
-      <div class="modal-box" style="width: 520px; max-width: 95vw;">
+      <div class="modal-box" style="width: 540px; max-width: 95vw;">
         <h2>
           <span>AI-instellingen</span>
           <button class="modal-close" onclick="closeAiSettingsModal()">&times;</button>
@@ -2766,16 +2927,20 @@ def get_bi_html_markup(locations):
             <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" />
           </div>
           <div class="modal-input-group">
-            <label>Model</label>
+            <label>Model (automatische fallback indien niet actief op sleutel)</label>
             <select id="geminiModelSelect" class="ppgi-select">
               <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Aanbevolen)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
               <option value="gemini-4-neon">Gemini 4 Neon</option>
               <option value="gemini-4-carbon">Gemini 4 Carbon</option>
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
             </select>
           </div>
+          <div id="aiApiTestStatus" class="ppgi-api-test-status"></div>
         </div>
         <div class="modal-actions">
+          <button class="btn-modal-action" id="btnTestGeminiApi" onclick="testGeminiApiConnection()">Test verbinding</button>
           <button class="btn-modal-action btn-modal-primary" onclick="saveAiSettings()">Opslaan</button>
           <button class="btn-modal-action" onclick="clearAiSettings()" style="color:#be123c;">Wis sleutel</button>
           <button class="btn-modal-action" onclick="closeAiSettingsModal()">Sluiten</button>
@@ -4297,7 +4462,13 @@ def get_bi_javascript():
     function getAiSettings() {{
       try {{
         const raw = localStorage.getItem(STORAGE_AI_SETTINGS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {{
+          const parsed = JSON.parse(raw);
+          return {{
+            apiKey: String(parsed.apiKey || '').trim(),
+            model: String(parsed.model || 'gemini-4-hydrogen').trim() || 'gemini-4-hydrogen'
+          }};
+        }}
       }} catch(e) {{}}
       return {{ apiKey: '', model: 'gemini-4-hydrogen' }};
     }}
@@ -4314,13 +4485,85 @@ def get_bi_javascript():
       const cfg = getAiSettings();
       const keyIn = document.getElementById('geminiApiKeyInput');
       const modSel = document.getElementById('geminiModelSelect');
+      const stEl = document.getElementById('aiApiTestStatus');
       if (keyIn) keyIn.value = cfg.apiKey || '';
-      if (modSel) modSel.value = (cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen';
+      if (modSel) {{
+        const wanted = cfg.model || 'gemini-4-hydrogen';
+        const hasOpt = Array.from(modSel.options).some(o => o.value === wanted);
+        if (!hasOpt && wanted) {{
+          const opt = document.createElement('option');
+          opt.value = wanted;
+          opt.textContent = wanted;
+          modSel.appendChild(opt);
+        }}
+        modSel.value = wanted;
+      }}
+      if (stEl) {{
+        stEl.className = 'ppgi-api-test-status';
+        stEl.textContent = '';
+      }}
       document.getElementById('aiSettingsModal')?.classList.add('active');
     }}
 
     function closeAiSettingsModal() {{
       document.getElementById('aiSettingsModal')?.classList.remove('active');
+    }}
+
+    async function testGeminiApiConnection() {{
+      const apiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      const modSel = document.getElementById('geminiModelSelect');
+      const stEl = document.getElementById('aiApiTestStatus');
+      const btn = document.getElementById('btnTestGeminiApi');
+      if (!stEl) return;
+
+      if (!apiKey) {{
+        stEl.className = 'ppgi-api-test-status err';
+        stEl.textContent = 'Vul eerst een Gemini API-sleutel in.';
+        return;
+      }}
+
+      stEl.className = 'ppgi-api-test-status loading';
+      stEl.textContent = 'Verbinding testen met Google Gemini API...';
+      if (btn) btn.disabled = true;
+
+      try {{
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${{encodeURIComponent(apiKey)}}`);
+        const data = await resp.json().catch(() => ({{}}));
+        if (!resp.ok) {{
+          const msg = data?.error?.message || `HTTP ${{resp.status}}`;
+          stEl.className = 'ppgi-api-test-status err';
+          stEl.innerHTML = `<strong>Verbinding mislukt (HTTP ${{resp.status}}):</strong> ${{msg}}`;
+          return;
+        }}
+
+        const models = Array.isArray(data.models) ? data.models : [];
+        const genModels = models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(Boolean);
+
+        const chosen = modSel ? modSel.value : 'gemini-4-hydrogen';
+        const preferredOrder = [chosen, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+        const bestAvailable = preferredOrder.find(m => genModels.includes(m)) || genModels[0] || chosen;
+
+        if (modSel && bestAvailable) {{
+          if (!Array.from(modSel.options).some(o => o.value === bestAvailable)) {{
+            const opt = document.createElement('option');
+            opt.value = bestAvailable;
+            opt.textContent = `${{bestAvailable}} (Gedetecteerd)`;
+            modSel.appendChild(opt);
+          }}
+          modSel.value = bestAvailable;
+        }}
+
+        stEl.className = 'ppgi-api-test-status ok';
+        stEl.innerHTML = `<strong>Verbinding geslaagd.</strong> ${{genModels.length}} modellen beschikbaar op deze sleutel. Actief model: <strong>${{bestAvailable}}</strong> (klik op Opslaan).`;
+      }} catch(err) {{
+        stEl.className = 'ppgi-api-test-status err';
+        stEl.innerHTML = `<strong>Netwerk- of CORS-fout:</strong> ${{err.message || err}}`;
+      }} finally {{
+        if (btn) btn.disabled = false;
+      }}
     }}
 
     function saveAiSettings() {{
@@ -4331,7 +4574,7 @@ def get_bi_javascript():
       }} catch(e) {{}}
       updateAiEngineBadge();
       closeAiSettingsModal();
-      showToast(apiKey ? '✓ Gemini AI-sleutel opgeslagen voor live PPGI-vergelijking.' : 'Lokale PPGI-analyser actief.', 'success');
+      showToast(apiKey ? `Gemini AI-sleutel opgeslagen (${{model}}).` : 'Lokale PPGI-analyser actief.', 'success');
     }}
 
     function clearAiSettings() {{
@@ -5260,6 +5503,86 @@ def get_bi_javascript():
       return uploadedPpgiState.detectedZone || 'zeebrugge';
     }}
 
+    function updatePpgiStepperUI(currentStep, customInfo) {{
+      const s1 = document.getElementById('ppgiStep1Pill');
+      const s2 = document.getElementById('ppgiStep2Pill');
+      const s3 = document.getElementById('ppgiStep3Pill');
+      const n1 = document.getElementById('ppgiStep1Num');
+      const n2 = document.getElementById('ppgiStep2Num');
+      const n3 = document.getElementById('ppgiStep3Num');
+      const sub1 = document.getElementById('ppgiStep1Sub');
+      const sub2 = document.getElementById('ppgiStep2Sub');
+      const sub3 = document.getElementById('ppgiStep3Sub');
+      const dz = document.getElementById('ppgiDropzone');
+      const ctaWrap = document.getElementById('ppgiDropzoneCtaWrap');
+
+      if (!s1 || !s2 || !s3) return;
+      const step = currentStep || (activePpgiAnalysisMeta ? 3 : (uploadedPpgiState.text ? 2 : 1));
+
+      [s1, s2, s3].forEach(el => el.classList.remove('active', 'done'));
+
+      if (step === 1) {{
+        s1.classList.add('active');
+        if (n1) n1.textContent = '1';
+        if (n2) n2.textContent = '2';
+        if (n3) n3.textContent = '3';
+        if (sub1) sub1.textContent = 'Kies of sleep PPGI (PDF/TXT)';
+        if (sub2) sub2.textContent = "Controleer alle BI's in de zone";
+        if (sub3) sub3.textContent = 'Beoordeel verschillen & neem over';
+        if (dz) dz.classList.remove('compact');
+        if (ctaWrap) ctaWrap.style.display = 'none';
+      }} else if (step === 2) {{
+        s1.classList.add('done');
+        s2.classList.add('active');
+        if (n1) n1.textContent = '✓';
+        if (n2) n2.textContent = '2';
+        if (n3) n3.textContent = '3';
+        const zoneId = getEffectivePpgiZone();
+        const zoneObj = rawHierarchicalLevels.zones[zoneId];
+        const zoneBis = getTerminalsInZone(zoneId);
+        if (sub1) sub1.textContent = uploadedPpgiState.fileName || 'Bestand ingelezen';
+        if (sub2) sub2.textContent = customInfo || `Klaar · ${{zoneBis.length}} BI's (${{zoneObj ? zoneObj.naam : zoneId}})`;
+        if (sub3) sub3.textContent = 'Beoordeel verschillen & neem over';
+        if (dz) dz.classList.remove('compact');
+        if (ctaWrap) ctaWrap.style.display = 'block';
+      }} else {{
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('active');
+        if (n1) n1.textContent = '✓';
+        if (n2) n2.textContent = '✓';
+        if (n3) n3.textContent = '3';
+        const openCnt = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id] && !appliedProposalsStore[p.id]).length;
+        if (sub1 && (uploadedPpgiState.fileName || activePpgiAnalysisMeta?.fileName)) {{
+          sub1.textContent = uploadedPpgiState.fileName || activePpgiAnalysisMeta.fileName;
+        }}
+        if (sub2 && activePpgiAnalysisMeta) {{
+          sub2.textContent = `${{activePpgiAnalysisMeta.biCount}} BI's vergeleken`;
+        }}
+        if (sub3) {{
+          sub3.textContent = openCnt > 0 ? `${{openCnt}} open verschil(len)` : 'Geen open verschillen';
+        }}
+        if (dz && uploadedPpgiState.text) dz.classList.add('compact');
+        if (ctaWrap) ctaWrap.style.display = 'none';
+      }}
+    }}
+
+    function onPpgiStepClick(stepNum) {{
+      if (stepNum === 1) {{
+        document.getElementById('ppgiFileInput')?.click();
+      }} else if (stepNum === 2) {{
+        if (uploadedPpgiState.text) {{
+          runPpgiAiComparison();
+        }} else {{
+          showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'info');
+          document.getElementById('ppgiFileInput')?.click();
+        }}
+      }} else if (stepNum === 3) {{
+        const detail = document.getElementById('ppgiSelectedDetailPane');
+        if (detail) detail.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+      }}
+    }}
+
     function updatePpgiZonePreview() {{
       const infoEl = document.getElementById('ppgiZoneBisInfo');
       const btn = document.getElementById('btnRunPpgiAnalysis');
@@ -5269,19 +5592,20 @@ def get_bi_javascript():
 
       if (uploadedPpgiState.text) {{
         if (infoEl) {{
-          infoEl.innerHTML = `✅ <strong>${{uploadedPpgiState.fileName}}</strong> (${{uploadedPpgiState.detectedVersion}}) • Gekoppeld aan <strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong> (${{zoneBis.length}} BI's worden vergeleken)`;
+          infoEl.innerHTML = `<strong>${{uploadedPpgiState.fileName}}</strong> (${{uploadedPpgiState.detectedVersion}}) · Gekoppeld aan <strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong> (${{zoneBis.length}} BI's worden vergeleken)`;
         }}
         if (btn) {{
           btn.disabled = false;
           btn.style.opacity = '1';
           btn.style.cursor = 'pointer';
         }}
+        if (!activePpgiAnalysisMeta) updatePpgiStepperUI(2);
       }} else {{
         if (infoEl && zoneObj) {{
           const selVal = document.getElementById('ppgiZoneSelect')?.value || 'auto';
           infoEl.innerHTML = selVal === 'auto'
-            ? `Upload een PPGI-bestand: de zone en bijhorende BI's worden automatisch gedetecteerd.`
-            : `⚓ <strong>${{zoneObj.naam}}</strong>: ${{zoneBis.length}} actieve BI's klaar voor vergelijking zodra je een PPGI uploadt.`;
+            ? "Upload een PPGI-bestand: de zone en bijhorende BI's worden automatisch gedetecteerd."
+            : `<strong>${{zoneObj.naam}}</strong>: ${{zoneBis.length}} BI's klaar voor vergelijking zodra je een PPGI uploadt.`;
         }}
       }}
     }}
@@ -5344,21 +5668,51 @@ def get_bi_javascript():
         detectedVersion: detectedVersion,
         selectedZone: document.getElementById('ppgiZoneSelect')?.value || 'auto'
       }};
+      activePpgiAnalysisMeta = null;
 
       const dz = document.getElementById('ppgiDropzone');
       const dzTitle = document.getElementById('ppgiDropzoneTitle');
       const dzSub = document.getElementById('ppgiDropzoneSub');
-      if (dz) dz.classList.add('has-file');
-      if (dzTitle) dzTitle.textContent = `📄 ${{fileName}} ingelezen (${{uploadedPpgiState.pageCount}} pag. • ${{Math.round(text.length / 1000)}} KB tekst)`;
-      if (dzSub) dzSub.textContent = `Gedetecteerde zone: ${{(rawHierarchicalLevels.zones[detectedZone]?.naam) || detectedZone}} • PPGI ${{detectedVersion}} — Klik op 'Vergelijk PPGI met Zone-BI's'`;
+      if (dz) {{
+        dz.classList.add('has-file');
+        dz.classList.remove('compact');
+      }}
+      if (dzTitle) dzTitle.textContent = `${{fileName}} ingelezen (${{uploadedPpgiState.pageCount}} pag. · ${{Math.max(1, Math.round(text.length / 1000))}} KB tekst)`;
+      if (dzSub) dzSub.textContent = `Gedetecteerde zone: ${{(rawHierarchicalLevels.zones[detectedZone]?.naam) || detectedZone}} · PPGI ${{detectedVersion}} — Klik op 'Start vergelijking'`;
 
-      document.getElementById('ppgiStep1Pill')?.classList.add('done');
-      document.getElementById('ppgiStep2Pill')?.classList.add('active');
       updatePpgiZonePreview();
+      updatePpgiStepperUI(2);
+    }}
+
+    function extractJsonFromGeminiResponse(data) {{
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      // Filter thinking parts (thought: true) uit bij Gemini 4 / 3.8 / 2.5 thinking-modellen
+      const answerParts = parts.filter(p => !p.thought && typeof p.text === 'string' && p.text.trim().length > 0);
+      const fallbackParts = parts.filter(p => typeof p.text === 'string' && p.text.trim().length > 0);
+      let rawTxt = (answerParts.length > 0 ? answerParts : fallbackParts).map(p => p.text).join('\\n').trim();
+      if (!rawTxt) throw new Error('Leeg antwoord ontvangen van Gemini API.');
+
+      // Strip eventuele markdown code-fences (```json ... ```)
+      rawTxt = rawTxt.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();
+
+      try {{
+        return JSON.parse(rawTxt);
+      }} catch(parseErr) {{
+        // Extraheer buitenste JSON-object indien model tekst rondom JSON plaatste
+        const firstBrace = rawTxt.indexOf('{{');
+        const lastBrace = rawTxt.lastIndexOf('}}');
+        if (firstBrace >= 0 && lastBrace > firstBrace) {{
+          return JSON.parse(rawTxt.slice(firstBrace, lastBrace + 1));
+        }}
+        throw new Error('Ongeldige JSON van Gemini: ' + (parseErr.message || parseErr));
+      }}
     }}
 
     async function callGeminiPpgiComparison(ppgiText, fileName, zoneObj, zoneBis) {{
       const cfg = getAiSettings();
+      const apiKey = String(cfg.apiKey || '').trim();
+      if (!apiKey) throw new Error('Geen API-sleutel ingevuld.');
+
       const biDigest = zoneBis.map(b => ({{
         terminal_id: b.terminal_id,
         naam: b.metadata.terminal_naam,
@@ -5396,21 +5750,61 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
   ]
 }}`;
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${{(cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen'}}:generateContent?key=${{encodeURIComponent(cfg.apiKey)}}`;
-      const resp = await fetch(url, {{
-        method: 'POST',
-        headers: {{ 'Content-Type': 'application/json' }},
-        body: JSON.stringify({{
-          contents: [{{ parts: [{{ text: prompt }}] }}],
-          generationConfig: {{ responseMimeType: 'application/json', temperature: 0.2 }}
-        }})
-      }});
-      if (!resp.ok) throw new Error(`Gemini API HTTP ${{resp.status}}`);
-      const data = await resp.json();
-      const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = JSON.parse(rawTxt);
-      const list = Array.isArray(parsed.voorstellen) ? parsed.voorstellen : [];
-      return list.map((p, i) => ({{
+      // Probeer gekozen model eerst; bij 404 (model niet beschikbaar op deze sleutel) automatisch fallback naar andere Gemini-modellen
+      const preferredModels = Array.from(new Set([
+        cfg.model || 'gemini-4-hydrogen',
+        'gemini-4-hydrogen',
+        'gemini-3.8-flash',
+        'gemini-2.5-flash',
+        'gemini-2.5-pro'
+      ].filter(Boolean)));
+
+      let lastErr = null;
+      let successData = null;
+      let usedModel = preferredModels[0];
+
+      for (const modelName of preferredModels) {{
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${{encodeURIComponent(modelName)}}:generateContent?key=${{encodeURIComponent(apiKey)}}`;
+        try {{
+          const resp = await fetch(url, {{
+            method: 'POST',
+            headers: {{ 'Content-Type': 'application/json' }},
+            body: JSON.stringify({{
+              contents: [{{ role: 'user', parts: [{{ text: prompt }}] }}],
+              generationConfig: {{ responseMimeType: 'application/json', temperature: 0.2 }}
+            }})
+          }});
+
+          if (!resp.ok) {{
+            const errJson = await resp.json().catch(() => ({{}}));
+            const errMsg = errJson?.error?.message || `HTTP ${{resp.status}}`;
+            lastErr = new Error(`HTTP ${{resp.status}} (${{modelName}}): ${{errMsg}}`);
+            // Bij ongeldige API-sleutel of quota-overschrijding meteen stoppen (andere modellen geven zelfde fout)
+            if (resp.status === 401 || resp.status === 403 || /api key not valid|invalid api key/i.test(errMsg)) {{
+              throw lastErr;
+            }}
+            // Bij 404 (model niet beschikbaar) of 400 proberen we het volgende model in de lijst
+            continue;
+          }}
+
+          successData = await resp.json();
+          usedModel = modelName;
+          break;
+        }} catch(fetchErr) {{
+          lastErr = fetchErr;
+          if (/api key not valid|invalid api key|HTTP 401|HTTP 403/i.test(String(fetchErr.message || fetchErr))) {{
+            throw fetchErr;
+          }}
+        }}
+      }}
+
+      if (!successData) {{
+        throw lastErr || new Error('Geen werkend Gemini-model bereikbaar.');
+      }}
+
+      const parsed = extractJsonFromGeminiResponse(successData);
+      const list = Array.isArray(parsed.voorstellen) ? parsed.voorstellen : (Array.isArray(parsed) ? parsed : []);
+      const proposals = list.map((p, i) => ({{
         id: p.id || `AI-PPGI-${{String(i + 1).padStart(3, '0')}}`,
         titel: p.titel || 'PPGI Wijziging',
         urgentie: p.urgentie || 'MEDIUM',
@@ -5425,6 +5819,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         motivering: p.motivering || 'Gedetecteerd door Gemini AI bij vergelijking met nieuwe PPGI.',
         status: 'Klaar om over te nemen in BI-Editor'
       }}));
+      return {{ proposals, modelUsed: usedModel }};
     }}
 
     function runLocalPpgiComparison(ppgiText, fileName, zoneObj, zoneBis) {{
@@ -5550,32 +5945,41 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
 
     async function runPpgiAiComparison() {{
       if (!uploadedPpgiState.text) {{
-        showToast('Upload eerst een PPGI-bestand (PDF of TXT).', 'warning');
+        showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'warning');
         return;
       }}
       const btn = document.getElementById('btnRunPpgiAnalysis');
-      const metaText = document.getElementById('ppgiAnalysisMetaText');
+      const inlineBtn = document.getElementById('btnRunPpgiAnalysisInline');
       const zoneId = getEffectivePpgiZone();
       const zoneObj = rawHierarchicalLevels.zones[zoneId] || {{ id: zoneId, naam: zoneId }};
       const zoneBis = getTerminalsInZone(zoneId);
 
       if (btn) {{
         btn.disabled = true;
-        btn.innerHTML = '<span>⏳</span> Bezig met vergelijken...';
+        btn.textContent = 'Bezig met vergelijken...';
       }}
+      if (inlineBtn) {{
+        inlineBtn.disabled = true;
+        inlineBtn.textContent = 'Bezig met vergelijken...';
+      }}
+      updatePpgiStepperUI(2, 'Bezig met vergelijken...');
 
       const cfg = getAiSettings();
       let proposals = [];
       let engineUsed = 'Lokale PPGI-Analyser';
+      let apiFallbackReason = '';
 
       try {{
         if (cfg.apiKey) {{
           try {{
-            proposals = await callGeminiPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
-            engineUsed = `Gemini AI (${{(cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen'}})`;
+            const aiRes = await callGeminiPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
+            proposals = aiRes.proposals || [];
+            engineUsed = `Gemini AI (${{aiRes.modelUsed || cfg.model || 'gemini-4-hydrogen'}})`;
           }} catch(aiErr) {{
             console.warn('Gemini API fallback naar lokale analyser:', aiErr);
             proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
+            const rawReason = String(aiErr && aiErr.message ? aiErr.message : aiErr || 'Onbekende fout');
+            apiFallbackReason = rawReason.length > 140 ? rawReason.slice(0, 140) + '...' : rawReason;
             engineUsed = 'Lokale PPGI-Analyser (fallback na API-fout)';
           }}
         }} else {{
@@ -5589,18 +5993,26 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           fileName: uploadedPpgiState.fileName,
           zoneName: zoneObj.naam,
           biCount: zoneBis.length,
-          engine: engineUsed
+          engine: engineUsed,
+          errorDetail: apiFallbackReason
         }};
 
-        document.getElementById('ppgiStep2Pill')?.classList.add('done');
-        document.getElementById('ppgiStep3Pill')?.classList.add('active');
-
+        updatePpgiStepperUI(3);
         renderPpgiProposals();
-        showToast(`✓ Vergelijking voltooid (${{engineUsed}}): ${{proposals.length}} voorstel(len) voor ${{zoneObj.naam}}.`, 'success');
+        showToast(
+          apiFallbackReason
+            ? `Vergelijking voltooid met lokale analyser (Gemini API-fout: ${{apiFallbackReason}}).`
+            : `Vergelijking voltooid (${{engineUsed}}): ${{proposals.length}} voorstel(len) voor ${{zoneObj.naam}}.`,
+          apiFallbackReason ? 'warning' : 'success'
+        );
       }} finally {{
         if (btn) {{
           btn.disabled = false;
-          btn.innerHTML = "<span>🤖</span> Vergelijk PPGI met Zone-BI's";
+          btn.textContent = 'Vergelijk';
+        }}
+        if (inlineBtn) {{
+          inlineBtn.disabled = false;
+          inlineBtn.textContent = 'Start vergelijking →';
         }}
       }}
     }}
@@ -5700,8 +6112,12 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
 
       const metaText = document.getElementById('ppgiAnalysisMetaText');
       if (metaText && activePpgiAnalysisMeta) {{
-        metaText.innerHTML = `<strong>${{activePpgiAnalysisMeta.engine}}</strong> · ${{activePpgiAnalysisMeta.fileName}} · ${{activePpgiAnalysisMeta.zoneName}} (${{activePpgiAnalysisMeta.biCount}} BI's vergeleken)`;
+        const errPart = activePpgiAnalysisMeta.errorDetail
+          ? ` <span style="color:#be123c;">· Reden: ${{activePpgiAnalysisMeta.errorDetail}} (<a href="#" onclick="openAiSettingsModal(); return false;" style="color:#be123c; text-decoration:underline;">Test sleutel</a>)</span>`
+          : '';
+        metaText.innerHTML = `<strong>${{activePpgiAnalysisMeta.engine}}</strong> · ${{activePpgiAnalysisMeta.fileName}} · ${{activePpgiAnalysisMeta.zoneName}} (${{activePpgiAnalysisMeta.biCount}} BI's vergeleken)${{errPart}}`;
       }}
+      updatePpgiStepperUI();
 
       if (allProps.length === 0) {{
         container.innerHTML = ppgiListMode === 'archive'
