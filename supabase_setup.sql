@@ -106,3 +106,39 @@ CREATE TRIGGER set_locations_timestamp
 BEFORE UPDATE ON public.locations
 FOR EACH ROW
 EXECUTE FUNCTION update_modified_column();
+
+-- ==============================================================
+-- 6. Gepubliceerde BI-versies & Wijzigingenlogboek (Centrale Opslag)
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS public.bi_versions (
+    terminal_id TEXT PRIMARY KEY,
+    regio_id TEXT DEFAULT 'west_vlaanderen',
+    zone_id TEXT DEFAULT 'zeebrugge',
+    huidige_versie TEXT NOT NULL,
+    versie_datum TEXT NOT NULL,
+    auteurs TEXT DEFAULT 'DB Cargo Belgium',
+    overrides JSONB DEFAULT '{}'::jsonb,
+    versiebeheer JSONB DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.bi_versions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public Read BI" ON public.bi_versions;
+CREATE POLICY "Public Read BI" ON public.bi_versions FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Public Insert BI" ON public.bi_versions;
+CREATE POLICY "Public Insert BI" ON public.bi_versions FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public Update BI" ON public.bi_versions;
+CREATE POLICY "Public Update BI" ON public.bi_versions FOR UPDATE USING (true) WITH CHECK (true);
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_publication_tables
+        WHERE pubname = 'supabase_realtime' AND tablename = 'bi_versions'
+    ) THEN
+        ALTER PUBLICATION supabase_realtime ADD TABLE public.bi_versions;
+    END IF;
+END $$;

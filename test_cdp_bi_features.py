@@ -547,8 +547,127 @@ async def run_cdp_tests():
             assert len(table_align_res['multiLineCells']) == 0, f"Found multi-line or non-nowrap cells: {table_align_res['multiLineCells']}"
             assert table_align_res['headers'][0] == ['Spoor', 'Bovenl.', 'LTL', 'LOL', 'Helling', 'Dood', 'Functie & Bestemming']
 
+            # Test 26: PPGI Upload, Zone Auto-Detection & AI/Local Comparison against Zone BIs
+            ppgi_upload_res = await eval_js(r"""
+                (async function() {
+                    switchMainTab('ppgi');
+                    const samplePpgiText = [
+                        'INFRABEL PPGI_1_FR_D Kortrijk — Versie 3.0 (01/12/2026)',
+                        'Actiezone Kortrijk & Lijn 69 (Poperinge)',
+                        'Nieuwe mailbox schriftelijke overdrachten: rdc.nw.kortrijk.update@infrabel.be',
+                        'Poperinge Goederen: Bij rangeren over overweg OW12 is maximale snelheid 10 km/u en stuitklamp verplicht vergrendelen.'
+                    ].join('\n');
+                    
+                    loadPpgiTextForAnalysis('PPGI_1_FR_D_Kortrijk_v3.0.pdf', samplePpgiText, 42);
+                    await runPpgiAiComparison();
+                    
+                    const propCards = document.querySelectorAll('#ppgiProposalsContainer .ppgi-proposal-card').length;
+                    const metaTxt = document.getElementById('ppgiAnalysisMetaText')?.innerText || '';
+                    const props = getCurrentPpgiProposalsList();
+                    
+                    return {
+                        detectedZone: uploadedPpgiState.detectedZone,
+                        detectedVersion: uploadedPpgiState.detectedVersion,
+                        propCount: props.length,
+                        propCards: propCards,
+                        metaTxt: metaTxt,
+                        firstPropId: props[0]?.id || '',
+                        firstPropTargets: props[0]?.target_terminals || [],
+                        hasEmailProp: props.some(p => (p.voorgestelde_waarde_ppgi || '').includes('rdc.nw.kortrijk.update@infrabel.be')),
+                        hasPoperingeProp: props.some(p => (p.target_terminals || []).includes('poperinge'))
+                    };
+                })()
+            """)
+            # Wait for async IIFE via awaitPromise if needed, or run synchronous steps
+            await asyncio.sleep(0.3)
+            if not isinstance(ppgi_upload_res, dict) or 'detectedZone' not in ppgi_upload_res:
+                ppgi_upload_res = await eval_js(r"""
+                    (function() {
+                        const props = getCurrentPpgiProposalsList();
+                        return {
+                            detectedZone: uploadedPpgiState.detectedZone,
+                            detectedVersion: uploadedPpgiState.detectedVersion,
+                            propCount: props.length,
+                            propCards: document.querySelectorAll('#ppgiProposalsContainer .ppgi-proposal-card').length,
+                            metaTxt: document.getElementById('ppgiAnalysisMetaText')?.innerText || '',
+                            firstPropId: props[0]?.id || '',
+                            firstPropTargets: props[0]?.target_terminals || [],
+                            hasEmailProp: props.some(p => (p.voorgestelde_waarde_ppgi || '').includes('rdc.nw.kortrijk.update@infrabel.be')),
+                            hasPoperingeProp: props.some(p => (p.target_terminals || []).includes('poperinge'))
+                        };
+                    })()
+                """)
+            print(f"[TEST 26] PPGI Upload & Zone Compare: Zone={ppgi_upload_res['detectedZone']}, Ver={ppgi_upload_res['detectedVersion']}, Props={ppgi_upload_res['propCount']}, EmailProp={ppgi_upload_res['hasEmailProp']}, PoperingeProp={ppgi_upload_res['hasPoperingeProp']}")
+            assert ppgi_upload_res['detectedZone'] == 'kortrijk', f"Expected detectedZone 'kortrijk', got {ppgi_upload_res['detectedZone']}"
+            assert ppgi_upload_res['propCount'] >= 2, "PPGI comparison must generate proposals!"
+            assert ppgi_upload_res['hasEmailProp'], "Must detect new Infrabel mailbox in uploaded PPGI!"
+            assert ppgi_upload_res['hasPoperingeProp'], "Must map Poperinge safety change to Poperinge BI!"
+
+            # Test 27: Adopt PPGI Proposal into BI Editor + Manual Edit + Auto Diff Detection
+            editor_res = await eval_js(r"""
+                (function() {
+                    const props = getCurrentPpgiProposalsList();
+                    const popProp = props.find(p => (p.target_terminals || []).includes('poperinge')) || props[0];
+                    adoptProposalToBiEditor(popProp.id, 'poperinge');
+                    
+                    // Also make a manual edit in the BI Editor
+                    updateDraftSimpleField('bedieningstijden', 'Ma-Za 06:00 - 22:00 (aangepast na PPGI v3.0)');
+                    
+                    const diffs = computeBiDraftDiffs('poperinge');
+                    const editorActive = document.getElementById('biEditorPanel')?.classList.contains('active');
+                    const bannerActive = document.getElementById('biDraftBanner')?.classList.contains('active');
+                    const docText = document.getElementById('biDocumentCard')?.innerText || '';
+                    
+                    return {
+                        activeTab: currentMainTab,
+                        selectedTerm: currentSelectedBiTerminalId,
+                        editorActive: editorActive,
+                        bannerActive: bannerActive,
+                        diffCount: diffs.length,
+                        diffs: diffs,
+                        hasManualEditInDoc: docText.includes('Ma-Za 06:00 - 22:00')
+                    };
+                })()
+            """)
+            print(f"[TEST 27] BI Editor & Auto-Diffs: Tab={editor_res['activeTab']}, Term={editor_res['selectedTerm']}, EditorOpen={editor_res['editorActive']}, Diffs={editor_res['diffCount']}, LivePreview={editor_res['hasManualEditInDoc']}")
+            assert editor_res['activeTab'] == 'bi' and editor_res['selectedTerm'] == 'poperinge'
+            assert editor_res['editorActive'] and editor_res['bannerActive']
+            assert editor_res['diffCount'] >= 2, f"Expected >= 2 auto-detected diffs, got {editor_res['diffCount']}"
+            assert editor_res['hasManualEditInDoc'], "Manual edit must reflect immediately in BI document preview!"
+
+            # Test 28: Publish New BI Version -> Auto Version Bump + Auto Changelog in Chapter 8
+            publish_res = await eval_js(r"""
+                (function() {
+                    const prevVer = getBasePublishedBi('poperinge').metadata.huidige_versie;
+                    openNewVersionModal();
+                    const autoNextVer = document.getElementById('newVersionNumberInput')?.value || '';
+                    const autoChangelog = document.getElementById('newVersionChangelogInput')?.value || '';
+                    
+                    submitNewBiVersion();
+                    
+                    const afterBi = getResolvedBiForTerminal('poperinge');
+                    const sec8Text = document.getElementById('sec8')?.innerText || '';
+                    const draftRemaining = !!biDraftsStore['poperinge'];
+                    
+                    return {
+                        prevVer: prevVer,
+                        autoNextVer: autoNextVer,
+                        autoChangelogLen: autoChangelog.length,
+                        newVer: afterBi.metadata.huidige_versie,
+                        sec8HasNewVer: sec8Text.includes(autoNextVer),
+                        sec8HasBedieningstijden: sec8Text.includes('Bedieningstijden'),
+                        draftCleared: !draftRemaining
+                    };
+                })()
+            """)
+            print(f"[TEST 28] Publish BI Version: Prev=v{publish_res['prevVer']} -> New=v{publish_res['newVer']}, Sec8HasVer={publish_res['sec8HasNewVer']}, Sec8HasDiff={publish_res['sec8HasBedieningstijden']}, DraftCleared={publish_res['draftCleared']}")
+            assert publish_res['newVer'] == publish_res['autoNextVer'] and publish_res['newVer'] != publish_res['prevVer']
+            assert publish_res['autoChangelogLen'] > 20, "Changelog must be auto-populated from detected edits!"
+            assert publish_res['sec8HasNewVer'] and publish_res['sec8HasBedieningstijden'], "Chapter 8 must list the new version and changes!"
+            assert publish_res['draftCleared'], "Draft must be cleared after publishing!"
+
             print("\n=======================================================")
-            print("SUCCESS! ALL 25 TESTS PASSED:")
+            print("SUCCESS! ALL 28 TESTS PASSED:")
             print("1. Scrolling works all the way to Chapter 8 (no clipping)")
             print("2. Layout is IDENTICAL to Word/PDF template")
             print("3. Print / PDF CSS spans all pages properly")

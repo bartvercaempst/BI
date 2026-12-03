@@ -3103,8 +3103,9 @@ def build_map_html(locations, bundels):
     </div>
   </div>
 
-  <!-- Leaflet JS & Supabase JS -->
+  <!-- Leaflet JS, Supabase JS & PDF.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="config.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -3234,6 +3235,7 @@ def build_map_html(locations, bundels):
         }}
 
         subscribeSupabaseRealtime();
+        if (typeof syncPublishedBiVersionsFromSupabase === 'function') syncPublishedBiVersionsFromSupabase();
         return true;
       }} catch (err) {{
         console.error('Supabase init error:', err);

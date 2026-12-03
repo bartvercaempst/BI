@@ -971,6 +971,338 @@ def get_bi_styles():
       cursor: default;
     }
 
+
+    /* ======================================================== */
+    /* PPGI UPLOAD & AI VERGELIJKER WORKFLOW (GEIJKTE FLOW)     */
+    /* ======================================================== */
+    .ppgi-workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 700px) {
+      .ppgi-workflow-steps { grid-template-columns: 1fr; }
+    }
+    .ppgi-step-pill {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .ppgi-step-pill.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      color: #f8fafc;
+    }
+    .ppgi-step-pill.done {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+    }
+    .ppgi-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .ppgi-step-pill.active .ppgi-step-num {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .ppgi-step-pill.done .ppgi-step-num {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .ppgi-upload-panel {
+      background: #131c2e;
+      border: 1.5px solid #243247;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ppgi-scope-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 700px) {
+      .ppgi-scope-row { grid-template-columns: 1fr; }
+    }
+    .ppgi-field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ppgi-field-group label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .ppgi-select {
+      background: #0b1120;
+      border: 1.5px solid #334155;
+      color: #f1f5f9;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+    .ppgi-select:focus { border-color: #38bdf8; }
+
+    .ppgi-dropzone {
+      border: 2px dashed #334155;
+      background: #0b1120;
+      border-radius: 10px;
+      padding: 22px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .ppgi-dropzone:hover, .ppgi-dropzone.dragover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .ppgi-dropzone.has-file {
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .ppgi-file-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #243247;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .ppgi-analysis-meta {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-left: 4px solid #38bdf8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .ppgi-target-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .ppgi-target-chip {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn-ppgi-dismiss {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ppgi-dismiss:hover { color: #f8fafc; border-color: #64748b; }
+
+    /* ======================================================== */
+    /* BI EDITOR & CONCEPT BALK (GEIJKTE BEWERK/PUBLICEER FLOW) */
+    /* ======================================================== */
+    .bi-draft-banner {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto 14px auto;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1.5px solid #f59e0b;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #fef3c7;
+      font-size: 13px;
+    }
+    .bi-draft-banner.active { display: flex; }
+    .bi-draft-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 10px;
+      margin-left: 4px;
+    }
+
+    .bi-editor-panel {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto 18px auto;
+      background: #131c2e;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .bi-editor-panel.active { display: block; }
+    .bi-editor-header {
+      background: #0f172a;
+      border-bottom: 1px solid #243247;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .bi-editor-header h3 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .bi-editor-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      background: #182234;
+      border-bottom: 1px solid #243247;
+      flex-wrap: wrap;
+    }
+    .bi-editor-tab {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bi-editor-tab.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .bi-editor-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .bi-editor-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bi-editor-field label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .bi-editor-field input, .bi-editor-field textarea {
+      background: #090d16;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+    }
+    .bi-editor-field input:focus, .bi-editor-field textarea:focus {
+      border-color: #38bdf8;
+    }
+    .bi-editor-item-card {
+      background: #0f172a;
+      border: 1px solid #243247;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bi-editor-item-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .bi-editor-footer {
+      background: #0f172a;
+      border-top: 1px solid #243247;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .publish-diff-list {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .publish-diff-item {
+      font-size: 12px;
+      color: #86efac;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
     /* ======================================================== */
     /* PRINT / PDF GENERATION STYLES (FULL MULTI-PAGE FIX)      */
     /* ======================================================== */
@@ -1001,7 +1333,7 @@ def get_bi_styles():
       .mobile-drawer-backdrop, .mobile-nav-pill, .modal-backdrop,
       #mapView, #ppgiReviewView, .bi-top-toolbar, .bi-breadcrumbs-wrap,
       .action-banner, .toast-notification, .sidebar-toggle, .map-legend,
-      .detail-overlay, .btn-coord-tool, .bi-app-only {
+      .detail-overlay, .btn-coord-tool, .bi-app-only, .bi-draft-banner, .bi-editor-panel {
         display: none !important;
       }
       .main-container {
@@ -1060,27 +1392,27 @@ def get_bi_styles():
 
 def get_bi_html_markup(locations):
     return f'''
-    <!-- VIEW 2: BI GENERATOR & PDF EXPORT -->
+    <!-- VIEW 2: BI DOCUMENT, BEWERKEN & PUBLICEREN -->
     <div id="biGeneratorView">
       
-      <!-- Top Action Toolbar -->
+      <!-- Top Action Toolbar (Rustig & Geijkt: 1 pad voor Bewerken, 1 pad voor Publiceren, 1 pad voor PDF) -->
       <div class="bi-top-toolbar bi-app-only">
         <div class="bi-selector-group">
-          <label class="bi-selector-label" for="biTerminalSelect">📄 Selecteer Bediening:</label>
+          <label class="bi-selector-label" for="biTerminalSelect">📄 Bediening:</label>
           <select id="biTerminalSelect" class="bi-select-dropdown" onchange="onBiTerminalSelected(this.value)">
             <!-- Populated via JS -->
           </select>
         </div>
 
         <div class="bi-toolbar-actions">
-          <button class="btn-bi-secondary" onclick="openMasterDataModal()" title="Bekijk gedeelde brongegevens Niveau 1 t/m 4">
-            <span>🏢</span> Brongegevens
+          <button class="btn-bi-secondary" id="btnToggleBiEditor" onclick="toggleBiEditor()" title="Pas risico's, procedures, contacten of brongegevens van deze BI aan">
+            <span>✏️</span> Bewerken <span class="bi-draft-badge" id="biDraftCountBadge" style="display:none;">0</span>
           </button>
-          <button class="btn-bi-primary" onclick="openNewVersionModal()" title="Genereer een nieuwe versie van deze BI met geregistreerde wijzigingen">
-            <span>➕</span> Nieuwe Versie Genereren
+          <button class="btn-bi-primary" id="btnPublishBi" onclick="openNewVersionModal()" title="Publiceer aanpassingen als nieuwe officiële versie met automatisch wijzigingenoverzicht">
+            <span>🚀</span> Publiceren
           </button>
           <button class="btn-bi-success" onclick="printBiDocument()" title="Exporteer als officiële PDF of print het document">
-            <span>🖨️</span> Genereer PDF / Afdrukken
+            <span>🖨️</span> PDF
           </button>
         </div>
       </div>
@@ -1088,11 +1420,50 @@ def get_bi_html_markup(locations):
       <!-- 5-Level Cascading Hierarchy Breadcrumbs -->
       <div class="bi-breadcrumbs-wrap bi-app-only">
         <div class="bi-breadcrumbs-title">
-          <span>🏛️ Gelaagde Hiërarchie (Brongegevens Cascadering)</span>
-          <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">Klik op een niveau om gedeelde gegevens te inspecteren</span>
+          <span>🏛️ Gelaagde Hiërarchie (België ➔ Regio ➔ Zone ➔ Moederbundel ➔ Terminal)</span>
+          <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">Klik op een niveau om gedeelde brongegevens te inspecteren</span>
         </div>
         <div class="bi-breadcrumbs-list" id="biBreadcrumbsContainer">
           <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Concept-wijzigingen Balk (alleen zichtbaar wanneer er ongepubliceerde wijzigingen zijn) -->
+      <div class="bi-draft-banner bi-app-only" id="biDraftBanner">
+        <div>
+          <strong>📝 Concept actief:</strong> <span id="biDraftBannerText">Er staan wijzigingen klaar om te publiceren.</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-bi-secondary" style="padding:5px 10px; font-size:12px;" onclick="toggleBiEditor(true)">✏️ Aanpassen</button>
+          <button class="btn-bi-primary" style="padding:5px 12px; font-size:12px;" onclick="openNewVersionModal()">🚀 Publiceren</button>
+          <button class="btn-ppgi-dismiss" style="padding:5px 10px; font-size:12px;" onclick="discardBiDraft()">Verwijder concept</button>
+        </div>
+      </div>
+
+      <!-- Geijkte BI-Editor (klapt alleen open in bewerkmodus) -->
+      <div class="bi-editor-panel bi-app-only" id="biEditorPanel">
+        <div class="bi-editor-header">
+          <div>
+            <h3 id="biEditorTitle">✏️ BI Bewerken</h3>
+            <span style="font-size:11.5px; color:#94a3b8;">Alle wijzigingen worden automatisch opgelijst bij het publiceren van de nieuwe versie.</span>
+          </div>
+          <button class="btn-ppgi-dismiss" onclick="toggleBiEditor(false)">✕ Sluit editor</button>
+        </div>
+        <div class="bi-editor-tabs" id="biEditorTabs">
+          <button class="bi-editor-tab active" data-tab="algemeen" onclick="switchBiEditorTab('algemeen')">📋 Algemeen & Bron</button>
+          <button class="bi-editor-tab" data-tab="risicos" onclick="switchBiEditorTab('risicos')">⚠️ Risico's</button>
+          <button class="bi-editor-tab" data-tab="procedures" onclick="switchBiEditorTab('procedures')">🚆 Stappenplannen</button>
+          <button class="bi-editor-tab" data-tab="contacten" onclick="switchBiEditorTab('contacten')">📞 Contacten</button>
+        </div>
+        <div class="bi-editor-body" id="biEditorBody">
+          <!-- Dynamically rendered -->
+        </div>
+        <div class="bi-editor-footer">
+          <span style="font-size:12px; color:#94a3b8;" id="biEditorDiffSummary">Geen openstaande wijzigingen</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-bi-secondary" onclick="toggleBiEditor(false)">👁️ Bekijk Voorbeeld</button>
+            <button class="btn-bi-primary" onclick="openNewVersionModal()">🚀 Publiceren als Nieuwe Versie</button>
+          </div>
         </div>
       </div>
 
@@ -1102,38 +1473,90 @@ def get_bi_html_markup(locations):
       </div>
     </div>
 
-    <!-- VIEW 3: PPGI VERGELIJKER & AUDIT VOORSTELLEN -->
+    <!-- VIEW 3: PPGI UPLOAD & AI-VERGELIJKER (ENIGE GEIJKTE PLEK VOOR PPGI-UPDATES) -->
     <div id="ppgiReviewView">
       
-      <!-- Audit Header Banner -->
+      <!-- Header Banner -->
       <div class="ppgi-audit-banner bi-app-only">
         <div class="ppgi-banner-header">
           <div class="ppgi-banner-title">
-            <h2>🔍 Infrabel PPGI Vergelijker & Audit Voorstellen</h2>
-            <p>Geautomatiseerde audit die de recentste Bedieningsinstructies toetst aan de meest actuele Infrabel Plaatselijke Protocollen (PPGI)</p>
+            <h2>🔍 PPGI Upload & AI-Vergelijker</h2>
+            <p>Upload een nieuwe Infrabel PPGI, laat AI de wijzigingen vergelijken met alle recentste BI's in die zone, en neem goedgekeurde aanpassingen over om te publiceren.</p>
           </div>
-          <button class="btn-bi-primary" onclick="switchMainTab('bi')">
-            <span>📄</span> Naar BI Generator
-          </button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="btn-bi-secondary" id="btnAiSettings" onclick="openAiSettingsModal()" title="Configureer optionele Gemini AI API-sleutel">
+              <span>⚙️</span> <span id="aiEngineBadgeText">AI-instellingen</span>
+            </button>
+          </div>
         </div>
 
-        <div class="ppgi-metrics-grid">
-          <div class="ppgi-metric-card">
-            <div class="ppgi-metric-val" id="ppgiMetricTotal">5</div>
-            <div class="ppgi-metric-label">Audit Voorstellen</div>
+        <!-- 3-Stappen Geijkte Workflow Indicator -->
+        <div class="ppgi-workflow-steps">
+          <div class="ppgi-step-pill active" id="ppgiStep1Pill">
+            <span class="ppgi-step-num">1</span>
+            <div><strong>PPGI Uploaden</strong><div style="font-size:11px; opacity:0.8;">PDF of tekst + Zone kiezen</div></div>
           </div>
-          <div class="ppgi-metric-card">
-            <div class="ppgi-metric-val" style="color: #ef4444;" id="ppgiMetricHigh">2</div>
-            <div class="ppgi-metric-label">Hoge Urgentie</div>
+          <div class="ppgi-step-pill" id="ppgiStep2Pill">
+            <span class="ppgi-step-num">2</span>
+            <div><strong>AI-Vergelijking</strong><div style="font-size:11px; opacity:0.8;">Toetsen aan alle BI's in de zone</div></div>
           </div>
-          <div class="ppgi-metric-card">
-            <div class="ppgi-metric-val" style="color: #f59e0b;" id="ppgiMetricMedium">2</div>
-            <div class="ppgi-metric-label">Medium Urgentie</div>
+          <div class="ppgi-step-pill" id="ppgiStep3Pill">
+            <span class="ppgi-step-num">3</span>
+            <div><strong>Aanpassen & Publiceren</strong><div style="font-size:11px; opacity:0.8;">Nieuwe versie + changelog in BI</div></div>
           </div>
-          <div class="ppgi-metric-card">
-            <div class="ppgi-metric-val" style="color: #10b981;" id="ppgiMetricApplied">0</div>
-            <div class="ppgi-metric-label">Toegepast in BI</div>
+        </div>
+      </div>
+
+      <!-- Stap 1: Upload & Zone Selectie -->
+      <div class="ppgi-upload-panel bi-app-only" id="ppgiUploadPanel">
+        <div class="ppgi-scope-row">
+          <div class="ppgi-field-group">
+            <label for="ppgiRegionSelect">🗺️ Regio (België)</label>
+            <select id="ppgiRegionSelect" class="ppgi-select" onchange="onPpgiRegionChanged()">
+              <option value="west_vlaanderen" selected>West-Vlaanderen (Actief — Testregio)</option>
+              <option value="antwerpen" disabled>Antwerpen (Gepland — Nationale uitrol)</option>
+              <option value="oost_vlaanderen" disabled>Oost-Vlaanderen (Gepland — Nationale uitrol)</option>
+              <option value="henegouwen" disabled>Henegouwen & Charleroi (Gepland — Nationale uitrol)</option>
+              <option value="luik_limburg" disabled>Luik & Limburg (Gepland — Nationale uitrol)</option>
+            </select>
           </div>
+          <div class="ppgi-field-group">
+            <label for="ppgiZoneSelect">⚓ Actiezone / PPGI-gebied</label>
+            <select id="ppgiZoneSelect" class="ppgi-select" onchange="updatePpgiZonePreview()">
+              <option value="auto" selected>✨ Automatisch detecteren uit geüploade PPGI</option>
+              <option value="zeebrugge">Zone Zeebrugge (PP-311 / PP-321)</option>
+              <option value="brugge">Zone Brugge & Midden-WVL (FR/B)</option>
+              <option value="oostende">Zone Oostende & Plassendale (PP-341)</option>
+              <option value="kortrijk">Zone Kortrijk & Zuidwest-WVL (FR/D)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ppgi-dropzone" id="ppgiDropzone" onclick="document.getElementById('ppgiFileInput').click()">
+          <input type="file" id="ppgiFileInput" accept=".pdf,.txt,.md" style="display:none;" onchange="handlePpgiFileSelect(event)" />
+          <div style="font-size:26px;">📤</div>
+          <div style="font-size:14px; font-weight:800; color:#f8fafc;" id="ppgiDropzoneTitle">Sleep een nieuwe Infrabel PPGI (PDF of TXT) hierheen of klik om te kiezen</div>
+          <div style="font-size:12px; color:#94a3b8;" id="ppgiDropzoneSub">Ondersteunt officiële Infrabel PPGI PDF-bestanden (bijv. PP-321, PP-341, PPGI_1_FR_B, PPGI_1_FR_D)</div>
+        </div>
+
+        <div class="ppgi-file-status" id="ppgiFileStatus">
+          <div style="font-size:12.5px; color:#cbd5e1;" id="ppgiZoneBisInfo">
+            Selecteer een PPGI-bestand om te vergelijken met de recentste BI's van die zone.
+          </div>
+          <button class="btn-bi-primary" id="btnRunPpgiAnalysis" onclick="runPpgiAiComparison()" disabled style="opacity:0.5; cursor:not-allowed;">
+            <span>🤖</span> Vergelijk PPGI met Zone-BI's
+          </button>
+        </div>
+      </div>
+
+      <!-- Stap 2: Analyse Status & Samenvatting -->
+      <div class="ppgi-analysis-meta bi-app-only" id="ppgiAnalysisMeta">
+        <span id="ppgiAnalysisMetaText">📌 Standaard Zone-audit actief (PP-321 Zeebrugge v37.0) — Upload hierboven een nieuwe PPGI om live te vergelijken.</span>
+        <div style="display:flex; gap:12px; font-weight:800; font-size:12px;">
+          <span>Totaal: <strong id="ppgiMetricTotal" style="color:#f8fafc;">5</strong></span>
+          <span>Hoog: <strong id="ppgiMetricHigh" style="color:#ef4444;">2</strong></span>
+          <span>Medium: <strong id="ppgiMetricMedium" style="color:#f59e0b;">2</strong></span>
+          <span>Verwerkt: <strong id="ppgiMetricApplied" style="color:#10b981;">0</strong></span>
         </div>
       </div>
 
@@ -1143,42 +1566,85 @@ def get_bi_html_markup(locations):
       </div>
     </div>
 
-    <!-- MODAL: NIEUWE VERSIE GENEREREN MET CHANGELOG -->
+    <!-- MODAL: BI PUBLICEREN (ENIGE GEIJKTE PUBLICATIE- & VERSIEBEHEER-MODAL) -->
     <div class="modal-backdrop" id="newVersionModal">
-      <div class="modal-box" style="width: 580px;">
+      <div class="modal-box" style="width: 620px; max-width: 95vw;">
         <h2>
-          <span>➕ Nieuwe Versie BI Genereren</span>
+          <span>🚀 Bedieningsinstructie Publiceren</span>
           <button class="modal-close" onclick="closeNewVersionModal()">&times;</button>
         </h2>
         <div class="modal-body">
-          <p id="newVersionModalIntro">Genereer een nieuwe officiële versie van de Bedieningsinstructie. Alle wijzigingen worden vastgelegd in het historische wijzigingenlogboek (Hoofdstuk 8).</p>
+          <p id="newVersionModalIntro">Publiceer een nieuwe officiële versie van deze Bedieningsinstructie. Het versienummer wordt automatisch verhoogd en alle wijzigingen worden vastgelegd in Hoofdstuk 1.4 &amp; Hoofdstuk 8.</p>
           
-          <div class="modal-input-group" style="margin-top: 14px;">
-            <label>Nieuw Versienummer</label>
-            <input type="text" id="newVersionNumberInput" placeholder="bijv. 2.3" spellcheck="false" />
+          <div id="publishAutoDiffWrap" style="margin-top:12px; display:none;">
+            <label style="font-size:11.5px; font-weight:800; color:#38bdf8; text-transform:uppercase; display:block; margin-bottom:6px;">Automatisch gedetecteerde wijzigingen:</label>
+            <div class="publish-diff-list" id="publishAutoDiffList"></div>
           </div>
 
-          <div class="modal-input-group">
-            <label>Versiedatum</label>
-            <input type="date" id="newVersionDateInput" />
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top: 12px;">
+            <div class="modal-input-group" style="margin:0;">
+              <label>Nieuw Versienummer (automatisch)</label>
+              <input type="text" id="newVersionNumberInput" placeholder="bijv. 2.3" spellcheck="false" />
+            </div>
+            <div class="modal-input-group" style="margin:0;">
+              <label>Publicatiedatum</label>
+              <input type="date" id="newVersionDateInput" />
+            </div>
           </div>
 
-          <div class="modal-input-group">
+          <div class="modal-input-group" style="margin-top: 12px;">
             <label>Auteur / Opsteller</label>
             <input type="text" id="newVersionAuthorInput" value="Bart VERCAEMPST Teamleader DBC.BE" spellcheck="false" />
           </div>
 
           <div class="modal-input-group">
-            <label>Omschrijving van Wijzigingen (Changelog)</label>
-            <textarea id="newVersionChangelogInput" rows="4" style="background:#090d16; border:1px solid #334155; color:#f1f5f9; padding:10px 12px; border-radius:6px; font-size:13px; outline:none; resize:vertical;" placeholder="Lijst alle doorgevoerde aanpassingen op (bijv. Aanpassing na PPGI audit v37.0: strikte 3-fasen procedure ingevoerd, mailbox seinhuis bijgewerkt)..."></textarea>
+            <label>Opgelijste Wijzigingen (Changelog — wordt opgenomen in Hoofdstuk 1.4 &amp; 8)</label>
+            <textarea id="newVersionChangelogInput" rows="4" style="background:#090d16; border:1px solid #334155; color:#f1f5f9; padding:10px 12px; border-radius:6px; font-size:13px; outline:none; resize:vertical;" placeholder="Alle doorgevoerde aanpassingen worden hier opgelijst..."></textarea>
           </div>
         </div>
         <div class="modal-actions">
           <button class="btn-modal-action btn-modal-primary" onclick="submitNewBiVersion()">
-            💾 Versie Vastleggen & Document Genereren
+            🚀 Definitief Publiceren
           </button>
           <button class="btn-modal-action" onclick="closeNewVersionModal()">
             Annuleren
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: AI INSTELLINGEN (GEMINI API SLEUTEL VOOR LIVE PPGI-ANALYSE) -->
+    <div class="modal-backdrop" id="aiSettingsModal">
+      <div class="modal-box" style="width: 540px; max-width: 95vw;">
+        <h2>
+          <span>⚙️ AI-Instellingen (PPGI Vergelijker)</span>
+          <button class="modal-close" onclick="closeAiSettingsModal()">&times;</button>
+        </h2>
+        <div class="modal-body">
+          <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+            Vul optioneel een <strong>Google Gemini API-sleutel</strong> in voor diepgaande AI-vergelijking van geüploade PPGI-documenten. Zonder API-sleutel gebruikt de app automatisch de ingebouwde lokale PPGI-analyser.
+          </p>
+          <div class="modal-input-group" style="margin-top: 14px;">
+            <label>Gemini API Key (wordt enkel lokaal in jouw browser bewaard)</label>
+            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="modal-input-group">
+            <label>Gemini Model</label>
+            <select id="geminiModelSelect" class="ppgi-select">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Aanbevolen — snel &amp; nauwkeurig)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Uitgebreide analyse)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-action btn-modal-primary" onclick="saveAiSettings()">
+            💾 Opslaan
+          </button>
+          <button class="btn-modal-action" onclick="clearAiSettings()" style="color:#f87171;">
+            Wis sleutel
+          </button>
+          <button class="btn-modal-action" onclick="closeAiSettingsModal()">
+            Sluiten
           </button>
         </div>
       </div>
@@ -1363,13 +1829,53 @@ def get_bi_javascript():
       }}
       let bi = JSON.parse(JSON.stringify(baseBi));
 
-      // Apply custom version from LocalStorage if exists
-      if (customVersionsStore[termId]) {{
-        const custom = customVersionsStore[termId];
+      // Helper to apply structured content overrides onto a BI object
+      function applyBiContentOverrides(targetBi, ov) {{
+        if (!ov) return;
+        if (ov.bron_referentie !== undefined) targetBi.metadata.bron_referentie = ov.bron_referentie;
+        if (ov.bedieningstijden !== undefined) {{
+          if (!targetBi.plaatselijke_regelgeving) targetBi.plaatselijke_regelgeving = {{}};
+          targetBi.plaatselijke_regelgeving.bedieningstijden = ov.bedieningstijden;
+        }}
+        if (ov.beveiliging_infrabel !== undefined) {{
+          if (targetBi.infrastructuur) targetBi.infrastructuur.beveiliging_infrabel = ov.beveiliging_infrabel;
+          if (targetBi.installaties && targetBi.installaties.terminal) targetBi.installaties.terminal.beveiliging_infrabel = ov.beveiliging_infrabel;
+        }}
+        if (ov.richting_lading !== undefined) {{
+          if (targetBi.infrastructuur) targetBi.infrastructuur.richting_lading = ov.richting_lading;
+          if (targetBi.installaties && targetBi.installaties.terminal) targetBi.installaties.terminal.richting_lading = ov.richting_lading;
+        }}
+        if (ov.toegangsspoor !== undefined) {{
+          if (targetBi.infrastructuur) targetBi.infrastructuur.toegangsspoor = ov.toegangsspoor;
+          if (targetBi.installaties && targetBi.installaties.terminal) targetBi.installaties.terminal.toegangsspoor = ov.toegangsspoor;
+        }}
+        if (Array.isArray(ov.specifieke_risicos)) {{
+          const baseRules = (targetBi.veiligheid_en_risicos || []).filter(r => r.type === 'Bedrijfsvoorschrift');
+          targetBi.veiligheid_en_risicos = baseRules.concat(JSON.parse(JSON.stringify(ov.specifieke_risicos)));
+        }}
+        if (ov.procedures) {{
+          targetBi.procedures = JSON.parse(JSON.stringify(ov.procedures));
+        }}
+        if (Array.isArray(ov.contacten_extra)) {{
+          targetBi.contactpersonen.realtime = JSON.parse(JSON.stringify(ov.contacten_extra));
+        }}
+      }}
+
+      // Apply published version & overrides from LocalStorage / Supabase if exists
+      const lookupId = bi.terminal_id || resolvedId;
+      const custom = customVersionsStore[lookupId] || customVersionsStore[termId];
+      if (custom) {{
         bi.metadata.huidige_versie = custom.huidige_versie;
         bi.metadata.versie_datum = custom.versie_datum;
         bi.metadata.auteurs = custom.auteurs || bi.metadata.auteurs;
         bi.versiebeheer = custom.versiebeheer || bi.versiebeheer;
+        if (custom.overrides) applyBiContentOverrides(bi, custom.overrides);
+      }}
+
+      // Apply active unpublished draft overrides for live preview
+      const draft = (typeof biDraftsStore !== 'undefined') ? biDraftsStore[lookupId] : null;
+      if (draft && draft.overrides) {{
+        applyBiContentOverrides(bi, draft.overrides);
       }}
 
       // Apply any proposals
@@ -1424,6 +1930,8 @@ def get_bi_javascript():
 
       const container = document.getElementById('biDocumentCard');
       const breadcrumbs = document.getElementById('biBreadcrumbsContainer');
+
+      if (typeof updateBiDraftUI === 'function') updateBiDraftUI(terminalId);
 
       // 1. Render Breadcrumbs
       const h = bi.hierarchie_levels;
@@ -2303,27 +2811,499 @@ def get_bi_javascript():
       `;
     }}
 
-    // Modal: Nieuwe Versie Genereren
+    // ========================================================
+    // STATE VOOR BI-DRAFTS, PUBLICEREN, SUPABASE & PPGI-UPLOAD
+    // ========================================================
+    const STORAGE_BI_DRAFTS_KEY = 'db_cargo_bi_drafts_v1';
+    const STORAGE_AI_SETTINGS_KEY = 'db_cargo_ai_settings_v1';
+    const STORAGE_DISMISSED_PROPS_KEY = 'db_cargo_dismissed_props_v1';
+
+    let biDraftsStore = {{}};
+    let dismissedProposalsStore = {{}};
+    let biEditorOpen = false;
+    let biEditorActiveTab = 'algemeen';
+
+    let uploadedPpgiState = {{
+      fileName: '',
+      pageCount: 0,
+      text: '',
+      detectedZone: '',
+      detectedVersion: '',
+      selectedZone: 'auto'
+    }};
+    let activePpgiProposals = null; // null = standaard audit, array = live geüploade PPGI vergelijking
+    let activePpgiAnalysisMeta = null;
+
+    try {{
+      const dRaw = localStorage.getItem(STORAGE_BI_DRAFTS_KEY);
+      if (dRaw) biDraftsStore = JSON.parse(dRaw);
+    }} catch(e) {{}}
+    try {{
+      const disRaw = localStorage.getItem(STORAGE_DISMISSED_PROPS_KEY);
+      if (disRaw) dismissedProposalsStore = JSON.parse(disRaw);
+    }} catch(e) {{}}
+
+    function saveBiDraftsStore() {{
+      try {{ localStorage.setItem(STORAGE_BI_DRAFTS_KEY, JSON.stringify(biDraftsStore)); }} catch(e) {{}}
+    }}
+
+    function getAiSettings() {{
+      try {{
+        const raw = localStorage.getItem(STORAGE_AI_SETTINGS_KEY);
+        if (raw) return JSON.parse(raw);
+      }} catch(e) {{}}
+      return {{ apiKey: '', model: 'gemini-2.5-flash' }};
+    }}
+
+    function updateAiEngineBadge() {{
+      const cfg = getAiSettings();
+      const el = document.getElementById('aiEngineBadgeText');
+      if (el) {{
+        el.textContent = cfg.apiKey ? 'Gemini AI (Actief)' : 'AI-instellingen';
+      }}
+    }}
+
+    function openAiSettingsModal() {{
+      const cfg = getAiSettings();
+      const keyIn = document.getElementById('geminiApiKeyInput');
+      const modSel = document.getElementById('geminiModelSelect');
+      if (keyIn) keyIn.value = cfg.apiKey || '';
+      if (modSel) modSel.value = cfg.model || 'gemini-2.5-flash';
+      document.getElementById('aiSettingsModal')?.classList.add('active');
+    }}
+
+    function closeAiSettingsModal() {{
+      document.getElementById('aiSettingsModal')?.classList.remove('active');
+    }}
+
+    function saveAiSettings() {{
+      const apiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
+      const model = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      try {{
+        localStorage.setItem(STORAGE_AI_SETTINGS_KEY, JSON.stringify({{ apiKey, model }}));
+      }} catch(e) {{}}
+      updateAiEngineBadge();
+      closeAiSettingsModal();
+      showToast(apiKey ? '✓ Gemini AI-sleutel opgeslagen voor live PPGI-vergelijking.' : 'Lokale PPGI-analyser actief.', 'success');
+    }}
+
+    function clearAiSettings() {{
+      try {{ localStorage.removeItem(STORAGE_AI_SETTINGS_KEY); }} catch(e) {{}}
+      const keyIn = document.getElementById('geminiApiKeyInput');
+      if (keyIn) keyIn.value = '';
+      updateAiEngineBadge();
+      closeAiSettingsModal();
+      showToast('Gemini API-sleutel gewist. Lokale PPGI-analyser actief.', 'info');
+    }}
+
+    // ========================================================
+    // SUPABASE SYNCHRONISATIE VOOR GEPUBLICEERDE BI-VERSIES
+    // ========================================================
+    async function syncPublishedBiVersionsFromSupabase() {{
+      if (typeof supabaseClient === 'undefined' || !supabaseClient || typeof supabaseConnected === 'undefined' || !supabaseConnected) return;
+      try {{
+        const {{ data, error }} = await supabaseClient.from('bi_versions').select('*');
+        if (error || !data) return;
+        let updated = false;
+        data.forEach(row => {{
+          if (row && row.terminal_id) {{
+            customVersionsStore[row.terminal_id] = {{
+              huidige_versie: row.huidige_versie,
+              versie_datum: row.versie_datum,
+              auteurs: row.auteurs,
+              overrides: row.overrides || {{}},
+              versiebeheer: row.versiebeheer || []
+            }};
+            updated = true;
+          }}
+        }});
+        if (updated) {{
+          try {{ localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore)); }} catch(e) {{}}
+          if (currentMainTab === 'bi' && currentSelectedBiTerminalId) {{
+            renderBiDocument(currentSelectedBiTerminalId);
+          }}
+        }}
+      }} catch(e) {{
+        console.warn('Supabase bi_versions sync skipped:', e);
+      }}
+    }}
+
+    async function pushPublishedBiToSupabase(termId, bi, record) {{
+      if (typeof supabaseClient === 'undefined' || !supabaseClient || typeof supabaseConnected === 'undefined' || !supabaseConnected) return false;
+      try {{
+        const payload = {{
+          terminal_id: termId,
+          regio_id: (bi.hierarchie_levels && bi.hierarchie_levels.level_2_regio && bi.hierarchie_levels.level_2_regio.code) || 'west_vlaanderen',
+          zone_id: (bi.hierarchie_levels && bi.hierarchie_levels.level_3_zone && bi.hierarchie_levels.level_3_zone.code) || 'zeebrugge',
+          huidige_versie: record.huidige_versie,
+          versie_datum: record.versie_datum,
+          auteurs: record.auteurs,
+          overrides: record.overrides || {{}},
+          versiebeheer: record.versiebeheer || [],
+          updated_at: new Date().toISOString()
+        }};
+        const {{ error }} = await supabaseClient.from('bi_versions').upsert(payload, {{ onConflict: 'terminal_id' }});
+        return !error;
+      }} catch(e) {{
+        return false;
+      }}
+    }}
+
+    // ========================================================
+    // GEIJKTE BI-EDITOR & AUTOMATISCHE DIFF-DETECTIE
+    // ========================================================
+    function getBasePublishedBi(termId) {{
+      // Haalt de laatst gepubliceerde BI op ZONDER actieve concept-wijzigingen
+      const savedDraft = biDraftsStore[termId];
+      delete biDraftsStore[termId];
+      const base = getResolvedBiForTerminal(termId);
+      if (savedDraft) biDraftsStore[termId] = savedDraft;
+      return base;
+    }}
+
+    function ensureBiDraft(termId) {{
+      if (!biDraftsStore[termId]) {{
+        const base = getBasePublishedBi(termId);
+        const infra = base.infrastructuur || (base.installaties && base.installaties.terminal) || {{}};
+        biDraftsStore[termId] = {{
+          overrides: {{
+            bron_referentie: base.metadata.bron_referentie || '',
+            bedieningstijden: (base.plaatselijke_regelgeving && base.plaatselijke_regelgeving.bedieningstijden) || '',
+            beveiliging_infrabel: infra.beveiliging_infrabel || '',
+            richting_lading: infra.richting_lading || '',
+            toegangsspoor: infra.toegangsspoor || '',
+            specifieke_risicos: JSON.parse(JSON.stringify((base.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift'))),
+            procedures: JSON.parse(JSON.stringify(base.procedures || {{}})),
+            contacten_extra: JSON.parse(JSON.stringify((base.contactpersonen && base.contactpersonen.realtime) || []))
+          }},
+          adoptedProposalIds: [],
+          adoptedNotes: []
+        }};
+      }}
+      return biDraftsStore[termId];
+    }}
+
+    function computeBiDraftDiffs(termId) {{
+      const draft = biDraftsStore[termId];
+      if (!draft || !draft.overrides) return [];
+      const base = getBasePublishedBi(termId);
+      const infra = base.infrastructuur || (base.installaties && base.installaties.terminal) || {{}};
+      const ov = draft.overrides;
+      const diffs = [];
+
+      if ((ov.bron_referentie || '') !== (base.metadata.bron_referentie || '')) {{
+        diffs.push(`Bronreferentie bijgewerkt naar: "${{ov.bron_referentie}}"`);
+      }}
+      if ((ov.bedieningstijden || '') !== ((base.plaatselijke_regelgeving && base.plaatselijke_regelgeving.bedieningstijden) || '')) {{
+        diffs.push(`Bedieningstijden aangepast naar: "${{ov.bedieningstijden}}"`);
+      }}
+      if ((ov.beveiliging_infrabel || '') !== (infra.beveiliging_infrabel || '')) {{
+        diffs.push(`Beveiliging aansluiting bijgewerkt: "${{ov.beveiliging_infrabel}}"`);
+      }}
+      if ((ov.richting_lading || '') !== (infra.richting_lading || '')) {{
+        diffs.push(`Richting lading aangepast: "${{ov.richting_lading}}"`);
+      }}
+      if ((ov.toegangsspoor || '') !== (infra.toegangsspoor || '')) {{
+        diffs.push(`Toegangsspoor aangepast: "${{ov.toegangsspoor}}"`);
+      }}
+
+      const baseRisks = (base.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift');
+      if (JSON.stringify(ov.specifieke_risicos || []) !== JSON.stringify(baseRisks)) {{
+        const added = (ov.specifieke_risicos || []).length - baseRisks.length;
+        if (added > 0) diffs.push(`${{added}} risico/veiligheidsclausule(s) toegevoegd aan Hoofdstuk 5`);
+        else if (added < 0) diffs.push(`${{Math.abs(added)}} risico('s) verwijderd uit Hoofdstuk 5`);
+        else diffs.push(`Risico's en veiligheidsclausules (Hoofdstuk 5) inhoudelijk aangepast`);
+      }}
+
+      if (JSON.stringify(ov.procedures || {{}}) !== JSON.stringify(base.procedures || {{}})) {{
+        diffs.push(`Bedieningsprocedures / stappenplannen (Hoofdstuk 7.4) bijgewerkt`);
+      }}
+
+      const baseContacts = (base.contactpersonen && base.contactpersonen.realtime) || [];
+      if (JSON.stringify(ov.contacten_extra || []) !== JSON.stringify(baseContacts)) {{
+        diffs.push(`Contactpersonen (Hoofdstuk 2.1) bijgewerkt`);
+      }}
+
+      (draft.adoptedNotes || []).forEach(n => {{
+        if (!diffs.includes(n)) diffs.push(n);
+      }});
+
+      return diffs;
+    }}
+
+    function updateBiDraftUI(termId) {{
+      const diffs = computeBiDraftDiffs(termId);
+      const badge = document.getElementById('biDraftCountBadge');
+      const banner = document.getElementById('biDraftBanner');
+      const bannerTxt = document.getElementById('biDraftBannerText');
+      const editorSum = document.getElementById('biEditorDiffSummary');
+
+      if (badge) {{
+        badge.textContent = diffs.length;
+        badge.style.display = diffs.length > 0 ? 'inline-block' : 'none';
+      }}
+      if (banner) {{
+        banner.classList.toggle('active', diffs.length > 0);
+      }}
+      if (bannerTxt && diffs.length > 0) {{
+        bannerTxt.textContent = `${{diffs.length}} aanpassing${{diffs.length === 1 ? '' : 'en'}} klaar om te publiceren (automatisch opgelijst in changelog).`;
+      }}
+      if (editorSum) {{
+        editorSum.textContent = diffs.length > 0
+          ? `✓ ${{diffs.length}} wijziging${{diffs.length === 1 ? '' : 'en'}} gedetecteerd voor nieuwe versie`
+          : 'Nog geen aanpassingen ten opzichte van de gepubliceerde versie';
+      }}
+    }}
+
+    function toggleBiEditor(forceState) {{
+      biEditorOpen = (typeof forceState === 'boolean') ? forceState : !biEditorOpen;
+      const panel = document.getElementById('biEditorPanel');
+      if (panel) panel.classList.toggle('active', biEditorOpen);
+      if (biEditorOpen) {{
+        ensureBiDraft(currentSelectedBiTerminalId);
+        renderBiEditor();
+      }}
+    }}
+
+    function switchBiEditorTab(tabName) {{
+      biEditorActiveTab = tabName;
+      document.querySelectorAll('#biEditorTabs .bi-editor-tab').forEach(btn => {{
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      }});
+      renderBiEditor();
+    }}
+
+    function renderBiEditor() {{
+      const termId = currentSelectedBiTerminalId;
+      const bi = getResolvedBiForTerminal(termId);
+      const draft = ensureBiDraft(termId);
+      const ov = draft.overrides;
+      const titleEl = document.getElementById('biEditorTitle');
+      const bodyEl = document.getElementById('biEditorBody');
+      if (!bodyEl || !bi) return;
+
+      if (titleEl) titleEl.textContent = `✏️ BI Bewerken — ${{bi.metadata.terminal_naam}} (huidige v${{bi.metadata.huidige_versie}})`;
+
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      if (biEditorActiveTab === 'algemeen') {{
+        bodyEl.innerHTML = `
+          <div class="bi-editor-field">
+            <label>Bronreferentie (PPGI / SSP)</label>
+            <input type="text" value="${{esc(ov.bron_referentie)}}" oninput="updateDraftSimpleField('bron_referentie', this.value)" />
+          </div>
+          <div class="bi-editor-field">
+            <label>Beveiliging Infrabel (stuitklampen, sloten, ontspoortongen)</label>
+            <textarea rows="2" oninput="updateDraftSimpleField('beveiliging_infrabel', this.value)">${{esc(ov.beveiliging_infrabel)}}</textarea>
+          </div>
+          <div class="bi-editor-field">
+            <label>Toegangsspoor</label>
+            <input type="text" value="${{esc(ov.toegangsspoor)}}" oninput="updateDraftSimpleField('toegangsspoor', this.value)" />
+          </div>
+          <div class="bi-editor-field">
+            <label>Bedieningstijden (Hoofdstuk 7.2)</label>
+            <input type="text" value="${{esc(ov.bedieningstijden)}}" oninput="updateDraftSimpleField('bedieningstijden', this.value)" />
+          </div>
+          <div class="bi-editor-field">
+            <label>Richting lading / opmerking plaatsing (Hoofdstuk 4.3.2)</label>
+            <input type="text" value="${{esc(ov.richting_lading)}}" oninput="updateDraftSimpleField('richting_lading', this.value)" />
+          </div>
+        `;
+      }} else if (biEditorActiveTab === 'risicos') {{
+        const risks = ov.specifieke_risicos || [];
+        bodyEl.innerHTML = `
+          ${{risks.map((r, idx) => `
+            <div class="bi-editor-item-card">
+              <div class="bi-editor-item-row">
+                <input type="text" style="flex:1;" value="${{esc(r.type)}}" placeholder="Type risico" oninput="updateDraftRisk(${{idx}}, 'type', this.value)" />
+                <input type="text" style="flex:1;" value="${{esc(r.bron)}}" placeholder="Bron (bijv. PPGI v38.0)" oninput="updateDraftRisk(${{idx}}, 'bron', this.value)" />
+                <button class="btn-ppgi-dismiss" onclick="removeDraftRisk(${{idx}})" title="Verwijder risico">🗑️</button>
+              </div>
+              <textarea rows="2" placeholder="Omschrijving risico..." oninput="updateDraftRisk(${{idx}}, 'omschrijving', this.value)">${{esc(r.omschrijving)}}</textarea>
+            </div>
+          `).join('')}}
+          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftRisk()">➕ Risico / Veiligheidsclausule toevoegen</button>
+        `;
+      }} else if (biEditorActiveTab === 'procedures') {{
+        const procs = ov.procedures || {{}};
+        const procDefs = [
+          {{ key: 'procedure_1_toegang', label: '7.4.2 Rit naar aansluiting (Aanvoer / Toegang)' }},
+          {{ key: 'procedure_2_rangering_spoor_872', label: '7.4.3b Tussentijdse rangeringen' }},
+          {{ key: 'procedure_3_verlaten', label: '7.4.4 Verlaten aansluiting (Afvoer)' }}
+        ];
+        bodyEl.innerHTML = procDefs.map(pd => {{
+          const steps = procs[pd.key] || [];
+          return `
+            <div style="border-bottom:1px solid #243247; padding-bottom:12px;">
+              <div style="font-size:12.5px; font-weight:800; color:#38bdf8; margin-bottom:8px;">${{pd.label}}</div>
+              ${{steps.map((s, idx) => `
+                <div class="bi-editor-item-card" style="margin-bottom:8px;">
+                  <div class="bi-editor-item-row">
+                    <strong style="color:#94a3b8; font-size:12px;">Stap ${{idx + 1}}</strong>
+                    <input type="text" style="flex:1;" value="${{esc(s.titel)}}" placeholder="Titel stap" oninput="updateDraftStep('${{pd.key}}', ${{idx}}, 'titel', this.value)" />
+                    <button class="btn-ppgi-dismiss" onclick="removeDraftStep('${{pd.key}}', ${{idx}})">🗑️</button>
+                  </div>
+                  <textarea rows="2" placeholder="Beschrijving..." oninput="updateDraftStep('${{pd.key}}', ${{idx}}, 'beschrijving', this.value)">${{esc(s.beschrijving)}}</textarea>
+                </div>
+              `).join('')}}
+              <button class="btn-bi-secondary" style="font-size:12px; padding:5px 10px;" onclick="addDraftStep('${{pd.key}}')">➕ Stap toevoegen</button>
+            </div>
+          `;
+        }}).join('');
+      }} else if (biEditorActiveTab === 'contacten') {{
+        const contacts = ov.contacten_extra || [];
+        bodyEl.innerHTML = `
+          ${{contacts.map((c, idx) => `
+            <div class="bi-editor-item-card">
+              <div class="bi-editor-item-row" style="flex-wrap:wrap;">
+                <input type="text" style="flex:1; min-width:140px;" value="${{esc(c.dienst)}}" placeholder="Dienst" oninput="updateDraftContact(${{idx}}, 'dienst', this.value)" />
+                <input type="text" style="flex:1; min-width:120px;" value="${{esc(c.rol)}}" placeholder="Rol" oninput="updateDraftContact(${{idx}}, 'rol', this.value)" />
+                <input type="text" style="flex:1; min-width:140px;" value="${{esc(c.telefoon)}}" placeholder="Telefoon of e-mail" oninput="updateDraftContact(${{idx}}, 'telefoon', this.value)" />
+                <button class="btn-ppgi-dismiss" onclick="removeDraftContact(${{idx}})">🗑️</button>
+              </div>
+            </div>
+          `).join('')}}
+          <button class="btn-bi-secondary" style="align-self:flex-start;" onclick="addDraftContact()">➕ Contactpersoon / Mailbox toevoegen</button>
+        `;
+      }}
+
+      updateBiDraftUI(termId);
+    }}
+
+    function updateDraftSimpleField(field, value) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      draft.overrides[field] = value;
+      saveBiDraftsStore();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function updateDraftRisk(idx, field, value) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (draft.overrides.specifieke_risicos[idx]) {{
+        draft.overrides.specifieke_risicos[idx][field] = value;
+        saveBiDraftsStore();
+        renderBiDocument(currentSelectedBiTerminalId);
+      }}
+    }}
+
+    function addDraftRisk() {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      draft.overrides.specifieke_risicos.push({{ type: 'PPGI Veiligheidsclausule', omschrijving: '', bron: 'PPGI Update' }});
+      saveBiDraftsStore();
+      renderBiEditor();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function removeDraftRisk(idx) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      draft.overrides.specifieke_risicos.splice(idx, 1);
+      saveBiDraftsStore();
+      renderBiEditor();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function updateDraftStep(procKey, idx, field, value) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (!draft.overrides.procedures[procKey]) draft.overrides.procedures[procKey] = [];
+      if (draft.overrides.procedures[procKey][idx]) {{
+        draft.overrides.procedures[procKey][idx][field] = value;
+        saveBiDraftsStore();
+        renderBiDocument(currentSelectedBiTerminalId);
+      }}
+    }}
+
+    function addDraftStep(procKey) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (!draft.overrides.procedures[procKey]) draft.overrides.procedures[procKey] = [];
+      const nextNum = draft.overrides.procedures[procKey].length + 1;
+      draft.overrides.procedures[procKey].push({{ stap: nextNum, titel: `Stap ${{nextNum}}`, beschrijving: '' }});
+      saveBiDraftsStore();
+      renderBiEditor();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function removeDraftStep(procKey, idx) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (draft.overrides.procedures[procKey]) {{
+        draft.overrides.procedures[procKey].splice(idx, 1);
+        draft.overrides.procedures[procKey].forEach((s, i) => s.stap = i + 1);
+        saveBiDraftsStore();
+        renderBiEditor();
+        renderBiDocument(currentSelectedBiTerminalId);
+      }}
+    }}
+
+    function updateDraftContact(idx, field, value) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      if (draft.overrides.contacten_extra[idx]) {{
+        draft.overrides.contacten_extra[idx][field] = value;
+        saveBiDraftsStore();
+        renderBiDocument(currentSelectedBiTerminalId);
+      }}
+    }}
+
+    function addDraftContact() {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      draft.overrides.contacten_extra.push({{ dienst: '', rol: '', telefoon: '', niveau: 'Niveau 3: Seinhuis' }});
+      saveBiDraftsStore();
+      renderBiEditor();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function removeDraftContact(idx) {{
+      const draft = ensureBiDraft(currentSelectedBiTerminalId);
+      draft.overrides.contacten_extra.splice(idx, 1);
+      saveBiDraftsStore();
+      renderBiEditor();
+      renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function discardBiDraft() {{
+      const termId = currentSelectedBiTerminalId;
+      delete biDraftsStore[termId];
+      saveBiDraftsStore();
+      toggleBiEditor(false);
+      renderBiDocument(termId);
+      showToast('Concept-wijzigingen verwijderd.', 'info');
+    }}
+
+    // ========================================================
+    // MODAL: BI PUBLICEREN (AUTOMATISCHE VERSIE + CHANGELOG)
+    // ========================================================
     function openNewVersionModal() {{
-      const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
+      const termId = currentSelectedBiTerminalId;
+      const bi = getResolvedBiForTerminal(termId);
       if (!bi) return;
 
       const modal = document.getElementById('newVersionModal');
       const intro = document.getElementById('newVersionModalIntro');
       const verInput = document.getElementById('newVersionNumberInput');
       const dateInput = document.getElementById('newVersionDateInput');
-      const authorInput = document.getElementById('newVersionAuthorInput');
       const changelogInput = document.getElementById('newVersionChangelogInput');
+      const diffWrap = document.getElementById('publishAutoDiffWrap');
+      const diffList = document.getElementById('publishAutoDiffList');
 
-      intro.innerHTML = `Genereer een nieuwe officiële versie van de Bedieningsinstructie voor <strong>${{bi.metadata.terminal_naam}}</strong> (huidige versie is v${{bi.metadata.huidige_versie}}).`;
+      intro.innerHTML = `Publiceer een nieuwe officiële versie van de Bedieningsinstructie voor <strong>${{bi.metadata.terminal_naam}}</strong> (huidige versie: <strong>v${{bi.metadata.huidige_versie}}</strong>).`;
 
-      const currentVerNum = parseFloat(bi.metadata.huidige_versie) || 1.0;
+      const currentVerNum = parseFloat(String(bi.metadata.huidige_versie).replace(/[^0-9.]/g, '')) || 1.0;
       verInput.value = (currentVerNum + 0.1).toFixed(1);
 
       const now = new Date();
       dateInput.value = now.toISOString().split('T')[0];
 
-      changelogInput.value = '';
+      const autoDiffs = computeBiDraftDiffs(termId);
+      if (diffWrap && diffList) {{
+        if (autoDiffs.length > 0) {{
+          diffWrap.style.display = 'block';
+          diffList.innerHTML = autoDiffs.map(d => `<div class="publish-diff-item"><span>✓</span><span>${{d}}</span></div>`).join('');
+          changelogInput.value = autoDiffs.map(d => '• ' + d).join('\\n');
+        }} else {{
+          diffWrap.style.display = 'none';
+          diffList.innerHTML = '';
+          changelogInput.value = '';
+        }}
+      }}
+
       modal.classList.add('active');
     }}
 
@@ -2332,7 +3312,7 @@ def get_bi_javascript():
       if (modal) modal.classList.remove('active');
     }}
 
-    function submitNewBiVersion() {{
+    async function submitNewBiVersion() {{
       const verInput = document.getElementById('newVersionNumberInput');
       const dateInput = document.getElementById('newVersionDateInput');
       const authorInput = document.getElementById('newVersionAuthorInput');
@@ -2358,20 +3338,38 @@ def get_bi_javascript():
 
       const termId = currentSelectedBiTerminalId;
       const bi = getResolvedBiForTerminal(termId);
+      const draft = biDraftsStore[termId];
 
       let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
       versions.push({{
         "versie": newVer,
         "datum": formattedDate,
-        "wijziging": newChanges
+        "wijziging": newChanges.replace(/\\n+/g, ' | ')
       }});
 
-      customVersionsStore[termId] = {{
+      const prevOverrides = (customVersionsStore[termId] && customVersionsStore[termId].overrides) || {{}};
+      const finalOverrides = (draft && draft.overrides) ? JSON.parse(JSON.stringify(draft.overrides)) : prevOverrides;
+
+      const record = {{
         "huidige_versie": newVer,
         "versie_datum": formattedDate,
         "auteurs": newAuthor,
+        "overrides": finalOverrides,
         "versiebeheer": versions
       }};
+
+      customVersionsStore[termId] = record;
+
+      // Markeer eventuele meegenomen PPGI-voorstellen als gepubliceerd
+      if (draft && Array.isArray(draft.adoptedProposalIds)) {{
+        draft.adoptedProposalIds.forEach(pid => {{ appliedProposalsStore[pid] = true; }});
+        try {{ localStorage.setItem(STORAGE_APPLIED_PROPOSALS_KEY, JSON.stringify(appliedProposalsStore)); }} catch(e) {{}}
+      }}
+
+      // Verwijder concept na publiceren
+      delete biDraftsStore[termId];
+      saveBiDraftsStore();
+      toggleBiEditor(false);
 
       try {{
         localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore));
@@ -2379,7 +3377,15 @@ def get_bi_javascript():
 
       closeNewVersionModal();
       renderBiDocument(termId);
-      showToast(`✓ Versie v${{newVer}} succesvol gegenereerd en geregistreerd in het changelog!`, 'success');
+      renderPpgiProposals();
+
+      const syncedCloud = await pushPublishedBiToSupabase(termId, bi, record);
+      showToast(
+        syncedCloud
+          ? `🚀 Versie v${{newVer}} gepubliceerd, opgelijst in Hoofdstuk 8 én gesynchroniseerd met Supabase!`
+          : `🚀 Versie v${{newVer}} gepubliceerd en wijzigingen opgelijst in Hoofdstuk 1.4 & 8!`,
+        'success'
+      );
     }}
 
     // Print Document / PDF Trigger
@@ -2418,7 +3424,7 @@ def get_bi_javascript():
         `;
       }} else if (levelKey === 'regio') {{
         const reg = rawHierarchicalLevels.regio.west_vlaanderen;
-        title.innerHTML = `🗺️ Niveau 2: Regio (${{reg.naam}})`;
+        title.innerHTML = `🗺️ Niveau 2: Regio (${{reg.naam}} — Testregio België)`;
         contentHtml = `
           <div style="background:#1e293b; padding:14px; border-radius:8px; border:1px solid #334155; margin-bottom:14px;">
             <p><strong>Infrabel District:</strong> ${{reg.infrabel_district}}</p>
@@ -2426,7 +3432,7 @@ def get_bi_javascript():
             <p style="margin-top:6px;"><strong>Traffic Officer Area NW:</strong> ${{reg.traffic_officer_nw}}</p>
             <p style="margin-top:6px;"><strong>SSP Zone:</strong> ${{reg.ssp_zone}}</p>
           </div>
-          <p style="font-size:13px; color:#94a3b8; line-height:1.5;">Regio-gegevens garanderen dat bij incidenten in West-Vlaanderen onmiddellijk contact wordt opgenomen met de bevoegde Traffic Officer en Permanentie I-TO van Area North-West.</p>
+          <p style="font-size:13px; color:#94a3b8; line-height:1.5;">Regio West-Vlaanderen fungeert als pilootregio; deze structuur schaalt 1-op-1 uit naar alle overige Belgische regio's (Antwerpen, Oost-Vlaanderen, Henegouwen, Luik, Limburg).</p>
         `;
       }} else if (levelKey === 'zone') {{
         const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
@@ -2486,17 +3492,431 @@ def get_bi_javascript():
     }}
 
     // ========================================================
-    // PPGI AUDIT REVIEW PROPOSALS RENDERER
+    // STAP 1 & 2: PPGI UPLOAD, PDF-EXTRACTIE & AI-VERGELIJKING
     // ========================================================
+    function initPpgiDropzone() {{
+      const dz = document.getElementById('ppgiDropzone');
+      if (!dz || dz.dataset.bound) return;
+      dz.dataset.bound = '1';
+      dz.addEventListener('dragover', (e) => {{ e.preventDefault(); dz.classList.add('dragover'); }});
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {{
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {{
+          processUploadedPpgiFile(e.dataTransfer.files[0]);
+        }}
+      }});
+      updateAiEngineBadge();
+    }}
+
+    function handlePpgiFileSelect(evt) {{
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (file) processUploadedPpgiFile(file);
+    }}
+
+    function detectZoneFromPpgi(fileName, text) {{
+      const sample = (fileName + ' ' + text.slice(0, 6000)).toLowerCase();
+      if (/fr[_\/-]?d|kortrijk|poperinge|lauwe|lijn\s*69|l69/.test(sample)) return 'kortrijk';
+      if (/pp[-_\s]?341|oostende|plassendale|proviron|tilbury/.test(sample)) return 'oostende';
+      if (/fr[_\/-]?b|alstom|lichtervelde|roeselare|blankenberge|de\s*panne|otwd/.test(sample)) return 'brugge';
+      if (/pp[-_\s]?311|pp[-_\s]?321|zeebrugge|ramskapelle|pelikaan|zwankendamme|brittaniadok/.test(sample)) return 'zeebrugge';
+      return 'zeebrugge';
+    }}
+
+    function detectVersionFromPpgi(fileName, text) {{
+      const sample = fileName + ' ' + text.slice(0, 4000);
+      const m = sample.match(/(?:versie|version|v\.?)\s*(\d+(?:[.,]\d+)?)/i);
+      return m ? `v${{m[1].replace(',', '.')}}` : 'Nieuwe versie';
+    }}
+
+    function getTerminalsInZone(zoneId) {{
+      const result = [];
+      Object.keys(rawResolvedBIs || {{}}).forEach(tid => {{
+        const bi = getResolvedBiForTerminal(tid);
+        if (bi && bi.hierarchie_levels && bi.hierarchie_levels.level_3_zone && bi.hierarchie_levels.level_3_zone.code === zoneId) {{
+          result.push(bi);
+        }}
+      }});
+      return result;
+    }}
+
+    function onPpgiRegionChanged() {{
+      updatePpgiZonePreview();
+    }}
+
+    function getEffectivePpgiZone() {{
+      const sel = document.getElementById('ppgiZoneSelect')?.value || 'auto';
+      if (sel !== 'auto') return sel;
+      return uploadedPpgiState.detectedZone || 'zeebrugge';
+    }}
+
+    function updatePpgiZonePreview() {{
+      const infoEl = document.getElementById('ppgiZoneBisInfo');
+      const btn = document.getElementById('btnRunPpgiAnalysis');
+      const zoneId = getEffectivePpgiZone();
+      const zoneObj = rawHierarchicalLevels.zones[zoneId];
+      const zoneBis = getTerminalsInZone(zoneId);
+
+      if (uploadedPpgiState.text) {{
+        if (infoEl) {{
+          infoEl.innerHTML = `✅ <strong>${{uploadedPpgiState.fileName}}</strong> (${{uploadedPpgiState.detectedVersion}}) • Gekoppeld aan <strong>${{zoneObj ? zoneObj.naam : zoneId}}</strong> (${{zoneBis.length}} BI's worden vergeleken)`;
+        }}
+        if (btn) {{
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.style.cursor = 'pointer';
+        }}
+      }} else {{
+        if (infoEl && zoneObj) {{
+          const selVal = document.getElementById('ppgiZoneSelect')?.value || 'auto';
+          infoEl.innerHTML = selVal === 'auto'
+            ? `Upload een PPGI-bestand: de zone en bijhorende BI's worden automatisch gedetecteerd.`
+            : `⚓ <strong>${{zoneObj.naam}}</strong>: ${{zoneBis.length}} actieve BI's klaar voor vergelijking zodra je een PPGI uploadt.`;
+        }}
+      }}
+    }}
+
+    async function extractTextFromPdfFile(file) {{
+      if (typeof pdfjsLib === 'undefined') {{
+        throw new Error('PDF.js bibliotheek is niet geladen (controleer internetverbinding).');
+      }}
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({{ data: buf }}).promise;
+      let fullText = '';
+      const maxPages = Math.min(pdf.numPages, 80);
+      for (let i = 1; i <= maxPages; i++) {{
+        const page = await pdf.getPage(i);
+        const tc = await page.getTextContent();
+        const pageStr = tc.items.map(it => it.str).join(' ');
+        fullText += `\\n--- PAGINA ${{i}} ---\\n` + pageStr;
+      }}
+      return {{ text: fullText, pageCount: pdf.numPages }};
+    }}
+
+    async function processUploadedPpgiFile(file) {{
+      const dz = document.getElementById('ppgiDropzone');
+      const dzTitle = document.getElementById('ppgiDropzoneTitle');
+      const dzSub = document.getElementById('ppgiDropzoneSub');
+      if (dzTitle) dzTitle.textContent = `⏳ Bezig met inlezen van "${{file.name}}"...`;
+
+      try {{
+        let extractedText = '';
+        let pageCount = 1;
+        if (file.name.toLowerCase().endsWith('.pdf')) {{
+          const res = await extractTextFromPdfFile(file);
+          extractedText = res.text;
+          pageCount = res.pageCount;
+        }} else {{
+          extractedText = await file.text();
+          pageCount = Math.max(1, Math.ceil(extractedText.length / 3000));
+        }}
+
+        loadPpgiTextForAnalysis(file.name, extractedText, pageCount);
+      }} catch(err) {{
+        console.error('PPGI upload error:', err);
+        if (dzTitle) dzTitle.textContent = `❌ Kon "${{file.name}}" niet uitlezen`;
+        if (dzSub) dzSub.textContent = err.message || 'Probeer een leesbare PDF of TXT-bestand.';
+        showToast('Fout bij uitlezen van PPGI-bestand: ' + (err.message || err), 'warning');
+      }}
+    }}
+
+    // Ook direct aanroepbaar voor testen of plakken van PPGI-inhoud
+    function loadPpgiTextForAnalysis(fileName, text, pageCount) {{
+      const detectedZone = detectZoneFromPpgi(fileName, text);
+      const detectedVersion = detectVersionFromPpgi(fileName, text);
+
+      uploadedPpgiState = {{
+        fileName: fileName,
+        pageCount: pageCount || 1,
+        text: text,
+        detectedZone: detectedZone,
+        detectedVersion: detectedVersion,
+        selectedZone: document.getElementById('ppgiZoneSelect')?.value || 'auto'
+      }};
+
+      const dz = document.getElementById('ppgiDropzone');
+      const dzTitle = document.getElementById('ppgiDropzoneTitle');
+      const dzSub = document.getElementById('ppgiDropzoneSub');
+      if (dz) dz.classList.add('has-file');
+      if (dzTitle) dzTitle.textContent = `📄 ${{fileName}} ingelezen (${{uploadedPpgiState.pageCount}} pag. • ${{Math.round(text.length / 1000)}} KB tekst)`;
+      if (dzSub) dzSub.textContent = `Gedetecteerde zone: ${{(rawHierarchicalLevels.zones[detectedZone]?.naam) || detectedZone}} • PPGI ${{detectedVersion}} — Klik op 'Vergelijk PPGI met Zone-BI's'`;
+
+      document.getElementById('ppgiStep1Pill')?.classList.add('done');
+      document.getElementById('ppgiStep2Pill')?.classList.add('active');
+      updatePpgiZonePreview();
+    }}
+
+    async function callGeminiPpgiComparison(ppgiText, fileName, zoneObj, zoneBis) {{
+      const cfg = getAiSettings();
+      const biDigest = zoneBis.map(b => ({{
+        terminal_id: b.terminal_id,
+        naam: b.metadata.terminal_naam,
+        huidige_versie: b.metadata.huidige_versie,
+        bron_referentie: b.metadata.bron_referentie,
+        beveiliging: (b.infrastructuur && b.infrastructuur.beveiliging_infrabel) || '',
+        bedieningstijden: (b.plaatselijke_regelgeving && b.plaatselijke_regelgeving.bedieningstijden) || '',
+        risicos: (b.veiligheid_en_risicos || []).filter(r => r.type !== 'Bedrijfsvoorschrift').map(r => r.omschrijving).slice(0, 6),
+        contacten: (b.contactpersonen && b.contactpersonen.realtime || []).map(c => `${{c.dienst}}: ${{c.telefoon}}`).slice(0, 8)
+      }}));
+
+      const prompt = `Je bent een spoorwegveiligheidsexpert voor DB Cargo Belgium.
+Vergelijk onderstaande nieuwe Infrabel PPGI ("${{fileName}}") voor zone "${{zoneObj.naam}}" met de recentste Bedieningsinstructies (BI's) die onder deze zone vallen.
+
+RECENTSTE BI's IN DEZE ZONE (JSON):
+${{JSON.stringify(biDigest)}}
+
+INHOUD NIEUWE PPGI (fragment, max 28000 tekens):
+${{ppgiText.slice(0, 28000)}}
+
+Geef UITSLUITEND een geldig JSON-object terug met structuur:
+{{
+  "voorstellen": [
+    {{
+      "id": "AI-PPGI-001",
+      "titel": "Korte duidelijke titel van het verschil",
+      "urgentie": "HOOG" | "MEDIUM" | "INFO",
+      "bron_sectie": "Rubriek / Pagina uit de PPGI",
+      "target_terminals": ["terminal_id1"],
+      "doel_veld": "risico" | "beveiliging" | "bron_referentie" | "contact" | "procedure_aanvoer" | "bedieningstijden",
+      "huidige_waarde_bi": "Wat er nu in de BI('s) staat",
+      "voorgestelde_waarde_ppgi": "Concrete tekst om in de BI op te nemen",
+      "motivering": "Korte veiligheidsmotivering"
+    }}
+  ]
+}}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${{cfg.model || 'gemini-2.5-flash'}}:generateContent?key=${{encodeURIComponent(cfg.apiKey)}}`;
+      const resp = await fetch(url, {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{
+          contents: [{{ parts: [{{ text: prompt }}] }}],
+          generationConfig: {{ responseMimeType: 'application/json', temperature: 0.2 }}
+        }})
+      }});
+      if (!resp.ok) throw new Error(`Gemini API HTTP ${{resp.status}}`);
+      const data = await resp.json();
+      const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawTxt);
+      const list = Array.isArray(parsed.voorstellen) ? parsed.voorstellen : [];
+      return list.map((p, i) => ({{
+        id: p.id || `AI-PPGI-${{String(i + 1).padStart(3, '0')}}`,
+        titel: p.titel || 'PPGI Wijziging',
+        urgentie: p.urgentie || 'MEDIUM',
+        urgentie_badge: p.urgentie === 'HOOG' ? 'danger' : (p.urgentie === 'INFO' ? 'info' : 'warning'),
+        bron_document: `${{fileName}} (${{uploadedPpgiState.detectedVersion}})`,
+        bron_sectie: p.bron_sectie || 'Geüploade PPGI',
+        niveau: (p.target_terminals && p.target_terminals.length > 1) ? `Niveau 3: ${{zoneObj.naam}} (${{p.target_terminals.length}} BI's)` : `Niveau 5: Terminal`,
+        target_terminals: (Array.isArray(p.target_terminals) && p.target_terminals.length > 0) ? p.target_terminals : [zoneBis[0]?.terminal_id].filter(Boolean),
+        doel_veld: p.doel_veld || 'risico',
+        huidige_waarde_bi: p.huidige_waarde_bi || 'Niet vermeld in huidige BI.',
+        voorgestelde_waarde_ppgi: p.voorgestelde_waarde_ppgi || '',
+        motivering: p.motivering || 'Gedetecteerd door Gemini AI bij vergelijking met nieuwe PPGI.',
+        status: 'Klaar om over te nemen in BI-Editor'
+      }}));
+    }}
+
+    function runLocalPpgiComparison(ppgiText, fileName, zoneObj, zoneBis) {{
+      const proposals = [];
+      let seq = 1;
+      const mkId = () => `PPGI-DIFF-${{String(seq++).padStart(3, '0')}}`;
+      const docLabel = `${{fileName}} (${{uploadedPpgiState.detectedVersion}})`;
+      const allTermIds = zoneBis.map(b => b.terminal_id);
+
+      // 1. Controleer PPGI-versiereferentie t.o.v. alle BI's in deze zone
+      const verMatch = (fileName + ' ' + ppgiText.slice(0, 3000)).match(/(?:versie|version|v\.?)\s*(\d+(?:[.,]\d+)?)/i);
+      if (verMatch) {{
+        const newVerStr = verMatch[1].replace(',', '.');
+        const outdatedBis = zoneBis.filter(b => !(b.metadata.bron_referentie || '').includes(newVerStr));
+        if (outdatedBis.length > 0) {{
+          proposals.push({{
+            id: mkId(),
+            titel: `PPGI-referentie bijwerken naar Versie ${{newVerStr}}`,
+            urgentie: 'INFO',
+            urgentie_badge: 'info',
+            bron_document: docLabel,
+            bron_sectie: 'Titelblad / Documentbeheer',
+            niveau: `Niveau 3: ${{zoneObj.naam}} (${{outdatedBis.length}} BI's)`,
+            target_terminals: outdatedBis.map(b => b.terminal_id),
+            doel_veld: 'bron_referentie',
+            huidige_waarde_bi: outdatedBis[0].metadata.bron_referentie || 'Oudere PPGI-versie',
+            voorgestelde_waarde_ppgi: `${{fileName.replace(/\.[^.]+$/, '')}} (Versie ${{newVerStr}}) & SSP ${{zoneObj.naam}}`,
+            motivering: `De geüploade PPGI heeft versie ${{newVerStr}}, terwijl ${{outdatedBis.length}} BI('s) in ${{zoneObj.naam}} nog naar een oudere versie verwijzen.`,
+            status: 'Klaar om over te nemen in BI-Editor'
+          }});
+        }}
+      }}
+
+      // 2. Detecteer nieuwe / gewijzigde e-mailadressen (Infrabel mailboxen)
+      const foundEmails = Array.from(new Set((ppgiText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{{2,}}/g) || []).map(e => e.toLowerCase())));
+      foundEmails.forEach(email => {{
+        const missingIn = zoneBis.filter(b => !JSON.stringify(b.contactpersonen || {{}}).toLowerCase().includes(email));
+        if (missingIn.length > 0 && proposals.length < 12) {{
+          proposals.push({{
+            id: mkId(),
+            titel: `Nieuwe mailbox / contactadres in PPGI: ${{email}}`,
+            urgentie: 'MEDIUM',
+            urgentie_badge: 'warning',
+            bron_document: docLabel,
+            bron_sectie: 'Contactgegevens / Overdrachten',
+            niveau: `Niveau 3: ${{zoneObj.naam}} (${{missingIn.length}} BI's)`,
+            target_terminals: missingIn.map(b => b.terminal_id),
+            doel_veld: 'contact',
+            huidige_waarde_bi: `E-mailadres "${{email}}" ontbreekt in de contacttabel van ${{missingIn.length}} BI('s) in ${{zoneObj.naam}}.`,
+            voorgestelde_waarde_ppgi: `Mailbox Infrabel (${{zoneObj.centraal_seinhuis || zoneObj.naam}}): ${{email}}`,
+            motivering: `Nieuw of gewijzigd e-mailadres aangetroffen in de geüploade PPGI voor schriftelijke communicatie.`,
+            status: 'Klaar om over te nemen in BI-Editor'
+          }});
+        }}
+      }});
+
+      // 3. Scan specifieke zinnen met veiligheids-/infrastructuurwijzigingen per terminal in de zone
+      const lines = ppgiText.split(/[\\r\\n]+|(?<=[.!?])\\s+/).map(l => l.trim()).filter(l => l.length >= 25 && l.length <= 360);
+      const safetyKeywords = /(stuitklamp|ontspoortong|siemensslot|sleutel|snelheid|km\/u|km\/h|helling|schaats|verboden|overweg|ow\s*\d+|spoor\s*\d+|wissel\s*\d+|immobilis)/i;
+
+      zoneBis.forEach(bi => {{
+        if (proposals.length >= 12) return;
+        const termTokens = bi.metadata.terminal_naam
+          .replace(/[()\/\-]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 4 && !/^(bundel|goederen|vorming|terminal|station|spoor|haven|aansluiting|kade)$/i.test(w));
+
+        const biFullText = JSON.stringify(bi).toLowerCase();
+        for (const line of lines) {{
+          const low = line.toLowerCase();
+          const matchesTerm = termTokens.some(tok => low.includes(tok.toLowerCase()));
+          if (matchesTerm && safetyKeywords.test(line)) {{
+            // Check of de kern van deze zin (min. 25 tekens) al in de BI staat
+            const probe = low.replace(/[^a-z0-9]/g, '').slice(0, 32);
+            const biCompact = biFullText.replace(/[^a-z0-9]/g, '');
+            if (probe.length > 15 && !biCompact.includes(probe)) {{
+              const isHigh = /(verboden|schaats|ontspoortong|helling|stuitklamp|siemensslot|overweg)/i.test(line);
+              proposals.push({{
+                id: mkId(),
+                titel: `PPGI-voorschrift voor ${{bi.metadata.terminal_naam}}`,
+                urgentie: isHigh ? 'HOOG' : 'MEDIUM',
+                urgentie_badge: isHigh ? 'danger' : 'warning',
+                bron_document: docLabel,
+                bron_sectie: `Rubriek ${{bi.metadata.terminal_naam}}`,
+                niveau: `Niveau 5: Terminal (${{bi.metadata.terminal_naam}})`,
+                target_terminals: [bi.terminal_id],
+                doel_veld: /(stuitklamp|ontspoortong|siemensslot|sleutel)/i.test(line) ? 'beveiliging' : 'risico',
+                huidige_waarde_bi: `Deze specifieke PPGI-bepaling staat nog niet letterlijk in BI ${{bi.metadata.terminal_naam}} (v${{bi.metadata.huidige_versie}}).`,
+                voorgestelde_waarde_ppgi: line,
+                motivering: `Afwijking gedetecteerd tussen geüploade PPGI en de huidige BI voor ${{bi.metadata.terminal_naam}}.`,
+                status: 'Klaar om over te nemen in BI-Editor'
+              }});
+              break; // max 1-2 per terminal om overzicht rustig te houden
+            }}
+          }}
+        }}
+      }});
+
+      // 4. Algemene zonerisico's uit de PPGI die nog niet in de zone-BI's staan
+      if (proposals.length === 0) {{
+        const firstSafetyLine = lines.find(l => safetyKeywords.test(l));
+        if (firstSafetyLine) {{
+          proposals.push({{
+            id: mkId(),
+            titel: `Algemene PPGI-wijziging in ${{zoneObj.naam}}`,
+            urgentie: 'MEDIUM',
+            urgentie_badge: 'warning',
+            bron_document: docLabel,
+            bron_sectie: 'Algemene bepalingen PPGI',
+            niveau: `Niveau 3: ${{zoneObj.naam}} (${{zoneBis.length}} BI's)`,
+            target_terminals: allTermIds,
+            doel_veld: 'risico',
+            huidige_waarde_bi: `Controleer of deze nieuwe PPGI-bepaling reeds is opgenomen in de BI's van ${{zoneObj.naam}}.`,
+            voorgestelde_waarde_ppgi: firstSafetyLine,
+            motivering: `Aangetroffen in de geüploade PPGI voor ${{zoneObj.naam}}.`,
+            status: 'Klaar om over te nemen in BI-Editor'
+          }});
+        }}
+      }}
+
+      return proposals;
+    }}
+
+    async function runPpgiAiComparison() {{
+      if (!uploadedPpgiState.text) {{
+        showToast('Upload eerst een PPGI-bestand (PDF of TXT).', 'warning');
+        return;
+      }}
+      const btn = document.getElementById('btnRunPpgiAnalysis');
+      const metaText = document.getElementById('ppgiAnalysisMetaText');
+      const zoneId = getEffectivePpgiZone();
+      const zoneObj = rawHierarchicalLevels.zones[zoneId] || {{ id: zoneId, naam: zoneId }};
+      const zoneBis = getTerminalsInZone(zoneId);
+
+      if (btn) {{
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span> Bezig met vergelijken...';
+      }}
+
+      const cfg = getAiSettings();
+      let proposals = [];
+      let engineUsed = 'Lokale PPGI-Analyser';
+
+      try {{
+        if (cfg.apiKey) {{
+          try {{
+            proposals = await callGeminiPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
+            engineUsed = `Gemini AI (${{cfg.model || 'gemini-2.5-flash'}})`;
+          }} catch(aiErr) {{
+            console.warn('Gemini API fallback naar lokale analyser:', aiErr);
+            proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
+            engineUsed = 'Lokale PPGI-Analyser (fallback na API-fout)';
+          }}
+        }} else {{
+          proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
+        }}
+
+        activePpgiProposals = proposals;
+        activePpgiAnalysisMeta = {{
+          fileName: uploadedPpgiState.fileName,
+          zoneName: zoneObj.naam,
+          biCount: zoneBis.length,
+          engine: engineUsed
+        }};
+
+        document.getElementById('ppgiStep2Pill')?.classList.add('done');
+        document.getElementById('ppgiStep3Pill')?.classList.add('active');
+
+        renderPpgiProposals();
+        showToast(`✓ Vergelijking voltooid (${{engineUsed}}): ${{proposals.length}} voorstel(len) voor ${{zoneObj.naam}}.`, 'success');
+      }} finally {{
+        if (btn) {{
+          btn.disabled = false;
+          btn.innerHTML = "<span>🤖</span> Vergelijk PPGI met Zone-BI's";
+        }}
+      }}
+    }}
+
+    // ========================================================
+    // STAP 3: PPGI VOORSTELLEN RENDEREN & OVERNEMEN NAAR BI-EDITOR
+    // ========================================================
+    function getCurrentPpgiProposalsList() {{
+      if (Array.isArray(activePpgiProposals)) return activePpgiProposals;
+      return rawPpgiProposals.map(p => ({{
+        ...p,
+        target_terminals: p.target_terminals || (p.id === 'PROP-2026-004' ? getTerminalsInZone('zeebrugge').map(b => b.terminal_id) : ['cro_brit']),
+        doel_veld: p.doel_veld || (p.id === 'PROP-2026-004' ? 'contact' : (p.id === 'PROP-2026-001' ? 'procedure_rangering' : 'risico'))
+      }}));
+    }}
+
     function renderPpgiProposals() {{
+      initPpgiDropzone();
       const container = document.getElementById('ppgiProposalsContainer');
       if (!container) return;
 
+      const allProps = getCurrentPpgiProposalsList().filter(p => !dismissedProposalsStore[p.id]);
       let appliedCount = 0;
       let highCount = 0;
       let medCount = 0;
 
-      rawPpgiProposals.forEach(p => {{
+      allProps.forEach(p => {{
         if (appliedProposalsStore[p.id]) appliedCount++;
         if (p.urgentie === 'HOOG') highCount++;
         if (p.urgentie === 'MEDIUM') medCount++;
@@ -2504,110 +3924,177 @@ def get_bi_javascript():
 
       const ppgiBadge = document.getElementById('ppgiBadgeCount');
       if (ppgiBadge) {{
-        const remaining = rawPpgiProposals.length - appliedCount;
+        const remaining = allProps.length - appliedCount;
         ppgiBadge.textContent = remaining;
         ppgiBadge.style.display = remaining > 0 ? 'inline-block' : 'none';
       }}
 
+      const mTotal = document.getElementById('ppgiMetricTotal');
       const mApplied = document.getElementById('ppgiMetricApplied');
       const mHigh = document.getElementById('ppgiMetricHigh');
       const mMed = document.getElementById('ppgiMetricMedium');
+      if (mTotal) mTotal.textContent = allProps.length;
       if (mApplied) mApplied.textContent = appliedCount;
       if (mHigh) mHigh.textContent = highCount;
       if (mMed) mMed.textContent = medCount;
 
-      container.innerHTML = rawPpgiProposals.map(prop => {{
+      const metaText = document.getElementById('ppgiAnalysisMetaText');
+      if (metaText && activePpgiAnalysisMeta) {{
+        metaText.innerHTML = `🤖 <strong>${{activePpgiAnalysisMeta.engine}}</strong> • Document: <strong>${{activePpgiAnalysisMeta.fileName}}</strong> • Zone: <strong>${{activePpgiAnalysisMeta.zoneName}}</strong> (${{activePpgiAnalysisMeta.biCount}} BI's gecontroleerd)`;
+      }}
+
+      if (allProps.length === 0) {{
+        container.innerHTML = `
+          <div style="background:#131c2e; border:1px solid #243247; border-radius:12px; padding:28px; text-align:center; color:#94a3b8;">
+            <div style="font-size:28px; margin-bottom:8px;">✅</div>
+            <strong style="color:#f8fafc;">Geen openstaande afwijkingen gevonden!</strong>
+            <p style="font-size:13px; margin-top:6px;">Alle BI's in deze zone komen overeen met de geüploade PPGI (of alle voorstellen zijn reeds verwerkt).</p>
+          </div>
+        `;
+        return;
+      }}
+
+      container.innerHTML = allProps.map(prop => {{
         const isApplied = !!appliedProposalsStore[prop.id];
+        const targets = prop.target_terminals || ['cro_brit'];
+        const firstTarget = targets[0] || 'cro_brit';
+        const targetChipsHtml = targets.slice(0, 6).map(tid => {{
+          const b = rawResolvedBIs[tid];
+          return `<span class="ppgi-target-chip">${{b ? b.metadata.terminal_naam : tid}}</span>`;
+        }}).join('') + (targets.length > 6 ? `<span class="ppgi-target-chip">+${{targets.length - 6}} meer</span>` : '');
+
         return `
-          <div class="ppgi-proposal-card urgency-${{prop.urgentie_badge}}">
+          <div class="ppgi-proposal-card urgency-${{prop.urgentie_badge || 'warning'}}">
             <div class="ppgi-card-header">
               <div class="ppgi-card-title-group">
                 <span class="ppgi-prop-id">${{prop.id}}</span>
                 <span class="ppgi-prop-title">${{prop.titel}}</span>
               </div>
-              <span class="badge-urgency badge-urgency-${{prop.urgentie_badge}}">${{prop.urgentie}} URGENTIE</span>
+              <span class="badge-urgency badge-urgency-${{prop.urgentie_badge || 'warning'}}">${{prop.urgentie}} URGENTIE</span>
             </div>
 
             <div class="ppgi-card-body">
               <div class="ppgi-ref-badge-row">
                 <span>📄 Bron: <strong class="ppgi-ref-tag">${{prop.bron_document}}</strong></span>
                 <span>📌 Sectie: <strong class="ppgi-ref-tag">${{prop.bron_sectie}}</strong></span>
-                <span>🏛️ Toepassingsniveau: <strong class="ppgi-ref-tag" style="color:#38bdf8;">${{prop.niveau}}</strong></span>
+                <span>🏛️ Niveau: <strong class="ppgi-ref-tag" style="color:#38bdf8;">${{prop.niveau}}</strong></span>
               </div>
 
-              <div class="ppgi-diff-grid">
+              <div class="ppgi-target-chips">
+                <span style="font-size:11px; color:#94a3b8; font-weight:700;">Getroffen BI('s):</span>
+                ${{targetChipsHtml}}
+              </div>
+
+              <div class="ppgi-diff-grid" style="margin-top:10px;">
                 <div class="ppgi-diff-box ppgi-diff-current">
-                  <div class="ppgi-diff-label">❌ Huidige situatie in BI (v2.2):</div>
+                  <div class="ppgi-diff-label">❌ Huidige situatie in BI:</div>
                   <p>${{prop.huidige_waarde_bi}}</p>
                 </div>
                 <div class="ppgi-diff-box ppgi-diff-proposed">
-                  <div class="ppgi-diff-label">✅ Voorgestelde aanpassing conform Infrabel PPGI:</div>
+                  <div class="ppgi-diff-label">✅ Voorgestelde aanpassing conform PPGI:</div>
                   <p>${{prop.voorgestelde_waarde_ppgi}}</p>
                 </div>
               </div>
 
               <div class="ppgi-rationale-box">
-                <strong>💡 Motivering & Veiligheidsanalyse:</strong> ${{prop.motivering}}
+                <strong>💡 Motivering:</strong> ${{prop.motivering}}
               </div>
             </div>
 
             <div class="ppgi-card-footer">
               <span style="font-size:12px; color:#94a3b8;">
-                Status: <strong>${{isApplied ? '✓ Reeds doorgevoerd in v2.3' : prop.status}}</strong>
+                Status: <strong>${{isApplied ? '✓ Gepubliceerd in BI' : prop.status}}</strong>
               </span>
 
-              ${{isApplied ? `
-                <div class="btn-ppgi-applied">
-                  <span>✓</span> Toegepast in BI (Zie Changelog)
-                </div>
-              ` : `
-                <button class="btn-ppgi-apply" onclick="applyPpgiProposal('${{prop.id}}')">
-                  <span>✓</span> Pas Voorstel Toe in BI
-                </button>
-              `}}
+              <div style="display:flex; gap:8px; align-items:center;">
+                ${{!isApplied ? `<button class="btn-ppgi-dismiss" onclick="dismissPpgiProposal('${{prop.id}}')">Negeren</button>` : ''}}
+                ${{isApplied ? `
+                  <div class="btn-ppgi-applied">
+                    <span>✓</span> Gepubliceerd in BI
+                  </div>
+                ` : `
+                  <button class="btn-ppgi-apply" onclick="adoptProposalToBiEditor('${{prop.id}}', '${{firstTarget}}')">
+                    <span>✏️</span> Overnemen &amp; Bewerken in BI
+                  </button>
+                `}}
+              </div>
             </div>
           </div>
         `;
       }}).join('');
     }}
 
-    function applyPpgiProposal(propId) {{
-      const prop = rawPpgiProposals.find(p => p.id === propId);
+    function dismissPpgiProposal(propId) {{
+      dismissedProposalsStore[propId] = true;
+      try {{ localStorage.setItem(STORAGE_DISMISSED_PROPS_KEY, JSON.stringify(dismissedProposalsStore)); }} catch(e) {{}}
+      renderPpgiProposals();
+      showToast(`Voorstel ${{propId}} genegeerd.`, 'info');
+    }}
+
+    // Geijkte overdracht van PPGI-voorstel naar de BI-Editor (stap 3: aanpassen & publiceren)
+    function adoptProposalToBiEditor(propId, targetTerminalId) {{
+      const allProps = getCurrentPpgiProposalsList();
+      const prop = allProps.find(p => p.id === propId);
       if (!prop) return;
 
-      appliedProposalsStore[propId] = true;
-      try {{
-        localStorage.setItem(STORAGE_APPLIED_PROPOSALS_KEY, JSON.stringify(appliedProposalsStore));
-      }} catch(e) {{}}
+      const termId = targetTerminalId || (prop.target_terminals && prop.target_terminals[0]) || 'cro_brit';
+      const draft = ensureBiDraft(termId);
+      const ov = draft.overrides;
+      const doel = prop.doel_veld || 'risico';
 
-      const termId = 'cro_brit';
-      const bi = getResolvedBiForTerminal(termId);
-      let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
-      
-      const newVer = "2.3";
-      const now = new Date();
-      const formattedDate = `${{String(now.getDate()).padStart(2, '0')}}-${{String(now.getMonth() + 1).padStart(2, '0')}}-${{now.getFullYear()}}`;
-
-      const changeMsg = `Inpassing PPGI wijziging (${{prop.id}}): ${{prop.titel}}. Bron: ${{prop.bron_document}}.`;
-      if (!versions.some(v => v.wijziging.includes(prop.id))) {{
-        versions.push({{
-          "versie": newVer,
-          "datum": formattedDate,
-          "wijziging": changeMsg
+      if (doel === 'bron_referentie') {{
+        ov.bron_referentie = prop.voorgestelde_waarde_ppgi;
+        biEditorActiveTab = 'algemeen';
+      }} else if (doel === 'beveiliging') {{
+        ov.beveiliging_infrabel = ov.beveiliging_infrabel
+          ? `${{ov.beveiliging_infrabel}} | ${{prop.voorgestelde_waarde_ppgi}}`
+          : prop.voorgestelde_waarde_ppgi;
+        biEditorActiveTab = 'algemeen';
+      }} else if (doel === 'bedieningstijden') {{
+        ov.bedieningstijden = prop.voorgestelde_waarde_ppgi;
+        biEditorActiveTab = 'algemeen';
+      }} else if (doel === 'contact') {{
+        const emailMatch = (prop.voorgestelde_waarde_ppgi || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{{2,}}/);
+        ov.contacten_extra.push({{
+          dienst: prop.titel.replace(/^Nieuwe mailbox.*?:/i, 'Mailbox Infrabel').trim(),
+          rol: 'PPGI Update',
+          telefoon: emailMatch ? emailMatch[0] : prop.voorgestelde_waarde_ppgi,
+          niveau: 'Niveau 3: Seinhuis'
         }});
-
-        customVersionsStore[termId] = {{
-          "huidige_versie": newVer,
-          "versie_datum": formattedDate,
-          "auteurs": "Bart VERCAEMPST Teamleader DBC.BE",
-          "versiebeheer": versions
-        }};
-        try {{
-          localStorage.setItem(STORAGE_CUSTOM_BI_VERSIONS_KEY, JSON.stringify(customVersionsStore));
-        }} catch(e) {{}}
+        biEditorActiveTab = 'contacten';
+      }} else if (doel === 'procedure_aanvoer' || doel === 'procedure_rangering') {{
+        const pKey = doel === 'procedure_rangering' ? 'procedure_2_rangering_spoor_872' : 'procedure_1_toegang';
+        if (!ov.procedures[pKey]) ov.procedures[pKey] = [];
+        ov.procedures[pKey].push({{
+          stap: ov.procedures[pKey].length + 1,
+          titel: prop.titel,
+          beschrijving: prop.voorgestelde_waarde_ppgi
+        }});
+        biEditorActiveTab = 'procedures';
+      }} else {{
+        ov.specifieke_risicos.push({{
+          type: 'PPGI Veiligheidsclausule',
+          omschrijving: `${{prop.titel}}: ${{prop.voorgestelde_waarde_ppgi}}`,
+          bron: prop.bron_document
+        }});
+        biEditorActiveTab = 'risicos';
       }}
 
-      renderPpgiProposals();
-      showToast(`✓ Voorstel ${{prop.id}} succesvol toegepast! Schakel naar BI Generator om de wijziging te zien.`, 'success');
+      if (!draft.adoptedProposalIds.includes(prop.id)) draft.adoptedProposalIds.push(prop.id);
+      const note = `PPGI (${{prop.id}}): ${{prop.titel}} (${{prop.bron_document}})`;
+      if (!draft.adoptedNotes.includes(note)) draft.adoptedNotes.push(note);
+
+      saveBiDraftsStore();
+
+      currentSelectedBiTerminalId = termId;
+      switchMainTab('bi');
+      toggleBiEditor(true);
+      switchBiEditorTab(biEditorActiveTab);
+      showToast(`✓ Voorstel ${{prop.id}} overgenomen in BI-Editor. Pas aan waar nodig en klik op 'Publiceren'.`, 'success');
+    }}
+
+    // Achterwaartse alias voor eventuele oude aanroepen
+    function applyPpgiProposal(propId) {{
+      adoptProposalToBiEditor(propId);
     }}
     '''
