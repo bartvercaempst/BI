@@ -2797,7 +2797,7 @@ def get_bi_html_markup(locations):
               <h3 id="biEditorTitle">BI Bewerken</h3>
               <span style="font-size:12px; color:#64748b;">Wijzigingen worden automatisch als concept bewaard en opgelijst bij publiceren.</span>
             </div>
-            <button class="btn-ppgi-dismiss" onclick="toggleBiEditor(false)">Sluit</button>
+            <button class="btn-bi-primary" style="padding:6px 14px; font-size:12.5px;" onclick="saveAndCloseBiEditor()">Opslaan</button>
           </div>
           <div class="bi-editor-tabs" id="biEditorTabs">
             <button class="bi-editor-tab active" data-tab="algemeen" onclick="switchBiEditorTab('algemeen')">Algemeen</button>
@@ -2809,7 +2809,7 @@ def get_bi_html_markup(locations):
           <div class="bi-editor-body" id="biEditorBody"></div>
           <div class="bi-editor-footer">
             <span style="font-size:12px; color:#64748b;" id="biEditorDiffSummary">Geen openstaande wijzigingen</span>
-            <button class="btn-bi-secondary" onclick="toggleBiEditor(false)">Sluit editor (concept blijft bewaard)</button>
+            <button class="btn-bi-primary" onclick="saveAndCloseBiEditor()">Opslaan</button>
           </div>
         </div>
 
@@ -5159,6 +5159,16 @@ def get_bi_javascript():
         renderBiEditor();
       }}
       renderBiDocument(currentSelectedBiTerminalId);
+    }}
+
+    function saveAndCloseBiEditor() {{
+      saveBiDraftsStore();
+      populateBiSelectDropdown(true);
+      const diffs = computeBiDraftDiffs(currentSelectedBiTerminalId);
+      toggleBiEditor(false);
+      if (diffs.length > 0) {{
+        showToast('Concept-wijzigingen opgeslagen.', 'success');
+      }}
     }}
 
     function switchBiEditorTab(tabName) {{
