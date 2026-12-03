@@ -642,10 +642,13 @@ async def run_cdp_tests():
                     openNewVersionModal();
                     const autoNextVer = document.getElementById('newVersionNumberInput')?.value || '';
                     const autoChangelog = document.getElementById('newVersionChangelogInput')?.value || '';
+                    const authorIn = document.getElementById('newVersionAuthorInput');
+                    if (authorIn) authorIn.value = 'Jan Peeters';
                     
                     submitNewBiVersion();
                     
                     const afterBi = getResolvedBiForTerminal('poperinge');
+                    const sec1_2Text = document.getElementById('sec1_2')?.innerText || '';
                     const sec8Text = document.getElementById('sec8')?.innerText || '';
                     const draftRemaining = !!biDraftsStore['poperinge'];
                     
@@ -654,6 +657,8 @@ async def run_cdp_tests():
                         autoNextVer: autoNextVer,
                         autoChangelogLen: autoChangelog.length,
                         newVer: afterBi.metadata.huidige_versie,
+                        sec1_2AppendedAuthor: sec1_2Text.includes('Bart VERCAEMPST') && sec1_2Text.includes('Jan Peeters'),
+                        sec8HasAuthor: sec8Text.includes('Jan Peeters'),
                         sec8HasNewVer: sec8Text.includes(autoNextVer),
                         sec8HasBedieningstijden: sec8Text.includes('Bedieningstijden'),
                         draftCleared: !draftRemaining
@@ -664,6 +669,8 @@ async def run_cdp_tests():
             assert publish_res['newVer'] == publish_res['autoNextVer'] and publish_res['newVer'] != publish_res['prevVer']
             assert publish_res['autoChangelogLen'] > 20, "Changelog must be auto-populated from detected edits!"
             assert publish_res['sec8HasNewVer'] and publish_res['sec8HasBedieningstijden'], "Chapter 8 must list the new version and changes!"
+            assert publish_res['sec1_2AppendedAuthor'], "Section 1.2 Auteur(s) must append the new author while keeping existing authors!"
+            assert publish_res['sec8HasAuthor'], "Chapter 8 changelog must display the author of the new version!"
             assert publish_res['draftCleared'], "Draft must be cleared after publishing!"
 
             # Test 29: Shared-element cascading edit (editing a Zone Kortrijk contact in kortrijk_vorming immediately updates poperinge, without touching Zeebrugge cro_brit)

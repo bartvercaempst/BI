@@ -2999,8 +2999,9 @@ def get_bi_javascript():
         <table class="bi-word-table">
           <thead>
             <tr>
-              <th style="width: 110px;">Datum</th>
-              <th style="width: 80px;">Versie</th>
+              <th style="width: 100px;">Datum</th>
+              <th style="width: 68px;">Versie</th>
+              <th style="width: 175px;">Auteur</th>
               <th>Wijziging & Autorisatie</th>
             </tr>
           </thead>
@@ -3009,6 +3010,7 @@ def get_bi_javascript():
               <tr>
                 <td>${{v.datum}}</td>
                 <td><strong>${{v.versie}}</strong></td>
+                <td>${{v.auteur || '-'}}</td>
                 <td>${{v.wijziging}}</td>
               </tr>
             `).join('')}}
@@ -4509,20 +4511,40 @@ def get_bi_javascript():
       const bi = getResolvedBiForTerminal(termId);
       const draft = biDraftsStore[termId];
 
+      function mergeAuthorsList(existingStr, addedAuthor) {{
+        const cleanNew = (addedAuthor || '').trim();
+        const existingParts = String(existingStr || '')
+          .split(/[;,]/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (!cleanNew) return existingParts.join('; ');
+        const normNew = cleanNew.toLowerCase();
+        const alreadyPresent = existingParts.some(p => {{
+          const np = p.toLowerCase();
+          return np === normNew || np.includes(normNew) || normNew.includes(np);
+        }});
+        if (!alreadyPresent) {{
+          existingParts.push(cleanNew);
+        }}
+        return existingParts.join('; ');
+      }}
+
       let versions = bi.versiebeheer ? JSON.parse(JSON.stringify(bi.versiebeheer)) : [];
       versions.push({{
         "versie": newVer,
         "datum": formattedDate,
+        "auteur": newAuthor || 'DB Cargo Belgium',
         "wijziging": newChanges.replace(/\\n+/g, ' | ')
       }});
 
       const prevOverrides = (customVersionsStore[termId] && customVersionsStore[termId].overrides) || {{}};
       const finalOverrides = (draft && draft.overrides) ? JSON.parse(JSON.stringify(draft.overrides)) : prevOverrides;
+      const mergedAuthors = mergeAuthorsList(bi.metadata.auteurs, newAuthor);
 
       const record = {{
         "huidige_versie": newVer,
         "versie_datum": formattedDate,
-        "auteurs": newAuthor,
+        "auteurs": mergedAuthors,
         "overrides": finalOverrides,
         "versiebeheer": versions
       }};
@@ -4573,12 +4595,13 @@ def get_bi_javascript():
           sVersions.push({{
             "versie": sNewVer,
             "datum": formattedDate,
+            "auteur": newAuthor || 'DB Cargo Belgium',
             "wijziging": `Gedeelde update via ${{bi.metadata.terminal_naam}}: ${{sDiffs.join(' | ')}}`
           }});
           const sRecord = {{
             "huidige_versie": sNewVer,
             "versie_datum": formattedDate,
-            "auteurs": newAuthor,
+            "auteurs": mergeAuthorsList(sBi.metadata.auteurs, newAuthor),
             "overrides": JSON.parse(JSON.stringify(sDraft.overrides)),
             "versiebeheer": sVersions
           }};
