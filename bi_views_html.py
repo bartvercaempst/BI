@@ -2917,6 +2917,9 @@ def get_bi_html_markup(locations):
             Stap 1: Upload een PPGI &rarr; Stap 2: Klik op Vergelijk &rarr; Stap 3: Bekijk gevonden verschillen en voer ze in 1 klik door.
           </div>
 
+          <!-- Historiek van reeds geuploade / gecontroleerde PPGI-versies -->
+          <div id="ppgiUploadHistoryBar" style="display:none; max-width:860px; background:#f8fafc; border:1px solid rgba(15,23,42,0.08); border-radius:10px; padding:10px 14px; font-size:12px; color:#475569;"></div>
+
           <!-- Stap 3 Actiebalk: Overzicht impact + 1-klik Alles doorvoeren -->
           <div id="ppgiOverviewActionBar" style="display:none; max-width:860px; background:#ffffff; border:1px solid rgba(15,23,42,0.1); border-left:4px solid var(--db-red); border-radius:12px; padding:12px 16px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; box-shadow:0 2px 10px rgba(15,23,42,0.04);">
             <div style="display:flex; flex-direction:column; gap:2px;">
@@ -3034,6 +3037,30 @@ def get_bi_html_markup(locations):
           <button class="btn-modal-action btn-modal-primary" onclick="saveAiSettings()">Opslaan</button>
           <button class="btn-modal-action" onclick="clearAiSettings()" style="color:#be123c;">Wis sleutel</button>
           <button class="btn-modal-action" onclick="closeAiSettingsModal()">Sluiten</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DUBBELE PPGI-UPLOAD BEVESTIGING -->
+    <div class="modal-backdrop" id="ppgiDuplicateModal">
+      <div class="modal-box" style="width: 540px; max-width: 95vw;">
+        <h2>
+          <span>PPGI-versie reeds gecontroleerd</span>
+          <button class="modal-close" onclick="closePpgiDuplicateModal()">&times;</button>
+        </h2>
+        <div class="modal-body">
+          <p style="font-size:13px; color:#334155; line-height:1.55;">
+            Deze PPGI-versie werd eerder al geüpload en vergeleken. Een dubbele AI-controle van hetzelfde document verbruikt onnodig tokens.
+          </p>
+          <div id="ppgiDuplicateInfoBox" style="margin-top:12px; padding:12px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; font-size:12.5px; color:#78350f; line-height:1.6;"></div>
+          <p style="font-size:12.5px; color:#475569; margin-top:12px;">
+            Wil je de vorige resultaten kosteloos herladen (0 tokens), of ben je zeker dat je dit document opnieuw wilt vergelijken?
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal-action btn-modal-primary" id="btnReloadPrevPpgi" onclick="reloadPreviousPpgiResult()">Vorige resultaten herladen (0 tokens)</button>
+          <button class="btn-modal-action" onclick="proceedDuplicatePpgiAction()" style="color:#be123c;">Toch opnieuw vergelijken</button>
+          <button class="btn-modal-action" onclick="closePpgiDuplicateModal()">Annuleren</button>
         </div>
       </div>
     </div>
@@ -4546,14 +4573,19 @@ def get_bi_javascript():
     }};
     const STORAGE_PPGI_PROPOSALS_KEY = 'db_cargo_ppgi_proposals_v2';
     const STORAGE_PPGI_ARCHIVE_KEY = 'db_cargo_ppgi_archive_v2';
+    const STORAGE_PPGI_HISTORY_KEY = 'db_cargo_ppgi_upload_history_v1';
     let activePpgiProposals = [];
     let archivedPpgiProposals = [];
+    let ppgiUploadHistory = [];
+    let pendingDuplicatePpgiContext = null;
     let ppgiListMode = 'open'; // 'open' | 'archive'
     try {{
       const savedP = localStorage.getItem(STORAGE_PPGI_PROPOSALS_KEY);
       if (savedP) activePpgiProposals = JSON.parse(savedP);
       const savedA = localStorage.getItem(STORAGE_PPGI_ARCHIVE_KEY);
       if (savedA) archivedPpgiProposals = JSON.parse(savedA);
+      const savedH = localStorage.getItem(STORAGE_PPGI_HISTORY_KEY);
+      if (savedH) ppgiUploadHistory = JSON.parse(savedH);
     }} catch(e) {{}}
     let activePpgiAnalysisMeta = null;
 
@@ -6047,11 +6079,140 @@ def get_bi_javascript():
       return {{ text: fullText, pageCount: pdf.numPages }};
     }}
 
+    function computePpgiFingerprint(fileName, text) {{
+      const norm = String(text || '').replace(/\s+/g, ' ').trim();
+      let h = 2166136261;
+      const step = norm.length > 60000 ? Math.floor(norm.length / 30000) : 1;
+      for (let i = 0; i < norm.length; i += step) {{
+        h ^= norm.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }}
+      return `${{norm.length}}_${{(h >>> 0).toString(16)}}`;
+    }}
+
+    function savePpgiUploadHistory() {{
+      try {{ localStorage.setItem(STORAGE_PPGI_HISTORY_KEY, JSON.stringify(ppgiUploadHistory.slice(0, 30))); }} catch(e) {{}}
+    }}
+
+    function findDuplicatePpgiRecord(fileName, text, version) {{
+      const fp = computePpgiFingerprint(fileName, text);
+      const normName = String(fileName || '').trim().toLowerCase();
+      const normVer = String(version || '').trim().toLowerCase();
+      return (ppgiUploadHistory || []).find(rec => {{
+        if (!rec) return false;
+        if (rec.fingerprint && rec.fingerprint === fp) return true;
+        if (normName && rec.fileName && rec.fileName.toLowerCase() === normName) {{
+          if (!normVer || normVer === 'nieuwe versie' || (rec.version || '').toLowerCase() === normVer) return true;
+        }}
+        return false;
+      }}) || null;
+    }}
+
+    function recordPpgiUploadHistory(entry) {{
+      if (!entry || !entry.fileName) return;
+      const idx = (ppgiUploadHistory || []).findIndex(r => r.fingerprint === entry.fingerprint || (r.fileName.toLowerCase() === entry.fileName.toLowerCase() && (r.version || '') === (entry.version || '')));
+      if (idx >= 0) {{
+        ppgiUploadHistory.splice(idx, 1);
+      }}
+      ppgiUploadHistory.unshift(entry);
+      if (ppgiUploadHistory.length > 30) ppgiUploadHistory = ppgiUploadHistory.slice(0, 30);
+      savePpgiUploadHistory();
+      renderPpgiHistoryBar();
+    }}
+
+    function loadHistoryPpgiEntry(idx) {{
+      const rec = (ppgiUploadHistory || [])[idx];
+      if (!rec) return;
+      activePpgiProposals = Array.isArray(rec.proposals) ? JSON.parse(JSON.stringify(rec.proposals)) : [];
+      ppgiListMode = 'open';
+      try {{ localStorage.setItem(STORAGE_PPGI_PROPOSALS_KEY, JSON.stringify(activePpgiProposals)); }} catch(e) {{}}
+      activePpgiAnalysisMeta = {{
+        fileName: rec.fileName,
+        zoneName: rec.zoneName,
+        biCount: rec.biCount || 0,
+        engine: `${{rec.engine || 'Opgeslagen resultaat'}} (herladen · 0 tokens)`
+      }};
+      updatePpgiStepperUI(3);
+      renderPpgiProposals();
+      showToast(`Vorige resultaten van ${{rec.fileName}} (${{rec.version}}) herladen (0 tokens verbruikt).`, 'info');
+    }}
+
+    function renderPpgiHistoryBar() {{
+      const bar = document.getElementById('ppgiUploadHistoryBar');
+      if (!bar) return;
+      if (!Array.isArray(ppgiUploadHistory) || ppgiUploadHistory.length === 0) {{
+        bar.style.display = 'none';
+        return;
+      }}
+      bar.style.display = 'block';
+      const chips = ppgiUploadHistory.slice(0, 6).map((rec, idx) => `
+        <button type="button" onclick="loadHistoryPpgiEntry(${{idx}})" title="Klik om vorige resultaten van ${{rec.fileName}} zonder tokens te herladen" style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:11.5px; cursor:pointer;">
+          <strong style="color:#0f172a;">${{rec.fileName}}</strong>
+          <span style="color:#047857; font-weight:600;">${{rec.version}}</span>
+          <span style="color:#64748b;">· ${{rec.comparedAt}} (${{rec.proposalsCount}} voorst.)</span>
+        </button>
+      `).join('');
+      bar.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+          <strong style="color:#0f172a; font-size:12px;">Reeds gecontroleerde PPGI-versies (${{ppgiUploadHistory.length}})</strong>
+          <span style="font-size:11px; color:#64748b;">Klik om vorig resultaat gratis te herladen</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">${{chips}}</div>
+      `;
+    }}
+
+    function openPpgiDuplicateModal(existingRec, context) {{
+      pendingDuplicatePpgiContext = Object.assign({{}}, context, {{ existingRec }});
+      const box = document.getElementById('ppgiDuplicateInfoBox');
+      const reloadBtn = document.getElementById('btnReloadPrevPpgi');
+      if (box && existingRec) {{
+        box.innerHTML = `
+          <div><strong>Bestand:</strong> ${{existingRec.fileName}} (${{existingRec.version || 'Onbekende versie'}})</div>
+          <div><strong>Zone:</strong> ${{existingRec.zoneName || '-'}} (${{existingRec.biCount || 0}} BI's)</div>
+          <div><strong>Eerder gecontroleerd op:</strong> ${{existingRec.comparedAt || '-'}} via ${{existingRec.engine || 'AI'}}</div>
+          <div><strong>Resultaat toen:</strong> ${{existingRec.proposalsCount ?? 0}} gevonden wijziging(en)</div>
+        `;
+      }}
+      if (reloadBtn) {{
+        reloadBtn.style.display = (existingRec && Array.isArray(existingRec.proposals)) ? 'inline-flex' : 'none';
+      }}
+      document.getElementById('ppgiDuplicateModal')?.classList.add('active');
+    }}
+
+    function closePpgiDuplicateModal() {{
+      pendingDuplicatePpgiContext = null;
+      document.getElementById('ppgiDuplicateModal')?.classList.remove('active');
+      const fi = document.getElementById('ppgiFileInput');
+      if (fi) fi.value = '';
+    }}
+
+    function reloadPreviousPpgiResult() {{
+      const ctx = pendingDuplicatePpgiContext;
+      const rec = ctx && ctx.existingRec;
+      closePpgiDuplicateModal();
+      if (!rec) return;
+      const idx = (ppgiUploadHistory || []).findIndex(r => r.fingerprint === rec.fingerprint && r.fileName === rec.fileName);
+      if (idx >= 0) {{
+        loadHistoryPpgiEntry(idx);
+      }}
+    }}
+
+    function proceedDuplicatePpgiAction() {{
+      const ctx = pendingDuplicatePpgiContext;
+      closePpgiDuplicateModal();
+      if (!ctx) return;
+      if (ctx.mode === 'upload') {{
+        loadPpgiTextForAnalysis(ctx.fileName, ctx.text, ctx.pageCount, true);
+      }} else if (ctx.mode === 'compare') {{
+        runPpgiAiComparison(true);
+      }}
+    }}
+
     async function processUploadedPpgiFile(file) {{
       const dz = document.getElementById('ppgiDropzone');
       const dzTitle = document.getElementById('ppgiDropzoneTitle');
       const dzSub = document.getElementById('ppgiDropzoneSub');
-      if (dzTitle) dzTitle.textContent = `⏳ Bezig met inlezen van "${{file.name}}"...`;
+      if (dzTitle) dzTitle.textContent = `Bezig met inlezen van "${{file.name}}"...`;
 
       try {{
         let extractedText = '';
@@ -6065,17 +6226,25 @@ def get_bi_javascript():
           pageCount = Math.max(1, Math.ceil(extractedText.length / 3000));
         }}
 
-        loadPpgiTextForAnalysis(file.name, extractedText, pageCount);
+        const detectedVer = detectVersionFromPpgi(file.name, extractedText);
+        const dup = findDuplicatePpgiRecord(file.name, extractedText, detectedVer);
+        if (dup) {{
+          if (dzTitle) dzTitle.textContent = `Stap 1: Sleep een PPGI (PDF of TXT) hierheen of klik om te uploaden`;
+          openPpgiDuplicateModal(dup, {{ mode: 'upload', fileName: file.name, text: extractedText, pageCount }});
+          return;
+        }}
+
+        loadPpgiTextForAnalysis(file.name, extractedText, pageCount, false);
       }} catch(err) {{
         console.error('PPGI upload error:', err);
-        if (dzTitle) dzTitle.textContent = `❌ Kon "${{file.name}}" niet uitlezen`;
+        if (dzTitle) dzTitle.textContent = `Kon "${{file.name}}" niet uitlezen`;
         if (dzSub) dzSub.textContent = err.message || 'Probeer een leesbare PDF of TXT-bestand.';
         showToast('Fout bij uitlezen van PPGI-bestand: ' + (err.message || err), 'warning');
       }}
     }}
 
     // Ook direct aanroepbaar voor testen of plakken van PPGI-inhoud
-    function loadPpgiTextForAnalysis(fileName, text, pageCount) {{
+    function loadPpgiTextForAnalysis(fileName, text, pageCount, confirmedDuplicate) {{
       const detectedZone = detectZoneFromPpgi(fileName, text);
       const detectedVersion = detectVersionFromPpgi(fileName, text);
 
@@ -6083,6 +6252,8 @@ def get_bi_javascript():
         fileName: fileName,
         pageCount: pageCount || 1,
         text: text,
+        fingerprint: computePpgiFingerprint(fileName, text),
+        confirmedDuplicate: !!confirmedDuplicate,
         detectedZone: detectedZone,
         detectedVersion: detectedVersion,
         selectedZone: document.getElementById('ppgiZoneSelect')?.value || 'auto'
@@ -6407,11 +6578,20 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       return proposals;
     }}
 
-    async function runPpgiAiComparison() {{
+    async function runPpgiAiComparison(forceRepeat) {{
       if (!uploadedPpgiState.text) {{
         showToast('Stap 1: Upload eerst een PPGI-bestand (PDF of TXT).', 'warning');
         return;
       }}
+      // Dubbele controle voorkomen (verbruikt onnodig AI-tokens) tenzij gebruiker expliciet bevestigt
+      if (!forceRepeat && !uploadedPpgiState.confirmedDuplicate) {{
+        const dup = findDuplicatePpgiRecord(uploadedPpgiState.fileName, uploadedPpgiState.text, uploadedPpgiState.detectedVersion);
+        if (dup) {{
+          openPpgiDuplicateModal(dup, {{ mode: 'compare' }});
+          return;
+        }}
+      }}
+      uploadedPpgiState.confirmedDuplicate = false;
       const btn = document.getElementById('btnRunPpgiAnalysis');
       const inlineBtn = document.getElementById('btnRunPpgiAnalysisInline');
       const zoneId = getEffectivePpgiZone();
@@ -6460,6 +6640,23 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
           engine: engineUsed,
           errorDetail: apiFallbackReason
         }};
+
+        // Sla deze gecontroleerde PPGI-versie op in de uploadhistoriek (voor dubbele-upload detectie & 0-token herladen)
+        const nowH = new Date();
+        const tsStr = `${{String(nowH.getDate()).padStart(2,'0')}}-${{String(nowH.getMonth()+1).padStart(2,'0')}}-${{nowH.getFullYear()}} ${{String(nowH.getHours()).padStart(2,'0')}}:${{String(nowH.getMinutes()).padStart(2,'0')}}`;
+        recordPpgiUploadHistory({{
+          fingerprint: uploadedPpgiState.fingerprint || computePpgiFingerprint(uploadedPpgiState.fileName, uploadedPpgiState.text),
+          fileName: uploadedPpgiState.fileName,
+          version: uploadedPpgiState.detectedVersion,
+          zoneId: zoneId,
+          zoneName: zoneObj.naam,
+          biCount: zoneBis.length,
+          pageCount: uploadedPpgiState.pageCount || 1,
+          comparedAt: tsStr,
+          engine: engineUsed,
+          proposalsCount: proposals.length,
+          proposals: proposals
+        }});
 
         updatePpgiStepperUI(3);
         renderPpgiProposals();
@@ -6611,6 +6808,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         }}
       }}
       updatePpgiStepperUI();
+      renderPpgiHistoryBar();
 
       if (allProps.length === 0) {{
         container.innerHTML = ppgiListMode === 'archive'
