@@ -1317,6 +1317,413 @@ def get_bi_styles():
       line-height: 1.4;
     }
 
+
+    /* ======================================================== */
+    /* ANTIGRAVITY REFINED UI THEME (INTER + SOFT GRADIENTS)    */
+    /* ======================================================== */
+    :root {
+      --ag-bg: #0e1118;
+      --ag-bg-grad: linear-gradient(160deg, #0d1017 0%, #121726 52%, #0f1420 100%);
+      --ag-surface: linear-gradient(180deg, rgba(25, 31, 44, 0.92) 0%, rgba(19, 23, 34, 0.96) 100%);
+      --ag-surface-elevated: linear-gradient(180deg, rgba(31, 39, 56, 0.94) 0%, rgba(23, 29, 42, 0.97) 100%);
+      --ag-border: rgba(148, 163, 184, 0.16);
+      --ag-border-strong: rgba(148, 163, 184, 0.26);
+      --ag-text: #e6ebf5;
+      --ag-text-muted: #98a3b8;
+      --ag-text-subtle: #6e7a90;
+      --ag-accent-grad: linear-gradient(135deg, #5b7cfa 0%, #7c6bf6 100%);
+      --ag-accent-soft: rgba(107, 128, 250, 0.14);
+      --ag-accent-border: rgba(124, 138, 255, 0.35);
+      --ag-success-grad: linear-gradient(135deg, #2ea87e 0%, #248f70 100%);
+      --ag-success-soft: rgba(52, 211, 153, 0.12);
+      --ag-warn-soft: rgba(245, 180, 75, 0.11);
+      --ag-danger-soft: rgba(244, 114, 130, 0.12);
+    }
+
+    body {
+      background: var(--ag-bg-grad) !important;
+      color: var(--ag-text) !important;
+      font-size: 13px;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.006em;
+    }
+
+    /* Header & Main Navigation */
+    header {
+      background: linear-gradient(180deg, rgba(18, 22, 33, 0.97) 0%, rgba(14, 18, 27, 0.97) 100%) !important;
+      border-bottom: 1px solid var(--ag-border) !important;
+      backdrop-filter: blur(12px);
+      height: 56px !important;
+    }
+    .app-logo {
+      background: var(--ag-accent-grad) !important;
+      border: none !important;
+      border-radius: 7px !important;
+      font-weight: 600 !important;
+      font-size: 12px !important;
+      letter-spacing: 0.02em;
+      box-shadow: 0 2px 10px rgba(91, 124, 250, 0.28);
+    }
+    .brand-titles h1 {
+      font-size: 14.5px !important;
+      font-weight: 600 !important;
+      color: var(--ag-text) !important;
+      letter-spacing: -0.015em;
+    }
+
+    .nav-tab-btn {
+      background: rgba(255, 255, 255, 0.03) !important;
+      color: var(--ag-text-muted) !important;
+      border: 1px solid var(--ag-border) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      height: 33px !important;
+      padding: 0 12px !important;
+      border-radius: 8px !important;
+      transition: all 0.18s ease !important;
+    }
+    .nav-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.07) !important;
+      color: var(--ag-text) !important;
+      border-color: var(--ag-border-strong) !important;
+    }
+    .nav-tab-btn.active {
+      background: var(--ag-accent-grad) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      font-weight: 600 !important;
+      box-shadow: 0 3px 12px rgba(99, 118, 248, 0.30) !important;
+    }
+    .tab-badge {
+      background: rgba(244, 114, 130, 0.85) !important;
+      font-weight: 600 !important;
+      font-size: 10.5px !important;
+    }
+
+    /* Hub & Header Controls */
+    .hub-btn, .btn-header-action, .layer-opt {
+      background: rgba(255, 255, 255, 0.035) !important;
+      color: var(--ag-text-muted) !important;
+      border: 1px solid var(--ag-border) !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      border-radius: 7px !important;
+    }
+    .hub-btn:hover, .btn-header-action:hover, .layer-opt:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: var(--ag-text) !important;
+      border-color: var(--ag-border-strong) !important;
+    }
+    .hub-btn.active, .btn-header-action.active, .layer-opt.active {
+      background: var(--ag-accent-soft) !important;
+      color: #b7c7ff !important;
+      border-color: var(--ag-accent-border) !important;
+      font-weight: 600 !important;
+    }
+    .hub-btn-gps {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(107, 128, 250, 0.16) 100%) !important;
+      color: #a5d8ff !important;
+      border-color: rgba(125, 211, 252, 0.30) !important;
+    }
+    .layer-selector {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid var(--ag-border) !important;
+      border-radius: 8px !important;
+    }
+
+    /* Sidebar & Location Cards */
+    .sidebar {
+      background: linear-gradient(180deg, #111520 0%, #0d111a 100%) !important;
+      border-right: 1px solid var(--ag-border) !important;
+    }
+    .search-box {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid var(--ag-border) !important;
+      color: var(--ag-text) !important;
+      font-size: 12.5px !important;
+      font-weight: 400 !important;
+      border-radius: 8px !important;
+    }
+    .search-box:focus {
+      border-color: var(--ag-accent-border) !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+    .filter-chip {
+      background: rgba(255, 255, 255, 0.035) !important;
+      border: 1px solid var(--ag-border) !important;
+      color: var(--ag-text-muted) !important;
+      font-size: 11.5px !important;
+      font-weight: 500 !important;
+      border-radius: 7px !important;
+    }
+    .filter-chip.active {
+      background: var(--ag-accent-soft) !important;
+      border-color: var(--ag-accent-border) !important;
+      color: #c7d4ff !important;
+      font-weight: 600 !important;
+    }
+    .loc-card {
+      background: var(--ag-surface) !important;
+      border: 1px solid var(--ag-border) !important;
+      border-radius: 10px !important;
+      transition: all 0.18s ease !important;
+    }
+    .loc-card:hover {
+      background: var(--ag-surface-elevated) !important;
+      border-color: var(--ag-border-strong) !important;
+      transform: translateY(-1px);
+    }
+    .loc-card.selected {
+      border-color: var(--ag-accent-border) !important;
+      background: linear-gradient(135deg, rgba(91, 124, 250, 0.14) 0%, rgba(124, 107, 246, 0.10) 100%) !important;
+    }
+    .loc-card-title {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      color: var(--ag-text) !important;
+    }
+    .loc-card-details, .loc-card-meta {
+      font-size: 11.5px !important;
+      font-weight: 400 !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .badge-bi-yes {
+      background: var(--ag-success-soft) !important;
+      color: #7ee2b8 !important;
+      border: 1px solid rgba(52, 211, 153, 0.28) !important;
+      font-weight: 500 !important;
+    }
+    .badge-bi-no {
+      background: var(--ag-danger-soft) !important;
+      color: #f8a8b4 !important;
+      border: 1px solid rgba(244, 114, 130, 0.28) !important;
+      font-weight: 500 !important;
+    }
+    .badge-bundel {
+      background: var(--ag-warn-soft) !important;
+      color: #f6cf7c !important;
+      border: 1px solid rgba(245, 180, 75, 0.28) !important;
+      font-weight: 500 !important;
+    }
+
+    /* Map Detail Overlay */
+    .detail-overlay, .gps-nearby-card, .map-legend {
+      background: linear-gradient(170deg, rgba(22, 27, 39, 0.96) 0%, rgba(15, 19, 29, 0.98) 100%) !important;
+      border: 1px solid var(--ag-border-strong) !important;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+    }
+    .detail-title {
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      color: var(--ag-text) !important;
+      letter-spacing: -0.015em;
+    }
+    .detail-subtitle {
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .detail-item {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid var(--ag-border) !important;
+      border-radius: 9px !important;
+    }
+    .detail-item-label {
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      color: #93b4ff !important;
+      letter-spacing: 0.04em;
+    }
+    .detail-item-val {
+      font-size: 12.5px !important;
+      font-weight: 400 !important;
+      color: var(--ag-text) !important;
+    }
+
+    /* BI Generator & PPGI Views */
+    #biGeneratorView, #ppgiReviewView {
+      background: var(--ag-bg-grad) !important;
+    }
+    .bi-top-toolbar, .bi-breadcrumbs-wrap, .ppgi-audit-banner, .ppgi-upload-panel,
+    .ppgi-proposal-card, .bi-editor-panel, .modal-box {
+      background: var(--ag-surface) !important;
+      border: 1px solid var(--ag-border) !important;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+      border-radius: 12px !important;
+    }
+    .bi-selector-label, .bi-breadcrumbs-title {
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .bi-select-dropdown, .ppgi-select, .bi-editor-field input, .bi-editor-field textarea,
+    .modal-input-group input, .modal-input-group textarea {
+      background: rgba(10, 13, 21, 0.85) !important;
+      border: 1px solid var(--ag-border-strong) !important;
+      color: var(--ag-text) !important;
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      border-radius: 8px !important;
+    }
+    .bi-crumb-card {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid var(--ag-border) !important;
+      border-radius: 8px !important;
+    }
+    .bi-crumb-card:hover {
+      background: var(--ag-accent-soft) !important;
+      border-color: var(--ag-accent-border) !important;
+    }
+    .bi-crumb-level {
+      font-size: 10.5px !important;
+      font-weight: 500 !important;
+      color: var(--ag-text-subtle) !important;
+    }
+    .bi-crumb-name {
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      color: var(--ag-text) !important;
+    }
+
+    /* Refined Buttons (Soft Gradients, Balanced Weights) */
+    .btn-bi-primary, .btn-ppgi-apply, .btn-modal-primary {
+      background: var(--ag-accent-grad) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 3px 12px rgba(99, 118, 248, 0.26);
+      transition: all 0.18s ease !important;
+    }
+    .btn-bi-primary:hover, .btn-ppgi-apply:hover, .btn-modal-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-bi-success {
+      background: var(--ag-success-grad) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      border-radius: 8px !important;
+      box-shadow: 0 3px 12px rgba(46, 168, 126, 0.22);
+    }
+    .btn-bi-secondary, .btn-modal-action {
+      background: rgba(255, 255, 255, 0.045) !important;
+      color: var(--ag-text) !important;
+      border: 1px solid var(--ag-border-strong) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      border-radius: 8px !important;
+    }
+    .btn-bi-secondary:hover, .btn-modal-action:hover {
+      background: rgba(255, 255, 255, 0.09) !important;
+    }
+
+    /* PPGI Cards & Soft Diffs */
+    .ppgi-banner-title h2 {
+      font-size: 17px !important;
+      font-weight: 600 !important;
+      color: var(--ag-text) !important;
+      letter-spacing: -0.02em;
+    }
+    .ppgi-banner-title p {
+      font-size: 13px !important;
+      font-weight: 400 !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .ppgi-step-pill {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid var(--ag-border) !important;
+      font-weight: 400 !important;
+    }
+    .ppgi-step-pill.active {
+      background: linear-gradient(135deg, rgba(91, 124, 250, 0.14) 0%, rgba(124, 107, 246, 0.10) 100%) !important;
+      border-color: var(--ag-accent-border) !important;
+    }
+    .ppgi-step-pill.done {
+      background: linear-gradient(135deg, rgba(46, 168, 126, 0.14) 0%, rgba(36, 143, 112, 0.08) 100%) !important;
+      border-color: rgba(52, 211, 153, 0.30) !important;
+    }
+    .ppgi-dropzone {
+      background: linear-gradient(180deg, rgba(16, 21, 33, 0.7) 0%, rgba(13, 17, 27, 0.85) 100%) !important;
+      border: 1.5px dashed rgba(148, 163, 184, 0.28) !important;
+    }
+    .ppgi-dropzone:hover, .ppgi-dropzone.dragover {
+      border-color: #7c8aff !important;
+      background: linear-gradient(135deg, rgba(91, 124, 250, 0.09) 0%, rgba(124, 107, 246, 0.07) 100%) !important;
+    }
+    .ppgi-file-status, .ppgi-analysis-meta, .ppgi-card-header, .ppgi-card-footer,
+    .bi-editor-header, .bi-editor-tabs, .bi-editor-footer {
+      background: rgba(15, 19, 29, 0.72) !important;
+      border-color: var(--ag-border) !important;
+    }
+    .ppgi-prop-title, .bi-editor-header h3 {
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      color: var(--ag-text) !important;
+    }
+    .ppgi-diff-current {
+      background: var(--ag-danger-soft) !important;
+      border-color: rgba(244, 114, 130, 0.22) !important;
+      color: #f6c2ca !important;
+    }
+    .ppgi-diff-proposed {
+      background: var(--ag-success-soft) !important;
+      border-color: rgba(52, 211, 153, 0.22) !important;
+      color: #b7ebd4 !important;
+    }
+    .ppgi-rationale-box {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-left: 3px solid #7c8aff !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .badge-urgency-danger {
+      background: var(--ag-danger-soft) !important;
+      color: #f8a8b4 !important;
+      border: 1px solid rgba(244, 114, 130, 0.30) !important;
+      font-weight: 600 !important;
+    }
+    .badge-urgency-warning {
+      background: var(--ag-warn-soft) !important;
+      color: #f6cf7c !important;
+      border: 1px solid rgba(245, 180, 75, 0.30) !important;
+      font-weight: 600 !important;
+    }
+    .badge-urgency-info {
+      background: var(--ag-accent-soft) !important;
+      color: #b7c7ff !important;
+      border: 1px solid var(--ag-accent-border) !important;
+      font-weight: 600 !important;
+    }
+    .bi-draft-banner {
+      background: linear-gradient(135deg, rgba(245, 180, 75, 0.11) 0%, rgba(217, 138, 60, 0.08) 100%) !important;
+      border: 1px solid rgba(245, 180, 75, 0.32) !important;
+      color: #f7dfb0 !important;
+      font-size: 12.5px !important;
+    }
+    .bi-editor-tab {
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-color: var(--ag-border) !important;
+      color: var(--ag-text-muted) !important;
+    }
+    .bi-editor-tab.active {
+      background: var(--ag-accent-grad) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      font-weight: 600 !important;
+    }
+    .bi-editor-item-card {
+      background: rgba(255, 255, 255, 0.025) !important;
+      border: 1px solid var(--ag-border) !important;
+    }
+
     /* ======================================================== */
     /* PRINT / PDF GENERATION STYLES (FULL MULTI-PAGE FIX)      */
     /* ======================================================== */

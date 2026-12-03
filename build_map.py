@@ -39,10 +39,10 @@ def build_map_html(locations, bundels):
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="icon-192.png">
   
-  <!-- Google Fonts: Nunito -->
+  <!-- Google Fonts: Inter (Antigravity UI Typography) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -52,7 +52,7 @@ def build_map_html(locations, bundels):
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     }}
     html {{
       width: 100%;
@@ -61,7 +61,7 @@ def build_map_html(locations, bundels):
       overflow-x: hidden;
     }}
     body {{
-      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
       background: #0f172a;
       color: #e2e8f0;
       overflow: hidden;
@@ -72,7 +72,7 @@ def build_map_html(locations, bundels):
       flex-direction: column;
     }}
     button, input, select, textarea, .leaflet-container, .leaflet-tooltip {{
-      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     }}
 
     /* Header Bar */
