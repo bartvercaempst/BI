@@ -9733,8 +9733,28 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       return diffs;
     }
 
+    function getAllActiveDraftTerminalIds() {
+      return Object.keys(biDraftsStore || {}).filter(id => computeBiDraftDiffs(id).length > 0);
+    }
+
+    function switchToDraftBi(tid) {
+      currentSelectedBiTerminalId = tid;
+      renderBiDocument(tid);
+      if (biEditorOpen) renderBiEditor();
+    }
+
+    function discardAllBiDrafts() {
+      biDraftsStore = {};
+      saveBiDraftsStore();
+      toggleBiEditor(false);
+      populateBiSelectDropdown(true);
+      renderBiDocument(currentSelectedBiTerminalId);
+      showToast('Alle openstaande concept-wijzigingen verwijderd.', 'info');
+    }
+
     function updateBiDraftUI(termId) {
       const diffs = computeBiDraftDiffs(termId);
+      const allDraftIds = getAllActiveDraftTerminalIds();
       const badge = document.getElementById('biDraftCountBadge');
       const banner = document.getElementById('biDraftBanner');
       const bannerTxt = document.getElementById('biDraftBannerText');
@@ -9745,14 +9765,25 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
         badge.style.display = diffs.length > 0 ? 'inline-block' : 'none';
       }
       if (banner) {
-        banner.classList.toggle('active', diffs.length > 0);
+        banner.classList.toggle('active', diffs.length > 0 || allDraftIds.length > 0);
       }
-      if (bannerTxt && diffs.length > 0) {
-        bannerTxt.textContent = `${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} bewaard als concept. Ga gerust verder met aanpassen en klik op '🚀 Publiceren' zodra alles klaar is.`;
+      if (bannerTxt && (diffs.length > 0 || allDraftIds.length > 0)) {
+        if (allDraftIds.length > 1) {
+          const chipsHtml = allDraftIds.map(id => {
+            const b = rawResolvedBIs[id];
+            const nm = b ? b.metadata.terminal_naam : id;
+            const isCur = id === termId;
+            return `<button type="button" onclick="switchToDraftBi('${id}')" style="padding:3px 9px; border-radius:999px; font-size:11px; font-weight:600; cursor:pointer; border:1px solid ${isCur ? '#d9232e' : '#cbd5e1'}; background:${isCur ? '#d9232e' : '#ffffff'}; color:${isCur ? '#ffffff' : '#334155'};">${nm}</button>`;
+          }).join('');
+          bannerTxt.innerHTML = `Gedeeld concept actief in <strong>${allDraftIds.length} BI's</strong> (${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} op deze BI). Klik op een BI om te bekijken, of klik op <strong>Publiceren</strong> om alle ${allDraftIds.length} BI's samen te publiceren.`
+            + `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${chipsHtml}</div>`;
+        } else {
+          bannerTxt.textContent = `${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} bewaard als concept. Ga gerust verder met aanpassen en klik op 'Publiceren' zodra alles klaar is.`;
+        }
       }
       if (editorSum) {
         editorSum.textContent = diffs.length > 0
-          ? `✓ ${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} gedetecteerd voor nieuwe versie`
+          ? `✓ ${diffs.length} wijziging${diffs.length === 1 ? '' : 'en'} gedetecteerd voor nieuwe versie` + (allDraftIds.length > 1 ? ` · Totaal ${allDraftIds.length} BI's in concept` : '')
           : 'Nog geen aanpassingen ten opzichte van de gepubliceerde versie';
       }
     }
@@ -10131,7 +10162,11 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       const diffWrap = document.getElementById('publishAutoDiffWrap');
       const diffList = document.getElementById('publishAutoDiffList');
 
-      intro.innerHTML = `Publiceer een nieuwe officiële versie van de Bedieningsinstructie voor <strong>${bi.metadata.terminal_naam}</strong> (huidige versie: <strong>v${bi.metadata.huidige_versie}</strong>).`;
+      const otherDraftIds = getAllActiveDraftTerminalIds().filter(id => id !== termId);
+      const multiNote = otherDraftIds.length > 0
+        ? ` <br/><span style="color:#047857; font-weight:600;">+ ${otherDraftIds.length} andere BI${otherDraftIds.length === 1 ? '' : "'s"} met openstaand concept worden automatisch mee gepubliceerd.</span>`
+        : '';
+      intro.innerHTML = `Publiceer een nieuwe officiële versie van de Bedieningsinstructie voor <strong>${bi.metadata.terminal_naam}</strong> (huidige versie: <strong>v${bi.metadata.huidige_versie}</strong>).${multiNote}`;
 
       const currentVerNum = parseFloat(String(bi.metadata.huidige_versie).replace(/[^0-9.]/g, '')) || 1.0;
       verInput.value = (currentVerNum + 0.1).toFixed(1);
@@ -11222,7 +11257,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
                   <span style="font-size:12px; font-weight:600; color:#047857; background:#ecfdf5; padding:6px 12px; border-radius:8px; border:1px solid #a7f3d0;">Gearchiveerd ${activeProp.published_version ? '(v' + activeProp.published_version + ')' : ''}</span>
                 ` : `
                   <button class="btn-ppgi-dismiss" onclick="archivePpgiProposal('${activeProp.id}')">Archiveer</button>
-                  <button class="btn-ppgi-apply" onclick="adoptProposalToBiEditor('${activeProp.id}', '${firstTarget}')">Naar concept →</button>
+                  <button class="btn-ppgi-apply" onclick="adoptProposalToBiEditor('${activeProp.id}', '${firstTarget}')">${targets.length > 1 ? `Naar concept (${targets.length} BI's) →` : 'Naar concept →'}</button>
                 `}
               </div>
             </div>
@@ -11238,66 +11273,92 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
       showToast(`Voorstel ${propId} genegeerd.`, 'info');
     }
 
-    // Geijkte overdracht van PPGI-voorstel naar de BI-Editor (stap 3: aanpassen & publiceren)
+    // Geijkte overdracht van PPGI-voorstel naar de BI-Editor (past toe op ALLE betrokken BI's in target_terminals)
     function adoptProposalToBiEditor(propId, targetTerminalId) {
       const allProps = getCurrentPpgiProposalsList();
       const prop = allProps.find(p => p.id === propId);
       if (!prop) return;
 
-      const termId = targetTerminalId || (prop.target_terminals && prop.target_terminals[0]) || 'cro_brit';
-      const draft = ensureBiDraft(termId);
-      const ov = draft.overrides;
+      const rawTargets = (Array.isArray(prop.target_terminals) && prop.target_terminals.length > 0)
+        ? prop.target_terminals
+        : [targetTerminalId || 'cro_brit'];
+      const validTargets = Array.from(new Set(rawTargets.filter(tid => tid && (rawResolvedBIs[tid] || tid === targetTerminalId))));
+      if (validTargets.length === 0) validTargets.push(targetTerminalId || 'cro_brit');
+
+      const primaryTermId = (targetTerminalId && validTargets.includes(targetTerminalId)) ? targetTerminalId : validTargets[0];
       const doel = prop.doel_veld || 'risico';
-
-      if (doel === 'bron_referentie') {
-        ov.bron_referentie = prop.voorgestelde_waarde_ppgi;
-        biEditorActiveTab = 'algemeen';
-      } else if (doel === 'beveiliging') {
-        ov.beveiliging_infrabel = ov.beveiliging_infrabel
-          ? `${ov.beveiliging_infrabel} | ${prop.voorgestelde_waarde_ppgi}`
-          : prop.voorgestelde_waarde_ppgi;
-        biEditorActiveTab = 'algemeen';
-      } else if (doel === 'bedieningstijden') {
-        ov.bedieningstijden = prop.voorgestelde_waarde_ppgi;
-        biEditorActiveTab = 'algemeen';
-      } else if (doel === 'contact') {
-        const emailMatch = (prop.voorgestelde_waarde_ppgi || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-        ov.contacten_extra.push({
-          dienst: prop.titel.replace(/^Nieuwe mailbox.*?:/i, 'Mailbox Infrabel').trim(),
-          rol: 'PPGI Update',
-          telefoon: emailMatch ? emailMatch[0] : prop.voorgestelde_waarde_ppgi,
-          niveau: 'Niveau 3: Seinhuis'
-        });
-        biEditorActiveTab = 'contacten';
-      } else if (doel === 'procedure_aanvoer' || doel === 'procedure_rangering') {
-        const pKey = doel === 'procedure_rangering' ? 'procedure_2_rangering_spoor_872' : 'procedure_1_toegang';
-        if (!ov.procedures[pKey]) ov.procedures[pKey] = [];
-        ov.procedures[pKey].push({
-          stap: ov.procedures[pKey].length + 1,
-          titel: prop.titel,
-          beschrijving: prop.voorgestelde_waarde_ppgi
-        });
-        biEditorActiveTab = 'procedures';
-      } else {
-        ov.specifieke_risicos.push({
-          type: 'PPGI Veiligheidsclausule',
-          omschrijving: `${prop.titel}: ${prop.voorgestelde_waarde_ppgi}`,
-          bron: prop.bron_document
-        });
-        biEditorActiveTab = 'risicos';
-      }
-
-      if (!draft.adoptedProposalIds.includes(prop.id)) draft.adoptedProposalIds.push(prop.id);
       const note = `PPGI (${prop.id}): ${prop.titel} (${prop.bron_document})`;
-      if (!draft.adoptedNotes.includes(note)) draft.adoptedNotes.push(note);
+
+      validTargets.forEach(tid => {
+        const draft = ensureBiDraft(tid);
+        const ov = draft.overrides;
+
+        if (doel === 'bron_referentie') {
+          ov.bron_referentie = prop.voorgestelde_waarde_ppgi;
+          biEditorActiveTab = 'algemeen';
+        } else if (doel === 'beveiliging') {
+          const val = prop.voorgestelde_waarde_ppgi || '';
+          if (!ov.beveiliging_infrabel) {
+            ov.beveiliging_infrabel = val;
+          } else if (!ov.beveiliging_infrabel.includes(val)) {
+            ov.beveiliging_infrabel = `${ov.beveiliging_infrabel} | ${val}`;
+          }
+          biEditorActiveTab = 'algemeen';
+        } else if (doel === 'bedieningstijden') {
+          ov.bedieningstijden = prop.voorgestelde_waarde_ppgi;
+          biEditorActiveTab = 'algemeen';
+        } else if (doel === 'contact') {
+          const emailMatch = (prop.voorgestelde_waarde_ppgi || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+          const telVal = emailMatch ? emailMatch[0] : prop.voorgestelde_waarde_ppgi;
+          if (!ov.contacten_extra.some(c => c.telefoon === telVal)) {
+            ov.contacten_extra.push({
+              dienst: prop.titel.replace(/^Nieuwe mailbox.*?:/i, 'Mailbox Infrabel').trim(),
+              rol: 'PPGI Update',
+              telefoon: telVal,
+              niveau: 'Niveau 3: Seinhuis'
+            });
+          }
+          biEditorActiveTab = 'contacten';
+        } else if (doel === 'procedure_aanvoer' || doel === 'procedure_rangering') {
+          const pKey = doel === 'procedure_rangering' ? 'procedure_2_rangering_spoor_872' : 'procedure_1_toegang';
+          if (!ov.procedures[pKey]) ov.procedures[pKey] = [];
+          if (!ov.procedures[pKey].some(s => s.beschrijving === prop.voorgestelde_waarde_ppgi)) {
+            ov.procedures[pKey].push({
+              stap: ov.procedures[pKey].length + 1,
+              titel: prop.titel,
+              beschrijving: prop.voorgestelde_waarde_ppgi
+            });
+          }
+          biEditorActiveTab = 'procedures';
+        } else {
+          const riskDesc = `${prop.titel}: ${prop.voorgestelde_waarde_ppgi}`;
+          if (!ov.specifieke_risicos.some(r => r.omschrijving === riskDesc)) {
+            ov.specifieke_risicos.push({
+              type: 'PPGI Veiligheidsclausule',
+              omschrijving: riskDesc,
+              bron: prop.bron_document
+            });
+          }
+          biEditorActiveTab = 'risicos';
+        }
+
+        if (!draft.adoptedProposalIds.includes(prop.id)) draft.adoptedProposalIds.push(prop.id);
+        if (!draft.adoptedNotes.includes(note)) draft.adoptedNotes.push(note);
+      });
 
       saveBiDraftsStore();
 
-      currentSelectedBiTerminalId = termId;
+      currentSelectedBiTerminalId = primaryTermId;
       switchMainTab('bi');
+      populateBiSelectDropdown(true);
       toggleBiEditor(true);
       switchBiEditorTab(biEditorActiveTab);
-      showToast(`✓ Voorstel ${prop.id} overgenomen in BI-Editor. Pas aan waar nodig en klik op 'Publiceren'.`, 'success');
+      showToast(
+        validTargets.length > 1
+          ? `Voorstel ${prop.id} overgenomen in concept voor ${validTargets.length} BI's. Klik op de BI-chips om te controleren of klik op 'Publiceren' om alle ${validTargets.length} BI's samen bij te werken.`
+          : `Voorstel ${prop.id} overgenomen in BI-Editor. Pas aan waar nodig en klik op 'Publiceren'.`,
+        'success'
+      );
     }
 
     // Achterwaartse alias voor eventuele oude aanroepen
