@@ -9453,6 +9453,37 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       document.getElementById('aiSettingsModal')?.classList.remove('active');
     }
 
+    async function discoverAvailableGeminiModels(apiKey) {
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || `HTTP ${resp.status}`;
+        throw new Error(`HTTP ${resp.status}: ${msg}`);
+      }
+      const models = Array.isArray(data.models) ? data.models : [];
+      const genModels = models
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(name => /^gemini/i.test(name) && !/(embedding|imagen|veo|tts|audio|robotics|aqa|bison|gecko|image-generation|live|native-audio|computer-use)/i.test(name));
+
+      // Rangschik: nieuwste stabiele/flash modellen eerst, dan pro, dan overige
+      const scoreModel = (m) => {
+        const low = m.toLowerCase();
+        let s = 0;
+        if (low.includes('gemini-4')) s += 400;
+        else if (low.includes('gemini-3')) s += 300;
+        else if (low.includes('gemini-2.5')) s += 250;
+        else if (low.includes('gemini-2.0')) s += 150;
+        else if (low.includes('flash-latest')) s += 260;
+        else if (low.includes('pro-latest')) s += 220;
+        if (low.includes('hydrogen') || low.includes('flash')) s += 40;
+        if (low.includes('lite')) s -= 10;
+        if (low.includes('preview') || low.includes('exp')) s -= 15;
+        return s;
+      };
+      return Array.from(new Set(genModels)).sort((a, b) => scoreModel(b) - scoreModel(a));
+    }
+
     async function testGeminiApiConnection() {
       const apiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
       const modSel = document.getElementById('geminiModelSelect');
@@ -9471,40 +9502,32 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       if (btn) btn.disabled = true;
 
       try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const msg = data?.error?.message || `HTTP ${resp.status}`;
+        const genModels = await discoverAvailableGeminiModels(apiKey);
+        if (genModels.length === 0) {
           stEl.className = 'ppgi-api-test-status err';
-          stEl.innerHTML = `<strong>Verbinding mislukt (HTTP ${resp.status}):</strong> ${msg}`;
+          stEl.innerHTML = '<strong>Geen geschikte Gemini-tekstmodellen gevonden op deze sleutel.</strong>';
           return;
         }
 
-        const models = Array.isArray(data.models) ? data.models : [];
-        const genModels = models
-          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => String(m.name || '').replace(/^models\//, ''))
-          .filter(Boolean);
+        const chosen = modSel ? modSel.value : '';
+        const bestAvailable = genModels.includes(chosen) ? chosen : genModels[0];
 
-        const chosen = modSel ? modSel.value : 'gemini-4-hydrogen';
-        const preferredOrder = [chosen, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
-        const bestAvailable = preferredOrder.find(m => genModels.includes(m)) || genModels[0] || chosen;
-
-        if (modSel && bestAvailable) {
-          if (!Array.from(modSel.options).some(o => o.value === bestAvailable)) {
+        if (modSel) {
+          modSel.innerHTML = '';
+          genModels.slice(0, 12).forEach((m, idx) => {
             const opt = document.createElement('option');
-            opt.value = bestAvailable;
-            opt.textContent = `${bestAvailable} (Gedetecteerd)`;
+            opt.value = m;
+            opt.textContent = idx === 0 ? `${m} (Aanbevolen voor jouw sleutel)` : m;
             modSel.appendChild(opt);
-          }
+          });
           modSel.value = bestAvailable;
         }
 
         stEl.className = 'ppgi-api-test-status ok';
-        stEl.innerHTML = `<strong>Verbinding geslaagd.</strong> ${genModels.length} modellen beschikbaar op deze sleutel. Actief model: <strong>${bestAvailable}</strong> (klik op Opslaan).`;
+        stEl.innerHTML = `<strong>Verbinding geslaagd.</strong> ${genModels.length} werkende modellen gedetecteerd. Geselecteerd: <strong>${bestAvailable}</strong> (klik op Opslaan).`;
       } catch(err) {
         stEl.className = 'ppgi-api-test-status err';
-        stEl.innerHTML = `<strong>Netwerk- of CORS-fout:</strong> ${err.message || err}`;
+        stEl.innerHTML = `<strong>Verbinding mislukt:</strong> ${err.message || err}`;
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -10694,20 +10717,37 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
   ]
 }`;
 
-      // Probeer gekozen model eerst; bij 404 (model niet beschikbaar op deze sleutel) automatisch fallback naar andere Gemini-modellen
-      const preferredModels = Array.from(new Set([
-        cfg.model || 'gemini-4-hydrogen',
-        'gemini-4-hydrogen',
-        'gemini-3.8-flash',
-        'gemini-2.5-flash',
-        'gemini-2.5-pro'
-      ].filter(Boolean)));
+      // Haal live de beschikbare modellen op voor deze API-sleutel zodat we altijd een geldig model gebruiken
+      let candidateModels = [];
+      try {
+        const liveModels = await discoverAvailableGeminiModels(apiKey);
+        if (cfg.model && liveModels.includes(cfg.model)) {
+          candidateModels = [cfg.model].concat(liveModels.filter(m => m !== cfg.model));
+        } else {
+          candidateModels = liveModels;
+        }
+      } catch(discErr) {
+        if (/api key not valid|invalid api key|HTTP 401|HTTP 403/i.test(String(discErr.message || discErr))) {
+          throw discErr;
+        }
+      }
+      if (candidateModels.length === 0) {
+        candidateModels = Array.from(new Set([
+          cfg.model || 'gemini-flash-latest',
+          'gemini-flash-latest',
+          'gemini-2.5-flash',
+          'gemini-3-flash-preview',
+          'gemini-4-hydrogen'
+        ].filter(Boolean)));
+      }
+      // Probeer maximaal de top 5 beschikbare modellen
+      candidateModels = candidateModels.slice(0, 5);
 
       let lastErr = null;
       let successData = null;
-      let usedModel = preferredModels[0];
+      let usedModel = candidateModels[0];
 
-      for (const modelName of preferredModels) {
+      for (const modelName of candidateModels) {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
           const resp = await fetch(url, {
@@ -10723,16 +10763,20 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
             const errJson = await resp.json().catch(() => ({}));
             const errMsg = errJson?.error?.message || `HTTP ${resp.status}`;
             lastErr = new Error(`HTTP ${resp.status} (${modelName}): ${errMsg}`);
-            // Bij ongeldige API-sleutel of quota-overschrijding meteen stoppen (andere modellen geven zelfde fout)
             if (resp.status === 401 || resp.status === 403 || /api key not valid|invalid api key/i.test(errMsg)) {
               throw lastErr;
             }
-            // Bij 404 (model niet beschikbaar) of 400 proberen we het volgende model in de lijst
             continue;
           }
 
           successData = await resp.json();
           usedModel = modelName;
+          // Bewaar werkend model automatisch zodat volgende runs direct slagen
+          if (usedModel && usedModel !== cfg.model) {
+            try {
+              localStorage.setItem(STORAGE_AI_SETTINGS_KEY, JSON.stringify({ apiKey, model: usedModel }));
+            } catch(e) {}
+          }
           break;
         } catch(fetchErr) {
           lastErr = fetchErr;
