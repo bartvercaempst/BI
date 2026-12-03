@@ -1631,8 +1631,10 @@ def get_bi_html_markup(locations):
           <div class="modal-input-group">
             <label>Gemini Model</label>
             <select id="geminiModelSelect" class="ppgi-select">
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Aanbevolen — snel &amp; nauwkeurig)</option>
-              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Uitgebreide analyse)</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Aanbevolen — snel &amp; nauwkeurig)</option>
+              <option value="gemini-4-neon">Gemini 4 Neon (Uitgebreide documentanalyse)</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon (Diepste redenering)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (Stabiel Flash-model)</option>
             </select>
           </div>
         </div>
@@ -2852,7 +2854,7 @@ def get_bi_javascript():
         const raw = localStorage.getItem(STORAGE_AI_SETTINGS_KEY);
         if (raw) return JSON.parse(raw);
       }} catch(e) {{}}
-      return {{ apiKey: '', model: 'gemini-2.5-flash' }};
+      return {{ apiKey: '', model: 'gemini-4-hydrogen' }};
     }}
 
     function updateAiEngineBadge() {{
@@ -2868,7 +2870,7 @@ def get_bi_javascript():
       const keyIn = document.getElementById('geminiApiKeyInput');
       const modSel = document.getElementById('geminiModelSelect');
       if (keyIn) keyIn.value = cfg.apiKey || '';
-      if (modSel) modSel.value = cfg.model || 'gemini-2.5-flash';
+      if (modSel) modSel.value = (cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen';
       document.getElementById('aiSettingsModal')?.classList.add('active');
     }}
 
@@ -2878,7 +2880,7 @@ def get_bi_javascript():
 
     function saveAiSettings() {{
       const apiKey = (document.getElementById('geminiApiKeyInput')?.value || '').trim();
-      const model = document.getElementById('geminiModelSelect')?.value || 'gemini-2.5-flash';
+      const model = document.getElementById('geminiModelSelect')?.value || 'gemini-4-hydrogen';
       try {{
         localStorage.setItem(STORAGE_AI_SETTINGS_KEY, JSON.stringify({{ apiKey, model }}));
       }} catch(e) {{}}
@@ -3687,7 +3689,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
   ]
 }}`;
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${{cfg.model || 'gemini-2.5-flash'}}:generateContent?key=${{encodeURIComponent(cfg.apiKey)}}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${{(cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen'}}:generateContent?key=${{encodeURIComponent(cfg.apiKey)}}`;
       const resp = await fetch(url, {{
         method: 'POST',
         headers: {{ 'Content-Type': 'application/json' }},
@@ -3863,7 +3865,7 @@ Geef UITSLUITEND een geldig JSON-object terug met structuur:
         if (cfg.apiKey) {{
           try {{
             proposals = await callGeminiPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
-            engineUsed = `Gemini AI (${{cfg.model || 'gemini-2.5-flash'}})`;
+            engineUsed = `Gemini AI (${{(cfg.model && !cfg.model.startsWith('gemini-2.')) ? cfg.model : 'gemini-4-hydrogen'}})`;
           }} catch(aiErr) {{
             console.warn('Gemini API fallback naar lokale analyser:', aiErr);
             proposals = runLocalPpgiComparison(uploadedPpgiState.text, uploadedPpgiState.fileName, zoneObj, zoneBis);
