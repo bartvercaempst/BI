@@ -2872,24 +2872,25 @@ def get_bi_styles():
       padding: 0 !important;
     }
 
-    /* Map Floating Hub Bar: Dark Charcoal Command Pill matching Left Rail */
-    .map-float-hubs, .hub-buttons {
-      background: rgba(19, 23, 32, 0.94) !important;
+    /* Map Floating Hub Bar: Crisp High-Contrast Light Pill with DB Signal Red Active */
+    .map-float-hubs, .hub-buttons, .hub-nav {
+      background: rgba(255, 255, 255, 0.96) !important;
       backdrop-filter: blur(14px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28) !important;
+      border: 1px solid var(--v3-hairline) !important;
+      box-shadow: var(--v3-shadow-md) !important;
       border-radius: 12px !important;
       padding: 4px !important;
     }
     .hub-btn {
       font-size: var(--text-sm) !important;
-      color: #e2e8f0 !important;
+      color: #1f2937 !important;
+      font-weight: 500 !important;
       border-radius: 8px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
     .hub-btn:hover {
-      background: rgba(255, 255, 255, 0.1) !important;
-      color: #ffffff !important;
+      background: var(--v3-surface-2) !important;
+      color: var(--v3-ink) !important;
     }
     .hub-btn.active {
       background: var(--v3-accent) !important;
@@ -2897,9 +2898,10 @@ def get_bi_styles():
       font-weight: 600 !important;
     }
     .hub-btn-gps {
-      background: rgba(255, 255, 255, 0.12) !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.16) !important;
+      background: #fff1f2 !important;
+      color: var(--v3-accent) !important;
+      border-color: rgba(217, 35, 46, 0.22) !important;
+      font-weight: 600 !important;
     }
     .layer-opt {
       font-size: var(--text-sm) !important;
