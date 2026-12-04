@@ -5117,6 +5117,404 @@
     /* ======================================================== */
     /* PRINT / PDF GENERATION STYLES (FULL MULTI-PAGE FIX)      */
     /* ======================================================== */
+    /* ======================================================== */
+    /* V3: GEMINI FRONTEND DESIGN — ARCHITECTURAL RAIL WORKSPACE*/
+    /* ======================================================== */
+    :root {
+      --v3-canvas: #f5f6f8;
+      --v3-surface: #ffffff;
+      --v3-surface-2: #eef0f4;
+      --v3-ink: #111827;
+      --v3-muted: #4b5563;
+      --v3-subtle: #6b7280;
+      --v3-hairline: rgba(17, 24, 39, 0.08);
+      --v3-hairline-strong: rgba(17, 24, 39, 0.15);
+      --v3-accent: #d9232e;
+      --v3-accent-soft: rgba(217, 35, 46, 0.08);
+      --v3-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.04);
+      --v3-shadow-md: 0 2px 6px rgba(17, 24, 39, 0.04), 0 14px 34px rgba(17, 24, 39, 0.07);
+      --v3-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --text-heading: 17px;
+      --text-body: 13.5px;
+      --text-sm: 12px;
+    }
+
+    body {
+      background: var(--v3-canvas) !important;
+      color: var(--v3-ink) !important;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Left Rail: crisp architectural light rail */
+    .header {
+      background: var(--v3-surface) !important;
+      border-right: 1px solid var(--v3-hairline) !important;
+      box-shadow: none !important;
+    }
+    .main-tab-btn {
+      font-size: var(--text-sm) !important;
+      color: var(--v3-muted) !important;
+      border-radius: 10px !important;
+      transition: background-color 160ms var(--v3-ease), color 160ms var(--v3-ease) !important;
+    }
+    .main-tab-btn:hover {
+      background: var(--v3-surface-2) !important;
+      color: var(--v3-ink) !important;
+    }
+    .main-tab-btn.active {
+      background: var(--v3-accent-soft) !important;
+      color: var(--v3-accent) !important;
+      font-weight: 600 !important;
+    }
+
+    /* Map Sidebar: clean hairline sheet + connected segmented filter control */
+    .sidebar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid var(--v3-hairline) !important;
+      box-shadow: var(--v3-shadow-md) !important;
+      border-radius: 14px !important;
+    }
+    .search-input {
+      background: var(--v3-surface-2) !important;
+      border: 1px solid transparent !important;
+      color: var(--v3-ink) !important;
+      font-size: var(--text-body) !important;
+      border-radius: 10px !important;
+      transition: background-color 160ms var(--v3-ease), border-color 160ms var(--v3-ease) !important;
+    }
+    .search-input:focus {
+      background: var(--v3-surface) !important;
+      border-color: var(--v3-hairline-strong) !important;
+      outline: none !important;
+    }
+    .filter-chips {
+      background: var(--v3-surface-2) !important;
+      padding: 3px !important;
+      border-radius: 10px !important;
+      gap: 2px !important;
+      border: 1px solid var(--v3-hairline) !important;
+    }
+    .filter-chip {
+      background: transparent !important;
+      border: none !important;
+      color: var(--v3-muted) !important;
+      font-size: var(--text-sm) !important;
+      font-weight: 500 !important;
+      border-radius: 7px !important;
+      padding: 5px 8px !important;
+      transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
+    }
+    .filter-chip:hover {
+      color: var(--v3-ink) !important;
+    }
+    .filter-chip.active {
+      background: var(--v3-surface) !important;
+      color: var(--v3-ink) !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08) !important;
+    }
+    .sidebar-stats {
+      background: var(--v3-canvas) !important;
+      color: var(--v3-subtle) !important;
+      font-size: var(--text-sm) !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .loc-card {
+      border-radius: 8px !important;
+      border: none !important;
+      border-bottom: 1px solid var(--v3-hairline) !important;
+      border-left: 2.5px solid transparent !important;
+      padding: 10px 11px !important;
+      margin-bottom: 0 !important;
+      transition: background-color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
+    }
+    .loc-card:last-child { border-bottom: none !important; }
+    .loc-card:hover {
+      background: var(--v3-canvas) !important;
+      border-color: var(--v3-hairline) !important;
+    }
+    .loc-card.selected {
+      background: #fff5f5 !important;
+      border-left: 2.5px solid var(--v3-accent) !important;
+    }
+    .loc-card-title {
+      font-size: var(--text-body) !important;
+      font-weight: 600 !important;
+      color: var(--v3-ink) !important;
+      letter-spacing: -0.01em;
+    }
+    .loc-card-details {
+      font-size: var(--text-sm) !important;
+      color: var(--v3-muted) !important;
+    }
+    .loc-card-distance {
+      background: transparent !important;
+      border: none !important;
+      color: var(--v3-muted) !important;
+      font-size: var(--text-sm) !important;
+      font-weight: 600 !important;
+      font-variant-numeric: tabular-nums;
+      padding: 0 !important;
+    }
+
+    /* Map Floating Hub Bar: unified connected control */
+    .map-float-hubs {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid var(--v3-hairline) !important;
+      box-shadow: var(--v3-shadow-sm) !important;
+      border-radius: 11px !important;
+      padding: 3px !important;
+    }
+    .hub-btn, .layer-opt {
+      font-size: var(--text-sm) !important;
+      color: var(--v3-muted) !important;
+      border-radius: 8px !important;
+      transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
+    }
+    .hub-btn.active, .layer-opt.active {
+      background: var(--v3-ink) !important;
+      color: #ffffff !important;
+    }
+    .hub-btn-gps {
+      background: var(--v3-accent-soft) !important;
+      color: var(--v3-accent) !important;
+      border-color: transparent !important;
+    }
+
+    /* Screen 2: BI Outline & Plain Typographic Breadcrumbs (Sentence Case, No Pill Clutter) */
+    #biGeneratorView {
+      background: var(--v3-canvas) !important;
+    }
+    .bi-outline-sidebar {
+      background: var(--v3-surface) !important;
+      border-right: 1px solid var(--v3-hairline) !important;
+    }
+    .bi-outline-label {
+      font-size: var(--text-sm) !important;
+      font-weight: 600 !important;
+      color: var(--v3-subtle) !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+      margin-bottom: 6px !important;
+    }
+    .bi-outline-link {
+      font-size: var(--text-body) !important;
+      color: var(--v3-muted) !important;
+      border-radius: 7px !important;
+      padding: 7px 10px !important;
+      transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
+    }
+    .bi-outline-link:hover {
+      background: var(--v3-canvas) !important;
+      color: var(--v3-ink) !important;
+    }
+    .bi-outline-link.active {
+      background: var(--v3-accent-soft) !important;
+      color: var(--v3-ink) !important;
+      box-shadow: none !important;
+      border-left: 2.5px solid var(--v3-accent) !important;
+    }
+    .bi-top-toolbar {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom: 1px solid var(--v3-hairline) !important;
+      padding: 10px 24px !important;
+      flex-wrap: nowrap !important;
+    }
+    .bi-breadcrumbs-wrap {
+      min-width: 0 !important;
+      overflow: hidden !important;
+    }
+    .bi-breadcrumbs-list {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      white-space: nowrap !important;
+    }
+    .bi-toolbar-actions {
+      flex-shrink: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    /* Mobile bottom bar: crisp architectural light surface matching desktop */
+    .mobile-bottom-bar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-top: 1px solid var(--v3-hairline) !important;
+      box-shadow: 0 -4px 16px rgba(17, 24, 39, 0.06) !important;
+    }
+    .mob-nav-btn {
+      color: var(--v3-muted) !important;
+      background: transparent !important;
+      border-radius: 10px !important;
+      font-weight: 500 !important;
+    }
+    .mob-nav-btn.active {
+      background: var(--v3-accent-soft) !important;
+      color: var(--v3-accent) !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
+    }
+    .bi-crumb-card {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 6px !important;
+      padding: 4px 7px !important;
+      transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
+    }
+    .bi-crumb-card:hover {
+      background: var(--v3-surface-2) !important;
+    }
+    .bi-crumb-name {
+      font-size: var(--text-sm) !important;
+      font-weight: 500 !important;
+      color: var(--v3-muted) !important;
+    }
+    .bi-crumb-card.is-current {
+      background: transparent !important;
+      border-bottom: 2px solid var(--v3-accent) !important;
+      border-radius: 0 !important;
+      padding-bottom: 3px !important;
+    }
+    .bi-crumb-card.is-current .bi-crumb-name {
+      color: var(--v3-ink) !important;
+      font-weight: 600 !important;
+    }
+
+    /* Buttons: Restrained Architectural Ink Primary + Crisp Ghost Secondary */
+    .btn-bi-primary, .btn-ppgi-apply, .btn-modal-primary, #btnOpenBiFromDetail {
+      background: var(--v3-ink) !important;
+      color: #ffffff !important;
+      border: 1px solid var(--v3-ink) !important;
+      font-size: var(--text-body) !important;
+      font-weight: 500 !important;
+      padding: 8px 15px !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+      transition: background-color 160ms var(--v3-ease), transform 160ms var(--v3-ease) !important;
+    }
+    .btn-bi-primary:hover, .btn-ppgi-apply:hover, .btn-modal-primary:hover, #btnOpenBiFromDetail:hover {
+      background: #1f2937 !important;
+      filter: none !important;
+    }
+    .btn-bi-secondary, .btn-bi-success, .btn-modal-action, .btn-ppgi-dismiss {
+      background: var(--v3-surface) !important;
+      color: var(--v3-ink) !important;
+      border: 1px solid var(--v3-hairline-strong) !important;
+      font-size: var(--text-body) !important;
+      font-weight: 500 !important;
+      padding: 7px 14px !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+      transition: background-color 160ms var(--v3-ease), border-color 160ms var(--v3-ease) !important;
+    }
+    .btn-bi-secondary:hover, .btn-bi-success:hover, .btn-modal-action:hover, .btn-ppgi-dismiss:hover {
+      background: var(--v3-canvas) !important;
+      border-color: rgba(17, 24, 39, 0.28) !important;
+    }
+
+    /* BI-Editor Tabs: Clean Architectural Underline Bar (No Box Wall) */
+    .bi-editor-panel {
+      border: 1px solid var(--v3-hairline) !important;
+      border-top: 2.5px solid var(--v3-accent) !important;
+      border-radius: 12px !important;
+      box-shadow: var(--v3-shadow-md) !important;
+    }
+    .bi-editor-tabs {
+      background: var(--v3-surface) !important;
+      border-bottom: 1px solid var(--v3-hairline) !important;
+      padding: 0 20px !important;
+      gap: 4px !important;
+    }
+    .bi-editor-tab {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 2px solid transparent !important;
+      border-radius: 0 !important;
+      padding: 11px 12px !important;
+      font-size: var(--text-body) !important;
+      color: var(--v3-muted) !important;
+      font-weight: 500 !important;
+      transition: color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
+    }
+    .bi-editor-tab:hover {
+      color: var(--v3-ink) !important;
+    }
+    .bi-editor-tab.active {
+      background: transparent !important;
+      color: var(--v3-ink) !important;
+      font-weight: 600 !important;
+      border-bottom: 2px solid var(--v3-accent) !important;
+    }
+    .bi-editor-tab.active .bi-tab-change-badge {
+      background: var(--v3-accent) !important;
+      color: #ffffff !important;
+    }
+    .bi-editor-field label {
+      font-size: var(--text-sm) !important;
+      font-weight: 600 !important;
+      color: var(--v3-muted) !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+    }
+
+    /* Pending BI Drawer Segmented Tabs */
+    .bi-pending-tabs {
+      background: var(--v3-surface-2) !important;
+      padding: 3px !important;
+      border-radius: 8px !important;
+    }
+    .bi-pending-tab {
+      font-size: var(--text-sm) !important;
+      border-radius: 6px !important;
+      border: none !important;
+      transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
+    }
+
+    /* Screen 3: PPGI 3-Step Wizard Polish */
+    #ppgiReviewView {
+      background: var(--v3-canvas) !important;
+    }
+    .ppgi-stepper-bar {
+      background: var(--v3-surface) !important;
+      border-bottom: 1px solid var(--v3-hairline) !important;
+    }
+    .ppgi-step-title {
+      font-size: var(--text-body) !important;
+    }
+    .ppgi-step-sub {
+      font-size: var(--text-sm) !important;
+    }
+    .ppgi-wizard-card, .ppgi-detail-card {
+      border: 1px solid var(--v3-hairline) !important;
+      box-shadow: var(--v3-shadow-sm) !important;
+      border-radius: 14px !important;
+    }
+    .ppgi-master-col {
+      background: var(--v3-surface) !important;
+      border-right: 1px solid var(--v3-hairline) !important;
+    }
+    .ppgi-proposal-card {
+      border: none !important;
+      border-bottom: 1px solid var(--v3-hairline) !important;
+      border-left: 2.5px solid transparent !important;
+      border-radius: 8px !important;
+      transition: background-color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
+    }
+    .ppgi-proposal-card.selected {
+      background: #fff5f5 !important;
+      border-left: 2.5px solid var(--v3-accent) !important;
+      box-shadow: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -8531,9 +8929,9 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
           <span class="bi-crumb-name">${h.level_4_moederbundel.naam}</span>
         </div>
         <span class="bi-crumb-arrow">/</span>
-        <div class="bi-crumb-card" style="border-color:#3b82f6; background:rgba(37,99,235,0.15);">
-          <span class="bi-crumb-level" style="color:#60a5fa;">Niveau 5: Terminal</span>
-          <span class="bi-crumb-name" style="color:#93c5fd;">${h.level_5_terminal.naam}</span>
+        <div class="bi-crumb-card is-current">
+          <span class="bi-crumb-level">Niveau 5: Terminal</span>
+          <span class="bi-crumb-name">${h.level_5_terminal.naam}</span>
         </div>
       `;
 
