@@ -2728,49 +2728,55 @@ def get_bi_styles():
     }
 
     /* Left Rail: Deep Rail-Steel Charcoal (#131720) with DB Signal Red Active Indicator */
-    .header {
+    header.app-rail {
       background: var(--v3-rail) !important;
-      border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
-      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.16) !important;
-      width: 74px !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.18) !important;
     }
-    .header-logo-mark {
+    header.app-rail .brand-titles h1 {
+      color: #ffffff !important;
+    }
+    header.app-rail .app-logo {
       background: var(--v3-accent) !important;
       color: #ffffff !important;
       box-shadow: 0 4px 14px rgba(217, 35, 46, 0.42) !important;
       border-radius: 10px !important;
     }
-    .region-pill {
-      background: rgba(255, 255, 255, 0.09) !important;
+    header.app-rail .rail-region-pill, .region-pill {
+      background: rgba(255, 255, 255, 0.10) !important;
       color: #e5e7eb !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
     }
-    .main-tab-btn {
+    header.app-rail .nav-tab-btn {
       font-size: 11.5px !important;
-      color: var(--v3-rail-text) !important;
+      color: #9ca3af !important;
       border-radius: 11px !important;
-      padding: 10px 6px !important;
       transition: background-color 160ms var(--v3-ease), color 160ms var(--v3-ease) !important;
     }
-    .main-tab-btn svg {
+    header.app-rail .nav-tab-btn .ui-ico,
+    header.app-rail .nav-tab-btn svg {
       stroke: currentColor !important;
     }
-    .main-tab-btn:hover {
+    header.app-rail .nav-tab-btn:hover {
       background: var(--v3-rail-hover) !important;
       color: #ffffff !important;
     }
-    .main-tab-btn.active {
+    header.app-rail .nav-tab-btn.active {
       background: var(--v3-accent) !important;
       color: #ffffff !important;
       font-weight: 600 !important;
-      box-shadow: 0 4px 14px rgba(217, 35, 46, 0.35) !important;
+      box-shadow: 0 4px 14px rgba(217, 35, 46, 0.38) !important;
     }
-    .rail-icon-btn {
-      color: var(--v3-rail-text) !important;
+    header.app-rail .nav-tab-btn.active .ui-ico {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+    header.app-rail .rail-icon-btn {
+      color: #9ca3af !important;
       background: transparent !important;
       border-color: transparent !important;
     }
-    .rail-icon-btn:hover {
+    header.app-rail .rail-icon-btn:hover {
       background: var(--v3-rail-hover) !important;
       color: #ffffff !important;
     }
@@ -2867,17 +2873,17 @@ def get_bi_styles():
     }
 
     /* Map Floating Hub Bar: Dark Charcoal Command Pill matching Left Rail */
-    .map-float-hubs {
-      background: rgba(19, 23, 32, 0.92) !important;
+    .map-float-hubs, .hub-buttons {
+      background: rgba(19, 23, 32, 0.94) !important;
       backdrop-filter: blur(14px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28) !important;
       border-radius: 12px !important;
       padding: 4px !important;
     }
     .hub-btn {
       font-size: var(--text-sm) !important;
-      color: #cbd5e1 !important;
+      color: #e2e8f0 !important;
       border-radius: 8px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
@@ -2949,6 +2955,7 @@ def get_bi_styles():
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
     }
     .bi-breadcrumbs-wrap {
+      flex: 1 1 auto !important;
       min-width: 0 !important;
       overflow: hidden !important;
     }
@@ -2956,6 +2963,7 @@ def get_bi_styles():
       flex-wrap: nowrap !important;
       overflow-x: auto !important;
       white-space: nowrap !important;
+      scrollbar-width: none !important;
     }
     .bi-toolbar-actions {
       flex-shrink: 0 !important;
