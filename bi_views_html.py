@@ -2693,23 +2693,29 @@ def get_bi_styles():
     /* PRINT / PDF GENERATION STYLES (FULL MULTI-PAGE FIX)      */
     /* ======================================================== */
     /* ======================================================== */
-    /* V3: GEMINI FRONTEND DESIGN — ARCHITECTURAL RAIL WORKSPACE*/
+    /* V3: GEMINI FRONTEND DESIGN — DB CARGO RAIL COMMAND UI    */
     /* ======================================================== */
     :root {
-      --v3-canvas: #f5f6f8;
+      --v3-rail: #131720;
+      --v3-rail-hover: rgba(255, 255, 255, 0.08);
+      --v3-rail-text: #9ca3af;
+      --v3-canvas: #e8ecf1;
+      --v3-canvas-soft: #f3f5f8;
       --v3-surface: #ffffff;
-      --v3-surface-2: #eef0f4;
+      --v3-surface-2: #eef1f5;
       --v3-ink: #111827;
       --v3-muted: #4b5563;
       --v3-subtle: #6b7280;
-      --v3-hairline: rgba(17, 24, 39, 0.08);
-      --v3-hairline-strong: rgba(17, 24, 39, 0.15);
+      --v3-hairline: rgba(17, 24, 39, 0.09);
+      --v3-hairline-strong: rgba(17, 24, 39, 0.16);
       --v3-accent: #d9232e;
-      --v3-accent-soft: rgba(217, 35, 46, 0.08);
-      --v3-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.04);
-      --v3-shadow-md: 0 2px 6px rgba(17, 24, 39, 0.04), 0 14px 34px rgba(17, 24, 39, 0.07);
+      --v3-accent-hover: #b91c1c;
+      --v3-accent-soft: rgba(217, 35, 46, 0.10);
+      --v3-shadow-sm: 0 2px 6px rgba(17, 24, 39, 0.06);
+      --v3-shadow-md: 0 10px 30px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.04);
+      --v3-shadow-sheet: 0 18px 50px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.05);
       --v3-ease: cubic-bezier(0.22, 1, 0.36, 1);
-      --text-heading: 17px;
+      --text-heading: 20px;
       --text-body: 13.5px;
       --text-sm: 12px;
     }
@@ -2721,46 +2727,75 @@ def get_bi_styles():
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Left Rail: crisp architectural light rail */
+    /* Left Rail: Deep Rail-Steel Charcoal (#131720) with DB Signal Red Active Indicator */
     .header {
-      background: var(--v3-surface) !important;
-      border-right: 1px solid var(--v3-hairline) !important;
-      box-shadow: none !important;
+      background: var(--v3-rail) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.16) !important;
+      width: 74px !important;
+    }
+    .header-logo-mark {
+      background: var(--v3-accent) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(217, 35, 46, 0.42) !important;
+      border-radius: 10px !important;
+    }
+    .region-pill {
+      background: rgba(255, 255, 255, 0.09) !important;
+      color: #e5e7eb !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
     }
     .main-tab-btn {
-      font-size: var(--text-sm) !important;
-      color: var(--v3-muted) !important;
-      border-radius: 10px !important;
+      font-size: 11.5px !important;
+      color: var(--v3-rail-text) !important;
+      border-radius: 11px !important;
+      padding: 10px 6px !important;
       transition: background-color 160ms var(--v3-ease), color 160ms var(--v3-ease) !important;
     }
+    .main-tab-btn svg {
+      stroke: currentColor !important;
+    }
     .main-tab-btn:hover {
-      background: var(--v3-surface-2) !important;
-      color: var(--v3-ink) !important;
+      background: var(--v3-rail-hover) !important;
+      color: #ffffff !important;
     }
     .main-tab-btn.active {
-      background: var(--v3-accent-soft) !important;
-      color: var(--v3-accent) !important;
+      background: var(--v3-accent) !important;
+      color: #ffffff !important;
       font-weight: 600 !important;
+      box-shadow: 0 4px 14px rgba(217, 35, 46, 0.35) !important;
+    }
+    .rail-icon-btn {
+      color: var(--v3-rail-text) !important;
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+    .rail-icon-btn:hover {
+      background: var(--v3-rail-hover) !important;
+      color: #ffffff !important;
     }
 
-    /* Map Sidebar: clean hairline sheet + connected segmented filter control */
+    /* Map Sidebar: High-Craft Architectural Sheet */
     .sidebar {
-      background: rgba(255, 255, 255, 0.96) !important;
+      background: rgba(255, 255, 255, 0.97) !important;
       border: 1px solid var(--v3-hairline) !important;
+      border-top: 3px solid var(--v3-accent) !important;
       box-shadow: var(--v3-shadow-md) !important;
       border-radius: 14px !important;
+      width: 340px !important;
     }
     .search-input {
-      background: var(--v3-surface-2) !important;
-      border: 1px solid transparent !important;
+      background: var(--v3-canvas-soft) !important;
+      border: 1px solid var(--v3-hairline) !important;
       color: var(--v3-ink) !important;
       font-size: var(--text-body) !important;
       border-radius: 10px !important;
+      height: 38px !important;
       transition: background-color 160ms var(--v3-ease), border-color 160ms var(--v3-ease) !important;
     }
     .search-input:focus {
       background: var(--v3-surface) !important;
-      border-color: var(--v3-hairline-strong) !important;
+      border-color: var(--v3-accent) !important;
       outline: none !important;
     }
     .filter-chips {
@@ -2780,38 +2815,36 @@ def get_bi_styles():
       padding: 5px 8px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
-    .filter-chip:hover {
-      color: var(--v3-ink) !important;
-    }
+    .filter-chip:hover { color: var(--v3-ink) !important; }
     .filter-chip.active {
-      background: var(--v3-surface) !important;
-      color: var(--v3-ink) !important;
+      background: var(--v3-rail) !important;
+      color: #ffffff !important;
       font-weight: 600 !important;
-      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08) !important;
+      box-shadow: 0 2px 6px rgba(17, 24, 39, 0.18) !important;
     }
     .sidebar-stats {
-      background: var(--v3-canvas) !important;
-      color: var(--v3-subtle) !important;
+      background: var(--v3-canvas-soft) !important;
+      color: var(--v3-muted) !important;
       font-size: var(--text-sm) !important;
+      font-weight: 600 !important;
       font-variant-numeric: tabular-nums;
     }
     .loc-card {
       border-radius: 8px !important;
       border: none !important;
       border-bottom: 1px solid var(--v3-hairline) !important;
-      border-left: 2.5px solid transparent !important;
-      padding: 10px 11px !important;
+      border-left: 3px solid transparent !important;
+      padding: 11px 12px !important;
       margin-bottom: 0 !important;
       transition: background-color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
     }
     .loc-card:last-child { border-bottom: none !important; }
     .loc-card:hover {
-      background: var(--v3-canvas) !important;
-      border-color: var(--v3-hairline) !important;
+      background: var(--v3-canvas-soft) !important;
     }
     .loc-card.selected {
-      background: #fff5f5 !important;
-      border-left: 2.5px solid var(--v3-accent) !important;
+      background: #fff1f2 !important;
+      border-left: 3px solid var(--v3-accent) !important;
     }
     .loc-card-title {
       font-size: var(--text-body) !important;
@@ -2826,44 +2859,61 @@ def get_bi_styles():
     .loc-card-distance {
       background: transparent !important;
       border: none !important;
-      color: var(--v3-muted) !important;
+      color: var(--v3-ink) !important;
       font-size: var(--text-sm) !important;
       font-weight: 600 !important;
       font-variant-numeric: tabular-nums;
       padding: 0 !important;
     }
 
-    /* Map Floating Hub Bar: unified connected control */
+    /* Map Floating Hub Bar: Dark Charcoal Command Pill matching Left Rail */
     .map-float-hubs {
-      background: rgba(255, 255, 255, 0.94) !important;
-      border: 1px solid var(--v3-hairline) !important;
-      box-shadow: var(--v3-shadow-sm) !important;
-      border-radius: 11px !important;
-      padding: 3px !important;
+      background: rgba(19, 23, 32, 0.92) !important;
+      backdrop-filter: blur(14px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28) !important;
+      border-radius: 12px !important;
+      padding: 4px !important;
     }
-    .hub-btn, .layer-opt {
+    .hub-btn {
       font-size: var(--text-sm) !important;
-      color: var(--v3-muted) !important;
+      color: #cbd5e1 !important;
       border-radius: 8px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
-    .hub-btn.active, .layer-opt.active {
-      background: var(--v3-ink) !important;
+    .hub-btn:hover {
+      background: rgba(255, 255, 255, 0.1) !important;
       color: #ffffff !important;
     }
+    .hub-btn.active {
+      background: var(--v3-accent) !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+    }
     .hub-btn-gps {
-      background: var(--v3-accent-soft) !important;
-      color: var(--v3-accent) !important;
-      border-color: transparent !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    .layer-opt {
+      font-size: var(--text-sm) !important;
+      color: var(--v3-muted) !important;
+      border-radius: 8px !important;
+    }
+    .layer-opt.active {
+      background: var(--v3-rail) !important;
+      color: #ffffff !important;
     }
 
-    /* Screen 2: BI Outline & Plain Typographic Breadcrumbs (Sentence Case, No Pill Clutter) */
+    /* Screen 2: BI Architectural Drafting Desk + Elevated White A4 Sheet */
     #biGeneratorView {
       background: var(--v3-canvas) !important;
     }
     .bi-outline-sidebar {
-      background: var(--v3-surface) !important;
+      background: var(--v3-canvas-soft) !important;
       border-right: 1px solid var(--v3-hairline) !important;
+      width: 262px !important;
+      min-width: 262px !important;
     }
     .bi-outline-label {
       font-size: var(--text-sm) !important;
@@ -2876,25 +2926,27 @@ def get_bi_styles():
     .bi-outline-link {
       font-size: var(--text-body) !important;
       color: var(--v3-muted) !important;
-      border-radius: 7px !important;
-      padding: 7px 10px !important;
+      border-radius: 8px !important;
+      padding: 8px 11px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
     .bi-outline-link:hover {
-      background: var(--v3-canvas) !important;
+      background: #e5e9f0 !important;
       color: var(--v3-ink) !important;
     }
     .bi-outline-link.active {
-      background: var(--v3-accent-soft) !important;
+      background: var(--v3-surface) !important;
       color: var(--v3-ink) !important;
-      box-shadow: none !important;
-      border-left: 2.5px solid var(--v3-accent) !important;
+      font-weight: 600 !important;
+      box-shadow: var(--v3-shadow-sm) !important;
+      border-left: 3px solid var(--v3-accent) !important;
     }
     .bi-top-toolbar {
-      background: rgba(255, 255, 255, 0.94) !important;
+      background: var(--v3-surface) !important;
       border-bottom: 1px solid var(--v3-hairline) !important;
-      padding: 10px 24px !important;
+      padding: 12px 28px !important;
       flex-wrap: nowrap !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
     }
     .bi-breadcrumbs-wrap {
       min-width: 0 !important;
@@ -2911,24 +2963,6 @@ def get_bi_styles():
       align-items: center !important;
       gap: 8px !important;
     }
-    /* Mobile bottom bar: crisp architectural light surface matching desktop */
-    .mobile-bottom-bar {
-      background: rgba(255, 255, 255, 0.96) !important;
-      border-top: 1px solid var(--v3-hairline) !important;
-      box-shadow: 0 -4px 16px rgba(17, 24, 39, 0.06) !important;
-    }
-    .mob-nav-btn {
-      color: var(--v3-muted) !important;
-      background: transparent !important;
-      border-radius: 10px !important;
-      font-weight: 500 !important;
-    }
-    .mob-nav-btn.active {
-      background: var(--v3-accent-soft) !important;
-      color: var(--v3-accent) !important;
-      font-weight: 600 !important;
-      box-shadow: none !important;
-    }
     .bi-crumb-card {
       background: transparent !important;
       border: none !important;
@@ -2936,39 +2970,43 @@ def get_bi_styles():
       padding: 4px 7px !important;
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
-    .bi-crumb-card:hover {
-      background: var(--v3-surface-2) !important;
-    }
+    .bi-crumb-card:hover { background: var(--v3-surface-2) !important; }
     .bi-crumb-name {
       font-size: var(--text-sm) !important;
       font-weight: 500 !important;
       color: var(--v3-muted) !important;
     }
     .bi-crumb-card.is-current {
-      background: transparent !important;
-      border-bottom: 2px solid var(--v3-accent) !important;
-      border-radius: 0 !important;
-      padding-bottom: 3px !important;
+      background: var(--v3-accent-soft) !important;
+      border-bottom: none !important;
+      border-radius: 7px !important;
+      padding: 4px 10px !important;
     }
     .bi-crumb-card.is-current .bi-crumb-name {
-      color: var(--v3-ink) !important;
-      font-weight: 600 !important;
+      color: var(--v3-accent) !important;
+      font-weight: 700 !important;
+    }
+    .bi-doc-card {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      border-radius: 6px !important;
+      box-shadow: var(--v3-shadow-sheet) !important;
     }
 
-    /* Buttons: Restrained Architectural Ink Primary + Crisp Ghost Secondary */
+    /* Buttons: DB Signal Red Primary Action + Crisp Hairline Secondary */
     .btn-bi-primary, .btn-ppgi-apply, .btn-modal-primary, #btnOpenBiFromDetail {
-      background: var(--v3-ink) !important;
+      background: var(--v3-accent) !important;
       color: #ffffff !important;
-      border: 1px solid var(--v3-ink) !important;
+      border: 1px solid var(--v3-accent) !important;
       font-size: var(--text-body) !important;
-      font-weight: 500 !important;
-      padding: 8px 15px !important;
+      font-weight: 600 !important;
+      padding: 8px 16px !important;
       border-radius: 8px !important;
-      box-shadow: none !important;
+      box-shadow: 0 3px 10px rgba(217, 35, 46, 0.22) !important;
       transition: background-color 160ms var(--v3-ease), transform 160ms var(--v3-ease) !important;
     }
     .btn-bi-primary:hover, .btn-ppgi-apply:hover, .btn-modal-primary:hover, #btnOpenBiFromDetail:hover {
-      background: #1f2937 !important;
+      background: var(--v3-accent-hover) !important;
       filter: none !important;
     }
     .btn-bi-secondary, .btn-bi-success, .btn-modal-action, .btn-ppgi-dismiss {
@@ -2983,42 +3021,46 @@ def get_bi_styles():
       transition: background-color 160ms var(--v3-ease), border-color 160ms var(--v3-ease) !important;
     }
     .btn-bi-secondary:hover, .btn-bi-success:hover, .btn-modal-action:hover, .btn-ppgi-dismiss:hover {
-      background: var(--v3-canvas) !important;
-      border-color: rgba(17, 24, 39, 0.28) !important;
+      background: var(--v3-canvas-soft) !important;
+      border-color: rgba(17, 24, 39, 0.30) !important;
     }
 
-    /* BI-Editor Tabs: Clean Architectural Underline Bar (No Box Wall) */
+    /* BI-Editor: Crisp Elevated Panel with Architectural Underline Tabs */
     .bi-editor-panel {
       border: 1px solid var(--v3-hairline) !important;
-      border-top: 2.5px solid var(--v3-accent) !important;
+      border-top: 3px solid var(--v3-rail) !important;
       border-radius: 12px !important;
       box-shadow: var(--v3-shadow-md) !important;
     }
+    .bi-editor-header {
+      background: var(--v3-rail) !important;
+      color: #ffffff !important;
+    }
+    .bi-editor-header h3 { color: #ffffff !important; }
+    .bi-editor-header span { color: #9ca3af !important; }
     .bi-editor-tabs {
       background: var(--v3-surface) !important;
       border-bottom: 1px solid var(--v3-hairline) !important;
       padding: 0 20px !important;
-      gap: 4px !important;
+      gap: 6px !important;
     }
     .bi-editor-tab {
       background: transparent !important;
       border: none !important;
-      border-bottom: 2px solid transparent !important;
+      border-bottom: 2.5px solid transparent !important;
       border-radius: 0 !important;
-      padding: 11px 12px !important;
+      padding: 12px 13px !important;
       font-size: var(--text-body) !important;
       color: var(--v3-muted) !important;
       font-weight: 500 !important;
       transition: color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
     }
-    .bi-editor-tab:hover {
-      color: var(--v3-ink) !important;
-    }
+    .bi-editor-tab:hover { color: var(--v3-ink) !important; }
     .bi-editor-tab.active {
       background: transparent !important;
       color: var(--v3-ink) !important;
-      font-weight: 600 !important;
-      border-bottom: 2px solid var(--v3-accent) !important;
+      font-weight: 700 !important;
+      border-bottom: 2.5px solid var(--v3-accent) !important;
     }
     .bi-editor-tab.active .bi-tab-change-badge {
       background: var(--v3-accent) !important;
@@ -3045,23 +3087,45 @@ def get_bi_styles():
       transition: background-color 150ms var(--v3-ease), color 150ms var(--v3-ease) !important;
     }
 
-    /* Screen 3: PPGI 3-Step Wizard Polish */
+    /* Screen 3: PPGI 3-Step Wizard — Bold Rail Command Header + Tactile Cards */
     #ppgiReviewView {
       background: var(--v3-canvas) !important;
     }
     .ppgi-stepper-bar {
       background: var(--v3-surface) !important;
       border-bottom: 1px solid var(--v3-hairline) !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
     }
-    .ppgi-step-title {
-      font-size: var(--text-body) !important;
+    .ppgi-step-item.active {
+      background: #fff1f2 !important;
+      border-color: rgba(217, 35, 46, 0.30) !important;
     }
-    .ppgi-step-sub {
-      font-size: var(--text-sm) !important;
-    }
-    .ppgi-wizard-card, .ppgi-detail-card {
+    .ppgi-step-title { font-size: var(--text-body) !important; }
+    .ppgi-step-sub { font-size: var(--text-sm) !important; }
+    .ppgi-wizard-card {
       border: 1px solid var(--v3-hairline) !important;
-      box-shadow: var(--v3-shadow-sm) !important;
+      border-top: 4px solid var(--v3-rail) !important;
+      box-shadow: var(--v3-shadow-md) !important;
+      border-radius: 16px !important;
+      padding: 30px 32px !important;
+    }
+    .ppgi-wizard-card h3 {
+      font-size: var(--text-heading) !important;
+      letter-spacing: -0.02em;
+    }
+    .ppgi-dropzone {
+      background: var(--v3-canvas-soft) !important;
+      border: 2px dashed rgba(17, 24, 39, 0.22) !important;
+      border-radius: 14px !important;
+      transition: background-color 160ms var(--v3-ease), border-color 160ms var(--v3-ease) !important;
+    }
+    .ppgi-dropzone:hover {
+      background: #fff5f5 !important;
+      border-color: var(--v3-accent) !important;
+    }
+    .ppgi-detail-card {
+      border: 1px solid var(--v3-hairline) !important;
+      box-shadow: var(--v3-shadow-md) !important;
       border-radius: 14px !important;
     }
     .ppgi-master-col {
@@ -3071,14 +3135,33 @@ def get_bi_styles():
     .ppgi-proposal-card {
       border: none !important;
       border-bottom: 1px solid var(--v3-hairline) !important;
-      border-left: 2.5px solid transparent !important;
+      border-left: 3px solid transparent !important;
       border-radius: 8px !important;
       transition: background-color 150ms var(--v3-ease), border-color 150ms var(--v3-ease) !important;
     }
     .ppgi-proposal-card.selected {
-      background: #fff5f5 !important;
-      border-left: 2.5px solid var(--v3-accent) !important;
+      background: #fff1f2 !important;
+      border-left: 3px solid var(--v3-accent) !important;
       box-shadow: none !important;
+    }
+
+    /* Mobile bottom bar: Deep Rail-Steel Charcoal matching desktop rail */
+    .mobile-bottom-bar {
+      background: rgba(19, 23, 32, 0.96) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.24) !important;
+    }
+    .mob-nav-btn {
+      color: #9ca3af !important;
+      background: transparent !important;
+      border-radius: 10px !important;
+      font-weight: 500 !important;
+    }
+    .mob-nav-btn.active {
+      background: var(--v3-accent) !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      box-shadow: 0 3px 10px rgba(217, 35, 46, 0.35) !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
