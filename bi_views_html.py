@@ -3277,6 +3277,56 @@ def get_bi_styles():
       .bi-draft-hl-tag {
         display: none !important;
       }
+      /* DRAFT PDF Mode (diagonaal watermerk op elke pagina + concept-kopbalk + behoud concept-markeringen) */
+      body.print-draft-mode .bi-draft-print-banner {
+        display: block !important;
+        background: #fef2f2 !important;
+        border: 2px solid #dc2626 !important;
+        color: #991b1b !important;
+        padding: 8px 12px !important;
+        margin: 0 0 14px 0 !important;
+        font-size: 9.5pt !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        letter-spacing: 0.03em !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-draft-mode .bi-draft-watermark {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        pointer-events: none !important;
+        z-index: 9999 !important;
+        overflow: hidden !important;
+      }
+      body.print-draft-mode .bi-draft-watermark span {
+        font-size: 86pt !important;
+        font-weight: 900 !important;
+        color: rgba(220, 38, 38, 0.13) !important;
+        letter-spacing: 0.14em !important;
+        transform: rotate(-34deg) !important;
+        text-transform: uppercase !important;
+        white-space: nowrap !important;
+        border: 8px solid rgba(220, 38, 38, 0.13) !important;
+        padding: 10px 36px !important;
+        border-radius: 14px !important;
+      }
+      body.print-draft-mode .bi-draft-hl,
+      body.print-draft-mode .bi-draft-hl-inline,
+      body.print-draft-mode tr.bi-draft-hl-row td {
+        background: #fef9c3 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.print-draft-mode .bi-draft-hl-tag {
+        display: inline-block !important;
+      }
+    }
+    .bi-draft-print-banner, .bi-draft-watermark {
+      display: none;
     }
 '''
 
@@ -3347,7 +3397,10 @@ def get_bi_html_markup(locations):
             <button class="btn-bi-primary" id="btnPublishBi" onclick="openNewVersionModal()" title="Publiceer concept als nieuwe versie met changelog">
               <span>Publiceren</span>
             </button>
-            <button class="btn-bi-success" onclick="printBiDocument()" title="Exporteer als PDF">
+            <button class="btn-bi-secondary" onclick="printBiDocument(true)" title="Exporteer als DRAFT PDF met watermerk en concept-markeringen" style="border-color:#d97706; color:#b45309; background:#fffbeb;">
+              <span>PDF (DRAFT)</span>
+            </button>
+            <button class="btn-bi-success" onclick="printBiDocument(false)" title="Exporteer definitieve PDF">
               <span>PDF</span>
             </button>
           </div>
@@ -6430,9 +6483,45 @@ def get_bi_javascript():
       );
     }}
 
-    // Print Document / PDF Trigger
-    function printBiDocument() {{
-      window.print();
+      // Print Document / PDF Trigger (optioneel als DRAFT met watermerk & concept-balk)
+    function printBiDocument(isDraft) {{
+      const docCard = document.querySelector('#biGeneratorView .bi-doc-card');
+      const prevTitle = document.title;
+      const bi = (typeof getResolvedBiForTerminal === 'function') ? getResolvedBiForTerminal(currentSelectedBiTerminalId) : null;
+      const termName = (bi && bi.metadata && bi.metadata.terminal_naam) ? bi.metadata.terminal_naam : 'BI';
+      const ver = (bi && bi.metadata && bi.metadata.huidige_versie) ? bi.metadata.huidige_versie : '';
+
+      // Verwijder eventuele oude draft-elementen
+      document.querySelectorAll('.bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
+
+      if (isDraft) {{
+        document.body.classList.add('print-draft-mode');
+        document.title = `DRAFT - Bedieningsinstructie ${{termName}} ${{ver}}`.trim();
+
+        const wm = document.createElement('div');
+        wm.className = 'bi-draft-watermark';
+        wm.innerHTML = '<span>DRAFT · CONCEPT</span>';
+        document.body.appendChild(wm);
+
+        if (docCard) {{
+          const banner = document.createElement('div');
+          banner.className = 'bi-draft-print-banner';
+          banner.textContent = `⚠ CONCEPT / DRAFT (${{ver || 'In opmaak'}}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`;
+          docCard.insertBefore(banner, docCard.firstChild);
+        }}
+      }} else {{
+        document.body.classList.remove('print-draft-mode');
+        document.title = `Bedieningsinstructie ${{termName}} ${{ver}}`.trim();
+      }}
+
+      const cleanup = () => {{
+        document.body.classList.remove('print-draft-mode');
+        document.querySelectorAll('.bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
+        document.title = prevTitle;
+        window.removeEventListener('afterprint', cleanup);
+      }};
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => {{ window.print(); }}, 80);
     }}
 
     // Modal: Master Data Inspection (Levels 1 to 4 — Clean Light Enterprise Layout)
