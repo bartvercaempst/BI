@@ -553,35 +553,39 @@ def get_bi_styles():
       padding: 0 !important;
     }
 
-    /* Spooroverzicht Tabel (Strakke 1-regel uitlijning; spoornummer nooit afkorten) */
+    /* Spooroverzicht Tabel (Strak binnen A4-marges; tekst in Bestemming & Opmerkingen wrapt netjes) */
     .bi-spoor-table {
-      table-layout: auto;
+      table-layout: fixed;
       width: 100%;
+      max-width: 100%;
     }
     .bi-spoor-table th {
-      padding: 6px 8px !important;
-      font-size: 9pt !important;
+      padding: 6px 6px !important;
+      font-size: 8.5pt !important;
       white-space: nowrap !important;
       vertical-align: middle !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .bi-spoor-table td {
-      padding: 5px 8px !important;
-      font-size: 9pt !important;
-      white-space: nowrap !important;
+      padding: 5px 6px !important;
+      font-size: 8.5pt !important;
+      white-space: normal !important;
+      overflow-wrap: break-word;
+      word-break: normal;
+      line-height: 1.35;
       vertical-align: middle !important;
     }
     .bi-spoor-table th:first-child,
     .bi-spoor-table td:first-child {
-      width: 1% !important;
-      white-space: nowrap !important;
       overflow: visible !important;
       text-overflow: clip !important;
-      padding-right: 12px !important;
+      font-weight: 700;
     }
     .bi-spoor-table td:last-child {
-      max-width: 260px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
     }
 
     /* Spooroverzicht Badges (Word & PDF High Contrast) */
@@ -4390,13 +4394,13 @@ def get_bi_javascript():
             <table class="bi-word-table bi-spoor-table">
               <thead>
                 <tr>
-                  <th>Spoor</th>
+                  <th style="width: 14%;">Spoor</th>
                   <th style="width: 11%; text-align:center;">Bovenl.</th>
                   <th style="width: 10%; text-align:right;">LTL</th>
                   <th style="width: 10%; text-align:right;">LOL</th>
                   <th style="width: 13%; text-align:center;">Helling</th>
                   <th style="width: 8%; text-align:center;">Dood</th>
-                  <th style="width: 37%;">Functie & Bestemming</th>
+                  <th style="width: 34%;">Functie & Bestemming</th>
                 </tr>
               </thead>
               <tbody>
@@ -4445,13 +4449,13 @@ def get_bi_javascript():
             <table class="bi-word-table bi-spoor-table">
               <thead>
                 <tr>
-                  <th>Spoor</th>
-                  <th style="width: 24%;">Bestemming</th>
-                  <th style="width: 10%; text-align:center;">Bovenl.</th>
+                  <th style="width: 17%;">Spoor</th>
+                  <th style="width: 23%;">Bestemming</th>
+                  <th style="width: 9%; text-align:center;">Bovenl.</th>
                   <th style="width: 11%; text-align:right;">LOL / LTL</th>
-                  <th style="width: 13%; text-align:center;">Helling</th>
-                  <th style="width: 8%; text-align:center;">Dood</th>
-                  <th style="width: 22%;">Opmerkingen</th>
+                  <th style="width: 12%; text-align:center;">Helling</th>
+                  <th style="width: 7%; text-align:center;">Dood</th>
+                  <th style="width: 21%;">Opmerkingen</th>
                 </tr>
               </thead>
               <tbody>

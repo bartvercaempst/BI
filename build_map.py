@@ -4539,6 +4539,8 @@ def build_map_html(locations, bundels):
         // Heropen het detailkader automatisch zodat de nieuwe coördinaten en 'Positie Opslaan' knop zichtbaar zijn
         const overlay = document.getElementById('detailOverlay');
         overlay.classList.add('active');
+        const acc = document.getElementById('adminEditAccordion');
+        if (acc) acc.open = true;
 
         showToast('📍 Nieuwe positie gekozen! Klik nu op "Positie Opslaan" om te bevestigen.');
       }}
@@ -4585,13 +4587,19 @@ def build_map_html(locations, bundels):
 
       handleFilter();
 
-      // Supabase Cloud save
+      // Supabase Cloud save (upsert zodat ook nieuwe OVL-locaties direct aangemaakt & bewaard worden)
       if (supabaseConnected && supabaseClient) {{
         try {{
           const {{ error }} = await supabaseClient
             .from('locations')
-            .update({{ lat: newLat, lng: newLng, updated_at: new Date().toISOString() }})
-            .eq('id', activeMarkerId);
+            .upsert({{
+              id: activeMarkerId,
+              name: target.name,
+              lat: newLat,
+              lng: newLng,
+              is_bundel: !!target.is_bundel,
+              updated_at: new Date().toISOString()
+            }}, {{ onConflict: 'id' }});
           if (error) {{
             console.error('Supabase save error:', error);
             showToast(`⚠️ Cloud fout: ${{error.message || 'Onbekend'}}. Wel lokaal bewaard.`, 'warning');
