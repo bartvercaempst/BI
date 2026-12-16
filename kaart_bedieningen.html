@@ -6867,6 +6867,7 @@
   <!-- Leaflet JS, Supabase JS & PDF.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="config.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -11475,45 +11476,166 @@ const rawDetailedTerminals = {"cro_brit": {"id": "cro_brit", "moederbundel_id": 
       );
     }
 
-      // Print Document / PDF Trigger (optioneel als DRAFT met watermerk & concept-balk)
-    function printBiDocument(isDraft) {
+    // Directe PDF-generatie & download (geen printvenster; zowel definitieve PDF als DRAFT met watermerk)
+    async function printBiDocument(isDraft) {
       const docCard = document.querySelector('#biGeneratorView .bi-doc-card');
-      const prevTitle = document.title;
+      if (!docCard) return;
+
       const bi = (typeof getResolvedBiForTerminal === 'function') ? getResolvedBiForTerminal(currentSelectedBiTerminalId) : null;
       const termName = (bi && bi.metadata && bi.metadata.terminal_naam) ? bi.metadata.terminal_naam : 'BI';
       const ver = (bi && bi.metadata && bi.metadata.huidige_versie) ? bi.metadata.huidige_versie : '';
+      const safeName = (`${isDraft ? 'DRAFT_' : ''}Bedieningsinstructie_${termName}_${ver}`)
+        .replace(/[^a-zA-Z0-9._-]+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '') + '.pdf';
 
-      // Verwijder eventuele oude draft-elementen
-      document.querySelectorAll('.bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
-
-      if (isDraft) {
-        document.body.classList.add('print-draft-mode');
-        document.title = `DRAFT - Bedieningsinstructie ${termName} ${ver}`.trim();
-
-        const wm = document.createElement('div');
-        wm.className = 'bi-draft-watermark';
-        wm.innerHTML = '<span>DRAFT · CONCEPT</span>';
-        document.body.appendChild(wm);
-
-        if (docCard) {
-          const banner = document.createElement('div');
-          banner.className = 'bi-draft-print-banner';
-          banner.textContent = `⚠ CONCEPT / DRAFT (${ver || 'In opmaak'}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`;
-          docCard.insertBefore(banner, docCard.firstChild);
-        }
-      } else {
-        document.body.classList.remove('print-draft-mode');
-        document.title = `Bedieningsinstructie ${termName} ${ver}`.trim();
+      if (typeof html2pdf === 'undefined') {
+        showToast('PDF-bibliotheek niet geladen (offline?), val terug op afdrukken...', 'warning');
+        window.print();
+        return;
       }
 
-      const cleanup = () => {
-        document.body.classList.remove('print-draft-mode');
-        document.querySelectorAll('.bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
-        document.title = prevTitle;
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      setTimeout(() => { window.print(); }, 80);
+      showToast(isDraft ? '📄 DRAFT PDF wordt aangemaakt...' : '📄 PDF wordt aangemaakt...');
+
+      // Bouw een schone kloon op exacte A4-breedte (184mm inhoud + 13mm marges = 210mm)
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '-10000px';
+      wrapper.style.top = '0';
+      wrapper.style.width = '184mm';
+      wrapper.style.background = '#ffffff';
+      wrapper.style.color = '#000000';
+      wrapper.style.fontFamily = 'Arial, Helvetica, sans-serif';
+      wrapper.style.zIndex = '-1';
+
+      const clone = docCard.cloneNode(true);
+      clone.style.width = '184mm';
+      clone.style.maxWidth = '184mm';
+      clone.style.margin = '0';
+      clone.style.padding = '0';
+      clone.style.border = 'none';
+      clone.style.boxShadow = 'none';
+      clone.style.background = '#ffffff';
+
+      // Verwijder app-only elementen uit de PDF
+      clone.querySelectorAll('.bi-app-only, .bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
+
+      // Stijl voorblad exact op 1 volledige A4-pagina (268mm inhoudshoogte binnen 14mm top/bottom marges)
+      const cover = clone.querySelector('.bi-cover-page');
+      if (cover) {
+        cover.style.display = 'flex';
+        cover.style.flexDirection = 'column';
+        cover.style.justifyContent = 'space-between';
+        cover.style.height = '265mm';
+        cover.style.minHeight = '265mm';
+        cover.style.padding = '0';
+        cover.style.margin = '0';
+        cover.style.boxSizing = 'border-box';
+        const coverTop = cover.querySelector('.bi-cover-top');
+        if (coverTop) {
+          coverTop.style.borderTop = '2.5px solid #dc2626';
+          coverTop.style.paddingTop = '14px';
+          coverTop.style.display = 'flex';
+          coverTop.style.justifyContent = 'flex-end';
+          coverTop.style.alignItems = 'center';
+        }
+        const coverCenter = cover.querySelector('.bi-cover-center');
+        if (coverCenter) {
+          coverCenter.style.margin = 'auto 0';
+        }
+        const coverBottom = cover.querySelector('.bi-cover-bottom');
+        if (coverBottom) {
+          coverBottom.style.marginTop = 'auto';
+          coverBottom.style.paddingTop = '12px';
+        }
+      }
+
+      // Pagina-einden strak maken
+      clone.querySelectorAll('.bi-page-break').forEach(pb => {
+        pb.style.height = '0';
+        pb.style.margin = '0';
+        pb.style.border = 'none';
+        pb.style.pageBreakAfter = 'always';
+        pb.style.breakAfter = 'page';
+      });
+
+      if (isDraft) {
+        // Voeg duidelijke DRAFT-balk toe bovenaan het voorblad (onder de rode lijn/logo)
+        const banner = document.createElement('div');
+        banner.style.cssText = 'background:#fef2f2; border:2px solid #dc2626; color:#991b1b; padding:8px 12px; margin:14px 0 0 0; font-size:9.5pt; font-weight:700; text-align:center; letter-spacing:0.03em; border-radius:4px;';
+        banner.textContent = `⚠ CONCEPT / DRAFT (${ver || 'In opmaak'}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`;
+        if (cover && cover.querySelector('.bi-cover-top')) {
+          cover.querySelector('.bi-cover-top').insertAdjacentElement('afterend', banner);
+        } else {
+          clone.insertBefore(banner, clone.firstChild);
+        }
+      } else {
+        // Definitieve PDF: strip concept-markeringen
+        clone.querySelectorAll('.bi-draft-hl-tag').forEach(el => el.remove());
+        clone.querySelectorAll('.bi-draft-hl, .bi-draft-hl-inline, tr.bi-draft-hl-row td').forEach(el => {
+          el.style.background = 'transparent';
+          el.style.borderLeft = 'none';
+          el.style.borderBottom = 'none';
+        });
+      }
+
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
+
+      try {
+        const opt = {
+          margin: [14, 13, 14, 13],
+          filename: safeName,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            windowWidth: 900
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'], after: '.bi-page-break', avoid: ['tr', '.bi-word-callout', 'h2', 'h3'] }
+        };
+
+        const worker = html2pdf().set(opt).from(clone).toPdf();
+        const pdf = await worker.get('pdf');
+        const totalPages = pdf.internal.getNumberOfPages();
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+
+        for (let i = 1; i <= totalPages; i++) {
+          pdf.setPage(i);
+          if (isDraft) {
+            try {
+              if (pdf.GState) pdf.setGState(new pdf.GState({ opacity: 0.14 }));
+              pdf.setTextColor(220, 38, 38);
+            } catch (e) {
+              pdf.setTextColor(242, 195, 195);
+            }
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(54);
+            pdf.text('DRAFT  ·  CONCEPT', pageW / 2, pageH / 2 + 12, { align: 'center', angle: 35 });
+            try {
+              if (pdf.GState) pdf.setGState(new pdf.GState({ opacity: 1 }));
+            } catch (e) {}
+          }
+          if (i >= 2) {
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text(`Pagina ${i} van ${totalPages}`, pageW - 13, pageH - 6, { align: 'right' });
+          }
+        }
+
+        pdf.save(safeName);
+        showToast(`✓ ${safeName} gedownload!`);
+      } catch (err) {
+        console.error('PDF export fout:', err);
+        showToast('⚠️ Fout bij aanmaken PDF: ' + (err.message || err), 'warning');
+      } finally {
+        wrapper.remove();
+      }
     }
 
     // Modal: Master Data Inspection (Levels 1 to 4 — Clean Light Enterprise Layout)
