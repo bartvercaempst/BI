@@ -1059,6 +1059,9 @@ def build_map_html(locations, bundels):
     .detail-overlay.active {{
       display: flex;
     }}
+    .detail-overlay > * {{
+      flex-shrink: 0;
+    }}
     .detail-overlay::-webkit-scrollbar {{
       width: 5px;
     }}
@@ -1208,7 +1211,8 @@ def build_map_html(locations, bundels):
       border: 1.5px dashed #334155;
       background: rgba(15, 23, 42, 0.6);
       border-radius: 8px;
-      overflow: hidden;
+      overflow: visible;
+      flex-shrink: 0;
       transition: all 0.2s ease;
     }}
     .admin-edit-accordion[open] {{
@@ -2872,7 +2876,7 @@ def build_map_html(locations, bundels):
       </div>
 
       <!-- GEAVANCEERD BEHEER: BI'S KOPPELEN & GPS AANPASSEN (STANDAARD VERBORGEN ONDERAAN) -->
-      <details class="admin-edit-accordion" id="adminEditAccordion">
+      <details class="admin-edit-accordion" id="adminEditAccordion" ontoggle="if(this.open){{ setTimeout(() => {{ this.scrollIntoView({{ behavior: 'smooth', block: 'nearest' }}); }}, 40); }}">
         <summary class="admin-edit-summary">
           <div class="admin-edit-summary-left">
             <span>Beheer & GPS</span>
