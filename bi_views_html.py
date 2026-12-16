@@ -6541,9 +6541,19 @@ def get_bi_javascript():
         const TOP_Y = 26;                                 // start-Y vanaf pagina 2 (onder header)
         const BOT_Y = 278;                                // max-Y vóór footer
 
+        // Volledige WinAnsi-sanitization: voorkomt jsPDF UTF-16 spatie-bug (zoals 'R 4 W e s t !'')
         const clean = (v) => String(v == null ? '' : v)
           .replace(/<[^>]+>/g, ' ')
           .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+          .replace(/[\u2192\u2794\u279C\u27A1]/g, ' -> ')
+          .replace(/[\u2190]/g, ' <- ')
+          .replace(/[\u2014\u2013]/g, '-')
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/\u2026/g, '...')
+          .replace(/\u2030/g, ' promille')
+          .replace(/[\u2022\u00B7]/g, '-')
+          .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
           .replace(/\s+/g, ' ').trim();
 
         // Bereken aspect ratio van DB-logo éénmalig voor scherpe plaatsing
@@ -6564,14 +6574,14 @@ def get_bi_javascript():
         }}
 
         // ======================================================
-        // PAGINA 1: VOORBLAD (enkel rode lijn + DB-logo bovenaan, footer echt onderaan)
+        // PAGINA 1: VOORBLAD (rode lijn + DB-logo bovenaan, footer echt onderaan)
         // ======================================================
         pdf.setDrawColor(220, 38, 38);
-        pdf.setLineWidth(0.9);
+        pdf.setLineWidth(1.0);
         pdf.line(M, 15, pageW - M, 15);
 
         if (logoInfo) {{
-          const lh = 11;
+          const lh = 11.5;
           const lw = lh * logoInfo.ratio;
           pdf.addImage(logoInfo.src, logoInfo.fmt, pageW - M - lw, 19, lw, lh);
         }} else {{
@@ -6586,29 +6596,40 @@ def get_bi_javascript():
         }}
 
         if (isDraft) {{
+          const verLabel = clean(ver).replace(/\s*\(draft\)\s*/ig, '').trim();
+          const draftMsg = `CONCEPT / DRAFT (v${{verLabel || '0.1'}}) - NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK - Enkel voor nazicht & review`;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.5);
+          const draftLines = pdf.splitTextToSize(draftMsg, CW - 12);
+          const draftBoxH = draftLines.length * 4.5 + 7;
           pdf.setFillColor(254, 242, 242);
           pdf.setDrawColor(220, 38, 38);
           pdf.setLineWidth(0.5);
-          pdf.roundedRect(M, 36, CW, 12, 1.5, 1.5, 'FD');
+          pdf.roundedRect(M, 37, CW, draftBoxH, 1.5, 1.5, 'FD');
           pdf.setTextColor(153, 27, 27);
-          pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(9);
-          pdf.text(`CONCEPT / DRAFT (${{clean(ver)}}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`, pageW / 2, 43.3, {{ align: 'center' }});
+          pdf.text(draftLines, pageW / 2, 37 + 5.6, {{ align: 'center', lineHeightFactor: 1.25 }});
         }}
 
         // Gecentreerde titels op voorblad
-        pdf.setTextColor(0, 0, 0);
+        pdf.setTextColor(15, 23, 42);
         pdf.setFont('helvetica', 'bold');
-        pdf.setFontSize(28);
-        pdf.text('Bedieningsinstructie', pageW / 2, 120, {{ align: 'center' }});
+        pdf.setFontSize(30);
+        pdf.text('Bedieningsinstructie', pageW / 2, 118, {{ align: 'center' }});
+
+        // Subtiele rode accentlijn onder hoofdtitel
+        pdf.setDrawColor(220, 38, 38);
+        pdf.setLineWidth(0.9);
+        pdf.line(pageW / 2 - 22, 124, pageW / 2 + 22, 124);
 
         pdf.setFontSize(20);
-        const titleLines = pdf.splitTextToSize(clean(termName), CW - 10);
-        pdf.text(titleLines, pageW / 2, 136, {{ align: 'center', lineHeightFactor: 1.25 }});
+        pdf.setTextColor(15, 23, 42);
+        const titleLines = pdf.splitTextToSize(clean(termName), CW - 12);
+        pdf.text(titleLines, pageW / 2, 138, {{ align: 'center', lineHeightFactor: 1.3 }});
 
-        const subY = 136 + titleLines.length * 9 + 6;
+        const subY = 138 + titleLines.length * 9.5 + 6;
+        pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(13);
-        pdf.setTextColor(30, 41, 59);
+        pdf.setTextColor(71, 85, 105);
         pdf.text(clean(meta.moederbundel_naam || ''), pageW / 2, subY, {{ align: 'center' }});
 
         // Footer voorblad ECHT ONDERAAN pagina 1
@@ -6618,7 +6639,7 @@ def get_bi_javascript():
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(9);
         pdf.setTextColor(30, 41, 59);
-        pdf.text('DB Cargo Belgium  •  Buitendienst Documentatie', M, 280);
+        pdf.text('DB Cargo Belgium  |  Buitendienst Documentatie', M, 280);
         pdf.text(`Versie ${{clean(ver)}} (${{clean(meta.versie_datum || '')}})`, pageW - M, 280, {{ align: 'right' }});
 
         // Helpers voor inhoudspagina's (vanaf pagina 2)
@@ -6631,61 +6652,64 @@ def get_bi_javascript():
         }};
 
         const addH1 = (text) => {{
-          ensureSpace(16);
-          curY += 3;
+          ensureSpace(18);
+          curY += 4;
+          // DB-rood verticaal accentblokje naast hoofdstuktitel
+          pdf.setFillColor(220, 38, 38);
+          pdf.rect(M, curY - 4.2, 2.2, 5.4, 'F');
           pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(13);
-          pdf.setTextColor(29, 78, 216);
-          pdf.text(clean(text), M, curY);
-          curY += 2;
-          pdf.setDrawColor(29, 78, 216);
-          pdf.setLineWidth(0.45);
+          pdf.setFontSize(12.5);
+          pdf.setTextColor(15, 23, 42);
+          pdf.text(clean(text), M + 4.5, curY);
+          curY += 2.5;
+          pdf.setDrawColor(203, 213, 225);
+          pdf.setLineWidth(0.35);
           pdf.line(M, curY, pageW - M, curY);
           curY += 6;
         }};
 
         const addH2 = (text) => {{
-          ensureSpace(12);
-          curY += 2;
+          ensureSpace(13);
+          curY += 2.5;
           pdf.setFont('helvetica', 'bold');
-          pdf.setFontSize(10.5);
-          pdf.setTextColor(15, 23, 42);
+          pdf.setFontSize(10);
+          pdf.setTextColor(30, 58, 138);
           pdf.text(clean(text), M, curY);
-          curY += 5;
+          curY += 5.2;
         }};
 
         const addPara = (text, opts = {{}}) => {{
           const t = clean(text);
           if (!t) return;
           pdf.setFont('helvetica', opts.bold ? 'bold' : 'normal');
-          pdf.setFontSize(opts.size || 9.2);
+          pdf.setFontSize(opts.size || 9.4);
           pdf.setTextColor(...(opts.color || [30, 41, 59]));
           const lines = pdf.splitTextToSize(t, CW);
           for (const line of lines) {{
-            ensureSpace(5);
+            ensureSpace(5.5);
             pdf.text(line, M, curY);
-            curY += 4.5;
+            curY += 4.8;
           }}
-          curY += 2;
+          curY += 2.5;
         }};
 
         const addCallout = (text, isWarn) => {{
           const t = clean(text);
           if (!t) return;
-          pdf.setFont('helvetica', 'bold');
+          pdf.setFont('helvetica', isWarn ? 'bold' : 'normal');
           pdf.setFontSize(8.8);
-          const lines = pdf.splitTextToSize(t, CW - 8);
-          const boxH = lines.length * 4.4 + 6;
+          const lines = pdf.splitTextToSize(t, CW - 10);
+          const boxH = lines.length * 4.5 + 6.5;
           ensureSpace(boxH + 4);
           pdf.setFillColor(...(isWarn ? [254, 242, 242] : [241, 245, 249]));
-          pdf.setDrawColor(...(isWarn ? [220, 38, 38] : [37, 99, 235]));
-          pdf.setLineWidth(0.3);
-          pdf.rect(M, curY, CW, boxH, 'F');
-          pdf.setFillColor(...(isWarn ? [220, 38, 38] : [37, 99, 235]));
-          pdf.rect(M, curY, 1.5, boxH, 'F');
+          pdf.setDrawColor(...(isWarn ? [252, 165, 165] : [203, 213, 225]));
+          pdf.setLineWidth(0.25);
+          pdf.roundedRect(M, curY, CW, boxH, 1, 1, 'FD');
+          pdf.setFillColor(...(isWarn ? [220, 38, 38] : [30, 58, 138]));
+          pdf.rect(M, curY, 1.8, boxH, 'F');
           pdf.setTextColor(...(isWarn ? [153, 27, 27] : [30, 41, 59]));
-          pdf.text(lines, M + 4.5, curY + 5, {{ lineHeightFactor: 1.25 }});
-          curY += boxH + 4;
+          pdf.text(lines, M + 5, curY + 5.2, {{ lineHeightFactor: 1.28 }});
+          curY += boxH + 4.5;
         }};
 
         const addTable = (head, body, colStyles) => {{
@@ -6693,28 +6717,32 @@ def get_bi_javascript():
           ensureSpace(16);
           pdf.autoTable({{
             startY: curY,
+            tableWidth: CW,
             margin: {{ left: M, right: M, top: TOP_Y, bottom: 20 }},
             head: head ? [head] : undefined,
             body: body,
             theme: 'grid',
             styles: {{
               font: 'helvetica',
-              fontSize: 8.3,
-              cellPadding: 2.3,
+              fontSize: 8.6,
+              cellPadding: {{ top: 2.8, right: 3, bottom: 2.8, left: 3 }},
               textColor: [15, 23, 42],
-              lineColor: [148, 163, 184],
+              lineColor: [203, 213, 225],
               lineWidth: 0.2,
-              overflow: 'linebreak'
+              overflow: 'linebreak',
+              valign: 'middle'
             }},
             headStyles: {{
-              fillColor: [226, 232, 240],
-              textColor: [15, 23, 42],
+              fillColor: [30, 41, 59],
+              textColor: [255, 255, 255],
               fontStyle: 'bold',
-              fontSize: 8.4
+              fontSize: 8.6,
+              cellPadding: {{ top: 3, right: 3, bottom: 3, left: 3 }}
             }},
+            alternateRowStyles: head ? {{ fillColor: [248, 250, 252] }} : {{}},
             columnStyles: colStyles || {{}}
           }});
-          curY = pdf.lastAutoTable.finalY + 5;
+          curY = pdf.lastAutoTable.finalY + 5.5;
         }};
 
         // ======================================================
@@ -6935,7 +6963,7 @@ def get_bi_javascript():
             pdf.setFont('helvetica', 'normal');
             pdf.setFontSize(8);
             pdf.setTextColor(100, 116, 139);
-            pdf.text('DB Cargo Belgium  •  Buitendienst Documentatie', M, 289);
+            pdf.text('DB Cargo Belgium  |  Buitendienst Documentatie', M, 289);
             pdf.text(`Pagina ${{i}} van ${{totalPages}}`, pageW - M, 289, {{ align: 'right' }});
           }}
 
@@ -6949,7 +6977,7 @@ def get_bi_javascript():
             }}
             pdf.setFont('helvetica', 'bold');
             pdf.setFontSize(54);
-            pdf.text('DRAFT  ·  CONCEPT', pageW / 2, pageH / 2 + 12, {{ align: 'center', angle: 35 }});
+            pdf.text('DRAFT - CONCEPT', pageW / 2, pageH / 2 + 12, {{ align: 'center', angle: 35 }});
             try {{
               if (pdf.GState) pdf.setGState(new pdf.GState({{ opacity: 1 }}));
             }} catch (e) {{}}
