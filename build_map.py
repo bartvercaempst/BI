@@ -2480,7 +2480,7 @@ def build_map_html(locations, bundels):
   <header class="app-rail">
     <div class="brand">
       <span class="app-logo" title="DB Cargo Belgium — BI Generator">BI</span>
-      <span class="rail-region-pill" title="Pilootregio West-Vlaanderen (uitbreidbaar naar België)">WVL</span>
+      <span class="rail-region-pill" title="Area North-West: West- & Oost-Vlaanderen">NW</span>
       <div class="brand-titles">
         <h1>BI Generator</h1>
       </div>
@@ -2524,11 +2524,13 @@ def build_map_html(locations, bundels):
   <!-- Mobile Hub Jump Bar (fallback) -->
   <div class="mobile-hub-bar" id="mobileHubBar">
     <button class="hub-btn hub-btn-gps" onclick="locateUserPosition()">🎯 Mijn Locatie</button>
-    <button class="hub-btn active" onclick="zoomToHub('wvl', this)">🌐 Alles</button>
-    <button class="hub-btn" onclick="zoomToHub('zeebrugge', this)">⚓ Zeebrugge</button>
-    <button class="hub-btn" onclick="zoomToHub('oostende', this)">🚢 Oostende</button>
-    <button class="hub-btn" onclick="zoomToHub('brugge', this)">🏰 Brugge</button>
-    <button class="hub-btn" onclick="zoomToHub('kortrijk', this)">🏭 Kortrijk</button>
+    <button class="hub-btn active" data-hub="all" onclick="zoomToHub('all', this)">🌐 Alles</button>
+    <button class="hub-btn" data-hub="gent_zeehaven" onclick="zoomToHub('gent_zeehaven', this)">⚓ Gent-Zeehaven</button>
+    <button class="hub-btn" data-hub="ovl_overig" onclick="zoomToHub('ovl_overig', this)">🚂 OVL Overig</button>
+    <button class="hub-btn" data-hub="zeebrugge" onclick="zoomToHub('zeebrugge', this)">⚓ Zeebrugge</button>
+    <button class="hub-btn" data-hub="oostende" onclick="zoomToHub('oostende', this)">🚢 Oostende</button>
+    <button class="hub-btn" data-hub="brugge" onclick="zoomToHub('brugge', this)">🏰 Brugge</button>
+    <button class="hub-btn" data-hub="kortrijk" onclick="zoomToHub('kortrijk', this)">🏭 Kortrijk</button>
   </div>
 
   <!-- Mobile Navigation Drawer Overlay & Backdrop -->
@@ -2596,8 +2598,14 @@ def build_map_html(locations, bundels):
       <div class="drawer-section">
         <div class="drawer-section-title">SNEL NAAR HUB / ZONE</div>
         <div class="drawer-hub-grid">
-          <button class="drawer-hub-btn full-width active" data-hub="wvl" onclick="zoomToHub('wvl', this); closeMobileMenu();">
-            <span>🌐</span> Alles (West-Vlaanderen)
+          <button class="drawer-hub-btn full-width active" data-hub="all" onclick="zoomToHub('all', this); closeMobileMenu();">
+            <span>🌐</span> Alles (WVL + OVL)
+          </button>
+          <button class="drawer-hub-btn" data-hub="gent_zeehaven" onclick="zoomToHub('gent_zeehaven', this); closeMobileMenu();">
+            <span>⚓</span> Gent-Zeehaven
+          </button>
+          <button class="drawer-hub-btn" data-hub="ovl_overig" onclick="zoomToHub('ovl_overig', this); closeMobileMenu();">
+            <span>🚂</span> OVL Overig
           </button>
           <button class="drawer-hub-btn" data-hub="zeebrugge" onclick="zoomToHub('zeebrugge', this); closeMobileMenu();">
             <span>⚓</span> Zeebrugge Haven
@@ -2687,7 +2695,7 @@ def build_map_html(locations, bundels):
       <!-- Drawer Footer -->
       <div class="drawer-footer">
         <div class="drawer-footer-title">BI Generator v2.0</div>
-        <div class="drawer-footer-sub">39 Bedieningen & Vormingsbundels</div>
+        <div class="drawer-footer-sub">{len(locations)} Bedieningen & {len(bundels)} Vormingsbundels</div>
       </div>
     </div>
   </div>
@@ -2729,7 +2737,7 @@ def build_map_html(locations, bundels):
 
       <div class="sidebar-stats">
         <span id="resultCount">Laden...</span>
-        <span>West-Vlaanderen</span>
+        <span>WVL &amp; OVL</span>
       </div>
 
       <div class="locations-list" id="locationsList">
@@ -2766,7 +2774,9 @@ def build_map_html(locations, bundels):
 
     <!-- Floating Zone Switcher (Map Only) -->
     <div class="header-center map-float-zones">
-      <button class="hub-btn active" data-hub="wvl" onclick="zoomToHub('wvl', this)">Alles</button>
+      <button class="hub-btn active" data-hub="all" onclick="zoomToHub('all', this)">Alles</button>
+      <button class="hub-btn" data-hub="gent_zeehaven" onclick="zoomToHub('gent_zeehaven', this)">Gent-Zeehaven</button>
+      <button class="hub-btn" data-hub="ovl_overig" onclick="zoomToHub('ovl_overig', this)">OVL Overig</button>
       <button class="hub-btn" data-hub="zeebrugge" onclick="zoomToHub('zeebrugge', this)">Zeebrugge</button>
       <button class="hub-btn" data-hub="brugge" onclick="zoomToHub('brugge', this)">Brugge</button>
       <button class="hub-btn" data-hub="oostende" onclick="zoomToHub('oostende', this)">Oostende</button>
@@ -3121,7 +3131,11 @@ def build_map_html(locations, bundels):
 
     // Hub extents
     const HUB_COORDS = {{
+      'all': {{ center: [51.08, 3.52], zoom: 9 }},
       'wvl': {{ center: [51.15, 3.12], zoom: 10 }},
+      'ovl': {{ center: [51.05, 3.82], zoom: 10 }},
+      'gent_zeehaven': {{ center: [51.125, 3.765], zoom: 12 }},
+      'ovl_overig': {{ center: [50.96, 3.88], zoom: 10 }},
       'zeebrugge': {{ center: [51.325, 3.21], zoom: 13 }},
       'oostende': {{ center: [51.215, 3.00], zoom: 13 }},
       'brugge': {{ center: [51.15, 3.18], zoom: 12 }},

@@ -46,6 +46,14 @@ LEVEL_2_REGIO = {
         "permanentie_ito": "+32 50 30 22 23",
         "traffic_officer_nw": "+32 9 241 28 68",
         "ssp_zone": "Zone Brugge / Kust / Kortrijk"
+    },
+    "oost_vlaanderen": {
+        "id": "oost_vlaanderen",
+        "naam": "Oost-Vlaanderen (Area North-West)",
+        "infrabel_district": "Infrabel Operations Area North-West — Seinzaal Gent (FGSP)",
+        "permanentie_ito": "+32 9 241 22 20 / +32 475 97 70 46",
+        "traffic_officer_nw": "+32 9 241 28 68",
+        "ssp_zone": "Zone Gent-Zeehaven / Gent / Dender / Waasland"
     }
 }
 
@@ -146,6 +154,62 @@ LEVEL_3_ZONES = {
         "zone_snelheden": {
             "havenlijnen": "Max 20 km/u op bundelsporen",
             "aansluitingen": "Max 10 km/u op aansluitingen",
+            "kaden": "Stapvoets"
+        }
+    },
+    "gent_zeehaven": {
+        "id": "gent_zeehaven",
+        "regio_id": "oost_vlaanderen",
+        "naam": "Haven Gent-Zeehaven",
+        "centraal_seinhuis": "Infrabel Blok 13 Gent-Zeehaven (FGSP/A-B-C)",
+        "local_dispatch": {"dienst": "NOC Tafel België (Gent-Zeehaven)", "rol": "Lokale Rangeer Dispatcher", "telefoon": "+32 3 545 02 31"},
+        "seinhuis_contacten": [
+            {"dienst": "Traffic Controller Bundel/L204 (Blok 13)", "rol": "Trein- en rangeerdienst Gent-Zeehaven & L204", "telefoon": "+32 9 241 32 54"},
+            {"dienst": "Traffic Controller L58/L59 (Blok 13)", "rol": "Treindienst L58/L59 & Linkeroever (2x8 N67)", "telefoon": "+32 9 241 32 51"},
+            {"dienst": "Safety Controller FGZH (Blok 13)", "rol": "Veiligheid & Buitendienst (permanent)", "telefoon": "+32 9 241 32 52"},
+            {"dienst": "Supervisor FDR/FGZH", "rol": "Supervisie Gent-Zeehaven / Dendermonde", "telefoon": "+32 9 242 62 90"},
+            {"dienst": "Traffic Officer (Blok 6 Gent)", "rol": "Bovenlokaal beheer Area NW", "telefoon": "+32 9 241 28 68"},
+            {"dienst": "Mailbox Blok 19 / FGZH Infrabel", "rol": "Schriftelijke overdrachten & bundelbezetting", "telefoon": "areanw.blok19.dendermonde@infrabel.be"}
+        ],
+        "havenautoriteit": {
+            "naam": "Havenkapiteinsdienst North Sea Port (Gent)",
+            "telefoon": "+32 9 251 05 50",
+            "vhf_kanalen": "VHF 11 / VHF 12 (Kanaal Gent-Terneuzen & Dokken)"
+        },
+        "zone_risicos": [
+            "Niet-geëlektrificeerde havenlijnen (L204, L55, L55A, L216, L217, L219): Enkel dieseltractie mogelijk buiten Gent-Zeehaven Vorming.",
+            "VRG-zones (Bundel Zandeken & Bundel Mercator): Strikte VRG-coördinatie, geregistreerde mededelingen en 20 min vooraanmelding vereist.",
+            "Intensief havenverkeer, beweegbare bruggen (Wiedauwkaai) en havenoverwegen (cat 2 t.e.m. cat 5, AP/BP-seinen).",
+            "Seveso- en chemiesites (EVOS, AlcoBioFuel CO2, Taminco, Kronos): Strikt rookverbod en aandacht voor windrichting / alarmen."
+        ],
+        "zone_snelheden": {
+            "havenlijnen": "Max 20 km/u op havenverbindingslijnen (L204, L55A, L216, L217, L219)",
+            "aansluitingen": "Max 10 km/u op private spooraansluitingen",
+            "kaden": "Stapvoets (max 5 km/u) op kaden (o.a. CBM Sifferdok) en in loodsen"
+        }
+    },
+    "oost_vlaanderen_overig": {
+        "id": "oost_vlaanderen_overig",
+        "regio_id": "oost_vlaanderen",
+        "naam": "Oost-Vlaanderen Overig (Gent / Dender / Waasland)",
+        "centraal_seinhuis": "Seinzaal Gent — Blok 6 / Blok 2 / Blok 19 (FGSP/D-E-F)",
+        "local_dispatch": {"dienst": "NOC Tafel België", "rol": "Dispatcher Overig België", "telefoon": "+32 3 545 02 31"},
+        "seinhuis_contacten": [
+            {"dienst": "Traffic Officer Seinzaal Gent (Blok 6)", "rol": "Bovenlokaal beheer Area NW", "telefoon": "+32 9 241 28 68"},
+            {"dienst": "Traffic Controller Gent-Sint-Pieters / Merelbeke (Blok 6)", "rol": "Treindienst L50 / L50E / L50A / L75", "telefoon": "+32 9 241 28 62"},
+            {"dienst": "Safety Controller Gent-Sint-Pieters (Blok 6)", "rol": "Veiligheid & Buitendienst Merelbeke/Melle", "telefoon": "+32 9 241 28 61"},
+            {"dienst": "Supervisor / Safety Controller Blok 19 (Dendermonde)", "rol": "Dendermonde / Lokeren / Sint-Niklaas", "telefoon": "+32 9 242 62 90 / +32 9 242 62 40"},
+            {"dienst": "Permanentie I-O.1 Dender (FDD)", "rol": "Denderleeuw / Aalst / Ninove / Geraardsbergen", "telefoon": "+32 9 242 66 20"}
+        ],
+        "havenautoriteit": None,
+        "zone_risicos": [
+            "Druk reizigers- en goederenverkeer op hoofdlijnen L50, L50A, L50E, L59 en L90.",
+            "Strikt slotbeheer bij private aansluitingen (o.a. Tereos Aalst-Oost sloten 183/184/185 binnen 2 min, Melle slot TS 518).",
+            "Specifieke hellingen (o.a. Oudenaarde spoor 781: 14,7 mm/m) en verplichte immobilisatie (3% te PW Melle, geen stopblokken)."
+        ],
+        "zone_snelheden": {
+            "havenlijnen": "Max 20 km/u op bundelsporen",
+            "aansluitingen": "Max 10 km/u op aansluitingen en werkplaatsen (PW Melle)",
             "kaden": "Stapvoets"
         }
     }
@@ -545,6 +609,363 @@ LEVEL_4_MOEDERBUNDELS = {
             {"spoor": "Zweedse Kaai 1-2", "bovenleiding": "Nee", "ltl": "320 m", "lol": "300 m", "helling": "<1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Kaaibediening Zweedse Kaai"}
         ],
         "overwegen_tracé": []
+    },
+    # --- OOST-VLAANDEREN MOEDERBUNDELS (FGSP/A, B, C, D, E, F) ---
+    "gent_zeehaven_vorming": {
+        "id": "gent_zeehaven_vorming",
+        "zone_id": "gent_zeehaven",
+        "naam": "Gent-Zeehaven Vorming (FGZH)",
+        "ppgi_referentie": "PPGI_1_FGSP_C_Gent-Zeehaven Vorming (Versie 2.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Gent-Zeehaven Vorming)",
+        "beseind": True,
+        "seinen_info": "Centraal vormingsstation beheerd door Blok 13 Gent-Zeehaven (EBP TRI kant Lokeren).",
+        "bovenleiding_info": "Bundel D (221-232) volledig onder bovenleiding; Bundel E (265-272), Bundel G & Groene Banaan niet onder bovenleiding.",
+        "tankinstallatie": "Tankinstallatie aanwezig te Gent-Zeehaven Vorming (L59).",
+        "parkeergelegenheid": ["Parking Gent-Zeehaven Vorming (zie bijlage 1.10.3 PPGI FGSP/C)"],
+        "cameras": "CCTV-camera's Infrabel Blok 13.",
+        "schuifrangering": "Rangeerdienst onder leiding van Blok 13; schriftelijke bundelbezetting via areanw.blok19.dendermonde@infrabel.be.",
+        "bundel_sporen": [
+            {"spoor": "Bundel D (221 t.e.m. 232)", "type": "Beseinde ontvangst-/vertreksporen", "beveiliging": "Seinen Blok 13"},
+            {"spoor": "Bundel E (265 t.e.m. 272)", "type": "Overgedragen aan I-O.3 (SA)", "beveiliging": "Wissel 74D / 65F / 27F"},
+            {"spoor": "Bundel G & Groene Banaan (273-276)", "type": "Overgedragen aan I-O.3 (SA)", "beveiliging": "Seinen G-D.13 / J-F.13 / N-F.13"},
+            {"spoor": "Tankinstallatie FGZH", "type": "Dieseltankstation", "beveiliging": "Specifieke tankprocedure"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "221", "bovenleiding": "Ja", "ltl": "498 m", "lol": "498 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D ontvangst/vertrek"},
+            {"spoor": "222-223", "bovenleiding": "Ja", "ltl": "476-483 m", "lol": "476-483 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D ontvangst/vertrek"},
+            {"spoor": "224-225", "bovenleiding": "Ja", "ltl": "525 m", "lol": "525 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D ontvangst/vertrek"},
+            {"spoor": "226-228", "bovenleiding": "Ja", "ltl": "531-565 m", "lol": "531-565 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D ontvangst/vertrek"},
+            {"spoor": "229-231", "bovenleiding": "Ja", "ltl": "464-547 m", "lol": "464-547 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D ontvangst/vertrek"},
+            {"spoor": "232", "bovenleiding": "Ja", "ltl": "656 m", "lol": "656 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel D langste spoor"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "Wiedauwkaaispoorbrug", "lijn": "L58", "type": "Beweegbare spoorbrug tussen FGZH en Wondelgem", "beveiliging": "Beseind Blok 13"}
+        ]
+    },
+    "bundel_wondelgem": {
+        "id": "bundel_wondelgem",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Wondelgem",
+        "ppgi_referentie": "PPGI_1_FGSP_A_Gent-Zeehaven Linkeroever (Versie 2.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Wondelgem L58/L55)",
+        "beseind": True,
+        "seinen_info": "Beheerd door Blok 13 Gent-Zeehaven (TC L58/L59).",
+        "bovenleiding_info": "Niet geëlektrificeerd (enkel dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Omgeving station Wondelgem / Pantserschipstraat"],
+        "cameras": "Infrabel toezicht.",
+        "schuifrangering": "Toegang tot SA Taminco via L55 wissel 14N (koppelslot).",
+        "bundel_sporen": [
+            {"spoor": "Sporen 621 t.e.m. 623", "type": "Bundelsporen (280m)", "beveiliging": "Seinen Blok 13"},
+            {"spoor": "Spoor 641", "type": "Doodspoor (230m)", "beveiliging": "Stootjuk"},
+            {"spoor": "Wissel 14N (L55)", "type": "Aansluiting SA Taminco", "beveiliging": "Koppelslot"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "621", "bovenleiding": "Nee", "ltl": "280 m", "lol": "280 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelspoor Wondelgem"},
+            {"spoor": "622", "bovenleiding": "Nee", "ltl": "280 m", "lol": "280 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelspoor Wondelgem"},
+            {"spoor": "623", "bovenleiding": "Nee", "ltl": "280 m", "lol": "280 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelspoor Wondelgem"},
+            {"spoor": "641", "bovenleiding": "Nee", "ltl": "230 m", "lol": "230 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodspoor Wondelgem"}
+        ],
+        "overwegen_tracé": []
+    },
+    "langerbrugge": {
+        "id": "langerbrugge",
+        "zone_id": "gent_zeehaven",
+        "naam": "Dienstvoorziening Langerbrugge",
+        "ppgi_referentie": "PPGI_1_FGSP_A_Gent-Zeehaven Linkeroever (Versie 2.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (L55A / L216 / L217)",
+        "beseind": False,
+        "seinen_info": "L55A, L216 en L217: exploitatiewijze 'Eén krachtvoertuig toegelaten'; IG bedient toestellen.",
+        "bovenleiding_info": "Niet geëlektrificeerd (enkel dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Langerbruggekaai / Wondelgemkaai"],
+        "cameras": "Geen permanente IB-camera's.",
+        "schuifrangering": "Voorbehouden aan bedieningen van Kronos, Stora Enso, Taminco, Disteel en CPU Polymers II (EOC).",
+        "bundel_sporen": [
+            {"spoor": "L55A wissel 223", "type": "SA Stora Enso", "beveiliging": "Slot 112 & doodspoor"},
+            {"spoor": "L55A wissel 226", "type": "SA Kronos Europe", "beveiliging": "Slot 413 & ontspoortong (straal 108m)"},
+            {"spoor": "L216", "type": "SA Disteel", "beveiliging": "Slot 234 & stuitklamp"},
+            {"spoor": "L217", "type": "SA CPU Polymers II (EOC)", "beveiliging": "Slot 412 & stuitklamp"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "L55A Spoor 1", "bovenleiding": "Nee", "ltl": "860 m", "lol": "860 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bedieningsspoor Langerbrugge"},
+            {"spoor": "Kaaisporen 1 & 2", "bovenleiding": "Nee", "ltl": "215 m", "lol": "215 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Opstel-/rangeersporen"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "OW 8 & OW 10", "lijn": "L55A", "type": "Bedieningskast", "beveiliging": "Manuele activatie"},
+            {"naam": "OW 39, 39a & 40", "lijn": "L216", "type": "AP-BP-seinen", "beveiliging": "Disteel"},
+            {"naam": "OW 1 & OW 2", "lijn": "L217", "type": "AP-BP-seinen", "beveiliging": "CPU Polymers II"}
+        ]
+    },
+    "bundel_zandeken": {
+        "id": "bundel_zandeken",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Zandeken (Kluizendok)",
+        "ppgi_referentie": "PPGI_1_FGSP_A_Gent-Zeehaven Linkeroever (Versie 2.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Bundel Zandeken / Kluizendok)",
+        "beseind": False,
+        "seinen_info": "VRG-zone (sporen 771-781 & doodsporen 17-18). Omloopspoor 781 vrij bij einde VRG. 20 min vooraanmelding.",
+        "bovenleiding_info": "Niet geëlektrificeerd (enkel dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Kluizendok-Noord / Zandeken"],
+        "cameras": "Haven- en terminalcamera's.",
+        "schuifrangering": "Opgeduwde bediening naar L219 (SA ITG) via spoor 791 en wissel 701Q; toelating VRG + Blok 13.",
+        "bundel_sporen": [
+            {"spoor": "Sporen 771 t.e.m. 778", "type": "Bundelsporen VRG (720-752m)", "beveiliging": "VRG + Blok 13"},
+            {"spoor": "Spoor 781", "type": "Omloopspoor (862m)", "beveiliging": "Vrij bij einde VRG"},
+            {"spoor": "Spoor 770 & Doodsporen 17-18", "type": "Doodsporen (348-400m)", "beveiliging": "Stootjuk"},
+            {"spoor": "L219 wissel 701Q", "type": "SA Interface Terminal Gent (ITG)", "beveiliging": "Stuitklamp & slot 433"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "770", "bovenleiding": "Nee", "ltl": "400 m", "lol": "400 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodspoor Zandeken"},
+            {"spoor": "771-774", "bovenleiding": "Nee", "ltl": "720-735 m", "lol": "720-735 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelsporen Zandeken (VRG)"},
+            {"spoor": "775-778", "bovenleiding": "Nee", "ltl": "741-752 m", "lol": "741-752 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelsporen Zandeken (VRG)"},
+            {"spoor": "781", "bovenleiding": "Nee", "ltl": "862 m", "lol": "862 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Omloopspoor (vrij bij einde VRG)"},
+            {"spoor": "17 & 18", "bovenleiding": "Nee", "ltl": "348 m", "lol": "348 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodsporen Kluizendok-Noord"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "OW 1 (L219)", "lijn": "L219", "type": "Cat 3 — AP-BP-seinen / te sleutelen", "beveiliging": "Stoppen vóór overschrijding"},
+            {"naam": "OW 2 (L219)", "lijn": "L219", "type": "Cat 4", "beveiliging": "Verbod op voettrede bij opduwen"}
+        ]
+    },
+    "darsen_noorddok": {
+        "id": "darsen_noorddok",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Darsen / Noorddok",
+        "ppgi_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Darsen / Noorddok L204)",
+        "beseind": False,
+        "seinen_info": "Exploitatiewijze 'Eén spoorwegonderneming toegelaten'; IG bedient alle toestellen ter plaatse.",
+        "bovenleiding_info": "Niet geëlektrificeerd (L204 dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Farmanstraat / Port Arthurlaan"],
+        "cameras": "Haven- en terminalcamera's.",
+        "schuifrangering": "Bediening Sea-Tank (wissel 218G), CBM-Middendok (wissel 279G) en Galloo NV (wissel 304G).",
+        "bundel_sporen": [
+            {"spoor": "Sporen 1, 5, 8 (Darsen)", "type": "Bundelsporen (232-335m)", "beveiliging": "Eén SO toegelaten"},
+            {"spoor": "Noorddok sporen 2 & 3", "type": "Doodsporen (306m)", "beveiliging": "Stootjuk"},
+            {"spoor": "Wissel 218G / 279G / 304G", "type": "SA Sea-Tank / CBM Middendok / Galloo", "beveiliging": "Stuitklampen & Slot 363G (Galloo)"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "Darsen 1", "bovenleiding": "Nee", "ltl": "250 m", "lol": "250 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelspoor Darsen"},
+            {"spoor": "Darsen 5", "bovenleiding": "Nee", "ltl": "335 m", "lol": "335 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelspoor Darsen"},
+            {"spoor": "Noorddok 2 & 3", "bovenleiding": "Nee", "ltl": "306 m", "lol": "306 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodsporen Noorddok"}
+        ],
+        "overwegen_tracé": []
+    },
+    "sifferdok": {
+        "id": "sifferdok",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Sifferdok (LO & RO)",
+        "ppgi_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Sifferdok L204)",
+        "beseind": False,
+        "seinen_info": "Sifferdok-Linkeroever & Sifferdok-Rechteroever: telkens 'Eén spoorwegonderneming toegelaten'.",
+        "bovenleiding_info": "Niet geëlektrificeerd (L204 dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["John F. Kennedylaan / Kaai 96-105 / Port Arthurlaan"],
+        "cameras": "Terminalcamera's CBM / Ghent Coal.",
+        "schuifrangering": "Opgeduwde bediening Bundel Linkeroever (CBM); getrokken/opgeduwde bediening Sifferdok RO (Ghent Coal).",
+        "bundel_sporen": [
+            {"spoor": "Spoor 360 (Sifferdok LO)", "type": "Bundel Linkeroever / CBM (395m)", "beveiliging": "AP/BP seinen & OW cat 2"},
+            {"spoor": "Sporen 2 & 3 (Sifferdok RO)", "type": "Kaaisporen 96-105 (1885m)", "beveiliging": "Eén SO toegelaten"},
+            {"spoor": "Sporen 5 t.e.m. 8 (Sifferdok RO)", "type": "Bundel Ghent Coal (525-635m)", "beveiliging": "OW cat 5"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "360 (LO)", "bovenleiding": "Nee", "ltl": "395 m", "lol": "395 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Bundel Linkeroever (CBM)"},
+            {"spoor": "323", "bovenleiding": "Nee", "ltl": "620 m", "lol": "620 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Verbindingsspoor Sifferdok"},
+            {"spoor": "RO 5-6", "bovenleiding": "Nee", "ltl": "525 m", "lol": "525 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Sifferdok RO (Ghent Coal)"},
+            {"spoor": "RO 7-8", "bovenleiding": "Nee", "ltl": "595-635 m", "lol": "595-635 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Sifferdok RO (Ghent Coal)"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "OW Cat 2 Bundel Linkeroever", "lijn": "L204", "type": "AP/BP-seinen", "beveiliging": "Te voet begeleiden + BI-Flash"}
+        ]
+    },
+    "bundel_mercator": {
+        "id": "bundel_mercator",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Mercator (Mercatordok)",
+        "ppgi_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Mercatordok L204)",
+        "beseind": False,
+        "seinen_info": "VRG-zone (sporen 1-12). Omloopspoor 8 vrij bij einde VRG. 20 min vooraanmelding bij Blok 13.",
+        "bovenleiding_info": "Niet geëlektrificeerd (L204 dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Skaldenstraat / Mercatordok"],
+        "cameras": "Terminalcamera's Stukwerkers / Volvo.",
+        "schuifrangering": "Sleutels SA CBM (442) en Site Stukwerkers (123) moeten terug op slot bij einde VRG.",
+        "bundel_sporen": [
+            {"spoor": "Sporen 1 t.e.m. 6", "type": "Bundelsporen VRG (746-807m)", "beveiliging": "VRG + Blok 13"},
+            {"spoor": "Spoor 8", "type": "Omloopspoor (536m)", "beveiliging": "Vrij bij einde VRG"},
+            {"spoor": "Wissel 171K", "type": "Site Stukwerkers (sporen 1-2, 640m)", "beveiliging": "Slot 173K-AW172 (sleutel 123) & stuitklamp 173K"},
+            {"spoor": "Engelse wissel CBM", "type": "SA CBM Mercatordok (Volvo)", "beveiliging": "Slot 302K-AW106 (sleutel 442) & stuitklamp 302K"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "1-3", "bovenleiding": "Nee", "ltl": "746-780 m", "lol": "746-780 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Mercator (VRG)"},
+            {"spoor": "4-6", "bovenleiding": "Nee", "ltl": "749-807 m", "lol": "749-807 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Mercator (VRG)"},
+            {"spoor": "7-8", "bovenleiding": "Nee", "ltl": "536-572 m", "lol": "536-572 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Spoor 8 = omloopspoor"},
+            {"spoor": "12", "bovenleiding": "Nee", "ltl": "638 m", "lol": "638 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Mercator"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "Private OW VOLVO", "lijn": "SA CBM Mercator", "type": "Private overweg", "beveiliging": "Waakzaamheid bij overschrijding"}
+        ]
+    },
+    "bundel_moervaart_kanaal": {
+        "id": "bundel_moervaart_kanaal",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Moervaart & Kanaal (Rodenhuizedok)",
+        "ppgi_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Rodenhuizedok L204)",
+        "beseind": False,
+        "seinen_info": "Exploitatiewijze 'Eén spoorwegonderneming toegelaten'; groot stopsein R-K.13 in bocht bij buitenrijden.",
+        "bovenleiding_info": "Niet geëlektrificeerd (L204 dieseltractie).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["Moervaartkaai"],
+        "cameras": "Terminalcamera's EVOS / AlcoBioFuel.",
+        "schuifrangering": "Handbediende wissels aan beide zijden; loc rondzetten mogelijk. Sterke helling >12 mm/m naar L204!",
+        "bundel_sporen": [
+            {"spoor": "Bundel Kanaal (sporen 1-4)", "type": "Bedieningssporen EVOS (356-426m)", "beveiliging": "Handwissels, 2 OW'en cat 5"},
+            {"spoor": "Bundel Moervaart (sporen 6-8)", "type": "Opstel-/schadewagens (310-335m)", "beveiliging": "CO2-gevarenzone AlcoBioFuel"},
+            {"spoor": "Wissel 221K", "type": "SA EVOS", "beveiliging": "Slot 234K-AW221K (sleutel 223) & stuitklamp 234K"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "Kanaal 1", "bovenleiding": "Nee", "ltl": "440 m", "lol": "426 m", "helling": "2 mm/m", "doodspoor": "Nee", "functie": "Voorkeursspoor EVOS"},
+            {"spoor": "Kanaal 2", "bovenleiding": "Nee", "ltl": "400 m", "lol": "380 m", "helling": "2 mm/m", "doodspoor": "Nee", "functie": "Uitwijkspoor EVOS"},
+            {"spoor": "Kanaal 3-4", "bovenleiding": "Nee", "ltl": "375 m", "lol": "356-357 m", "helling": "2 mm/m", "doodspoor": "Nee", "functie": "Bundel Kanaal"},
+            {"spoor": "Moervaart 6-8", "bovenleiding": "Nee", "ltl": "310-335 m", "lol": "310-335 m", "helling": "2 mm/m", "doodspoor": "Ja", "functie": "Opstel / schadewagens"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "2x OW Cat 5 Bundel Kanaal", "lijn": "Rodenhuizedok", "type": "Cat 5", "beveiliging": "Geen wagens op OW achterlaten"},
+            {"naam": "2x OW Cat 5 Bundel Moervaart", "lijn": "Rodenhuizedok", "type": "Cat 5", "beveiliging": "BI-Flash / knipperlichten verplicht"}
+        ]
+    },
+    "bundel_kennedy": {
+        "id": "bundel_kennedy",
+        "zone_id": "gent_zeehaven",
+        "naam": "Bundel Kennedy (Gent-Noord)",
+        "ppgi_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Gent-Noord L204)",
+        "beseind": True,
+        "seinen_info": "Beseind door Blok 13 (seinen N-L.13 / S-L.13 naar ArcelorMittal). LET OP: uitzonderlijk rechts geplaatst uitritsein F-L.13!",
+        "bovenleiding_info": "Niet geëlektrificeerd (L204 en volledige site Gent-Noord zonder bovenleiding).",
+        "tankinstallatie": "Geen (gebruik FGZH Vorming).",
+        "parkeergelegenheid": ["John F. Kennedylaan / Gent-Noord"],
+        "cameras": "Infrabel & ArcelorMittal cameratoezicht.",
+        "schuifrangering": "Rangeersas C-L.13 – PK115L; ArcelorMittal haalt/brengt wagens met eigen locs op Bundel Kennedy.",
+        "bundel_sporen": [
+            {"spoor": "Sporen 523 t.e.m. 528", "type": "Bundel Kennedy (515-625m)", "beveiliging": "Seinen Blok 13"},
+            {"spoor": "Sporen 501 & 502", "type": "Hoofdsporen Gent-Noord (887m)", "beveiliging": "Seinen Blok 13"},
+            {"spoor": "Sporen 541 & 542", "type": "Doodsporen (412m / 578m tijdelijk)", "beveiliging": "Stootjuk"},
+            {"spoor": "Sporen 531 & 532", "type": "Verbindingssporen SA ArcelorMittal", "beveiliging": "Seinen N-L.13 / S-L.13"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "501-502", "bovenleiding": "Nee", "ltl": "887 m", "lol": "887 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundelsporen Gent-Noord"},
+            {"spoor": "523-525", "bovenleiding": "Nee", "ltl": "515-570 m", "lol": "515-570 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Kennedy (overgave Arcelor)"},
+            {"spoor": "526-528", "bovenleiding": "Nee", "ltl": "595-625 m", "lol": "595-625 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Kennedy (overgave Arcelor)"},
+            {"spoor": "541", "bovenleiding": "Nee", "ltl": "412 m", "lol": "412 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodspoor Gent-Noord"},
+            {"spoor": "542", "bovenleiding": "Nee", "ltl": "640 m", "lol": "578 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Tijdelijk ingekort wegens werken t.e.m. feb 2030"}
+        ],
+        "overwegen_tracé": []
+    },
+    "merelbeke_centraal": {
+        "id": "merelbeke_centraal",
+        "zone_id": "oost_vlaanderen_overig",
+        "naam": "Merelbeke Bundel Centraal",
+        "ppgi_referentie": "PPGI_1_FGSP_E_Gent-Sint-Pieters (Versie 3.0 - 29/11/2026)",
+        "ssp_referentie": "SSP Zone Gent (Merelbeke / Melle L50 / L50E)",
+        "beseind": True,
+        "seinen_info": "Beheerd door Blok 6 Gent-Sint-Pieters; grens met blokpost B-TC (NMBS-Technics) aan seinen N-S.6 en K-T.6.",
+        "bovenleiding_info": "Sporen 555-559 onder bovenleiding; bovenleiding op sporen 552-554 verwijderd sinds PPGI v3.0 (29/11/2026).",
+        "tankinstallatie": "Tankinstallatie aanwezig op site Merelbeke / TW Melle.",
+        "parkeergelegenheid": ["Merelbeke station / PW Melle"],
+        "cameras": "Infrabel & NMBS-Technics toezicht.",
+        "schuifrangering": "Lijnkennis L50E vereist; schouwingen toegelaten op sporen 552-559.",
+        "bundel_sporen": [
+            {"spoor": "Bundel Centraal 552-559", "type": "Goederen-/schouwsporen", "beveiliging": "Blok 6 Gent-Sint-Pieters"},
+            {"spoor": "Spoor 518 (Melle)", "type": "Aansluiting Melle sporen 4-5", "beveiliging": "Slot TS 518 (sleutel 432)"},
+            {"spoor": "Bundels B-TC (MA/MB/GC/GD/GE)", "type": "PW Melle (NMBS-Technics)", "beveiliging": "Koerdienst B-TC (09/241 34 56)"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "552-554", "bovenleiding": "Nee", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Centraal (BL verwijderd v3.0)"},
+            {"spoor": "555-559", "bovenleiding": "Ja", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel Centraal"},
+            {"spoor": "518 (Melle)", "bovenleiding": "Ja", "ltl": "300 m", "lol": "280 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Aansluiting Melle (Slot TS 518)"}
+        ],
+        "overwegen_tracé": []
+    },
+    "denderleeuw_bundel_n": {
+        "id": "denderleeuw_bundel_n",
+        "zone_id": "oost_vlaanderen_overig",
+        "naam": "Denderleeuw Bundel N",
+        "ppgi_referentie": "PPGI_1_FGSP_F_Denderleeuw (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Denderleeuw / Aalst / Ninove)",
+        "beseind": True,
+        "seinen_info": "Beheerd door Blok 2 Denderleeuw (Seinzaal Gent).",
+        "bovenleiding_info": "Geëlektrificeerd L50 / L90; private aansluitingen Remitrans & Tereos zonder bovenleiding.",
+        "tankinstallatie": "Geen.",
+        "parkeergelegenheid": ["Station Denderleeuw / Aalst-Oost"],
+        "cameras": "Infrabel toezicht.",
+        "schuifrangering": "Bundel N (Siemensslot sleutel 344 / 232); bediening Aalst-Oost (Tereos) & Ninove (Remitrans).",
+        "bundel_sporen": [
+            {"spoor": "Bundel N (Denderleeuw)", "type": "Goederen-/uitwijkbundel", "beveiliging": "Blok 2 & Siemensslot"},
+            {"spoor": "Aalst-Oost (183-186 & 5-13)", "type": "Dienstvoorziening / SA Tereos", "beveiliging": "Sloten 183, 184 & 185 (binnen 2 min)"},
+            {"spoor": "Ninove spoor 512 (via 503)", "type": "SA Remitrans (L90)", "beveiliging": "Seinen G-O.2 & F-O.2"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "Bundel N", "bovenleiding": "Ja", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Vormingsbundel Denderleeuw"},
+            {"spoor": "Aalst-Oost 183-184", "bovenleiding": "Nee", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Overgave Tereos (Sloten 183/184)"},
+            {"spoor": "Ninove 512", "bovenleiding": "Nee", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "SA Remitrans (L90)"}
+        ],
+        "overwegen_tracé": [
+            {"naam": "Dienstovergang 20 (Cat 4)", "lijn": "Bundel N", "type": "Dienstovergang", "beveiliging": "Strikte voorzichtigheid"}
+        ]
+    },
+    "dendermonde_bundels": {
+        "id": "dendermonde_bundels",
+        "zone_id": "oost_vlaanderen_overig",
+        "naam": "Dendermonde / Lokeren / Sint-Niklaas",
+        "ppgi_referentie": "PPGI_1_FGSP_D_Dendermonde (Versie 2.0 - 31/10/2026)",
+        "ssp_referentie": "SSP Zone Gent (L53 / L57 / L59)",
+        "beseind": True,
+        "seinen_info": "Beheerd door Blok 19 Dendermonde (Seinzaal Gent).",
+        "bovenleiding_info": "Geëlektrificeerd L53 / L57 / L59.",
+        "tankinstallatie": "Geen.",
+        "parkeergelegenheid": ["Stations Dendermonde, Lokeren & Sint-Niklaas"],
+        "cameras": "Infrabel toezicht.",
+        "schuifrangering": "Bundels G/S/U/M Dendermonde (laden/lossen op doodspoor 114), Lokeren-Oost (333), Sint-Niklaas Oost (504-514).",
+        "bundel_sporen": [
+            {"spoor": "Dendermonde G/S/U/M (100-124)", "type": "Bundelsporen", "beveiliging": "Blok 19"},
+            {"spoor": "Lokeren-Oost (333)", "type": "Bundelspoor", "beveiliging": "Blok 19"},
+            {"spoor": "Sint-Niklaas Oost (504-514)", "type": "Goederenbundel", "beveiliging": "Blok 19 (POC Weegbrug Belsele L59)"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "Dendermonde 100-124", "bovenleiding": "Ja", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Deels", "functie": "Bundels G/S/U/M (114 laden/lossen)"},
+            {"spoor": "Sint-Niklaas Oost 504-514", "bovenleiding": "Ja", "ltl": "Variabel", "lol": "Variabel", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Goederenbundel Waasland"}
+        ],
+        "overwegen_tracé": []
+    },
+    "oudenaarde_bundel_l": {
+        "id": "oudenaarde_bundel_l",
+        "zone_id": "oost_vlaanderen_overig",
+        "naam": "Oudenaarde Bundel L",
+        "ppgi_referentie": "PPGI_1_FGSP_F_Denderleeuw (Versie 3.0 - 13/12/2026)",
+        "ssp_referentie": "SSP Zone Gent (Oudenaarde L86 / L89)",
+        "beseind": True,
+        "seinen_info": "Beheerd door Blok 2 (Permanentie Kortrijk voor Anzegem/Oudenaarde/Ronse/Zingem).",
+        "bovenleiding_info": "Sporen 766-769 en 781 onder bovenleiding; 783 zonder bovenleiding. Externe bron 400V aanwezig.",
+        "tankinstallatie": "Geen.",
+        "parkeergelegenheid": ["Station Oudenaarde"],
+        "cameras": "Infrabel toezicht.",
+        "schuifrangering": "LET OP: Spoor 781 heeft een sterke helling van 14,7 mm/m!",
+        "bundel_sporen": [
+            {"spoor": "Sporen 766 t.e.m. 769", "type": "Bundelsporen (299-376m)", "beveiliging": "Blok 2"},
+            {"spoor": "Spoor 781 & 783", "type": "Doodsporen (253m / 221m)", "beveiliging": "Spoor 781 helling 14,7 mm/m"}
+        ],
+        "spooroverzicht": [
+            {"spoor": "766-769", "bovenleiding": "Ja", "ltl": "299-376 m", "lol": "299-376 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Nee", "functie": "Bundel L kant Kortrijk"},
+            {"spoor": "781", "bovenleiding": "Ja", "ltl": "253 m", "lol": "253 m", "helling": "14,7 mm/m", "doodspoor": "Ja", "functie": "Doodspoor (STERKE HELLING!)"},
+            {"spoor": "783", "bovenleiding": "Nee", "ltl": "221 m", "lol": "221 m", "helling": "0-1 mm/m (vlak)", "doodspoor": "Ja", "functie": "Doodspoor zonder BL"}
+        ],
+        "overwegen_tracé": []
     }
 }
 
@@ -743,6 +1164,249 @@ LEVEL_5_DETAILED_TERMINALS = {
                 {"stap": 1, "titel": "Vertrek Zwankendamme", "beschrijving": "Elke beweging voor NID vertrekt vanuit bundel Zwankendamme. Autolichten controleren: moeten kant KUST staan."},
                 {"stap": 2, "titel": "Spoorverificatie", "beschrijving": "Vergewis je op welke sporen de trein geplaatst moet worden (sporen 4&5 of 11&12)."},
                 {"stap": 3, "titel": "Beweegbare brug & Ontspoortong", "beschrijving": "Controleer de seinstand en brugvergrendeling alvorens op te rijden."}
+            ]
+        }
+    },
+    # --- OOST-VLAANDEREN GEDETAILLEERDE BI's (UIT ZONE GENT RECENTSTE VERSIES) ---
+    "arcelor_gent": {
+        "id": "arcelor_gent",
+        "moederbundel_id": "bundel_kennedy",
+        "naam": "ArcelorMittal Gent Noord",
+        "klant": "ArcelorMittal Belgium (Gent Noord)",
+        "documentcode": "DB Cargo/België/Bedieningsinstructie Arcelor Mittal Gent Noord v3.0",
+        "huidige_versie": "3.0",
+        "versie_datum": "25-11-2025",
+        "vorige_versies": [
+            {"versie": "1.0", "datum": "15-10-2020", "wijziging": "Aanmaak bedieningsinstructie."},
+            {"versie": "2.0", "datum": "17-09-2025", "wijziging": "Aanpassing spoorlengtes, naamswijzigingen IB, toevoeging spoor 115, digitale goedkeuring."},
+            {"versie": "3.0", "datum": "25-11-2025", "wijziging": "Tijdelijke aanpassing spoorlengte spoor 542 (590m / 578m PPGI) wegens infrastructuurwerken t.e.m. februari 2030."}
+        ],
+        "auteurs": "Stephane Verschueren",
+        "bron_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (v3.0 - 13/12/2026) & BI ArcelorMittal Gent Noord v3.0",
+        "adres": "John F. Kennedylaan 51, 9042 Gent (Gent-Noord)",
+        "bereikbaarheid": {
+            "trein": "Bereikbaar via L204 vanuit Gent-Zeehaven Vorming tot Bundel Kennedy (Gent-Noord)",
+            "auto": "John F. Kennedylaan (R4 Oost), 9042 Gent"
+        },
+        "contacten_klant": [
+            {"dienst": "ArcelorMittal Dispatching", "rol": "Operationele coördinatie & afhaling wagens", "telefoon": "+32 9 347 32 96"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "L204 (niet geëlektrificeerd) -> Bundel Kennedy (sporen 523-528) -> SA via sporen 531 & 532",
+            "terminal_sporen": "Bundel Kennedy sporen 523-528 (515-625m), 501-502 (887m), doodsporen 541 (412m) & 542 (578m tijdelijk)",
+            "beveiliging_infrabel": "Beseind door Blok 13 (seinen N-L.13 / S-L.13); rangeersas C-L.13 – PK115L",
+            "laadkade": "Overgavebundel Kennedy; ArcelorMittal haalt/brengt wagens met 2 eigen locomotieven",
+            "richting_lading": "Treinen aangebracht in Bundel Kennedy immobiliseren aan 2% kant spoorpoort ArcelorMittal; buitengezette treinen zijn geïmmobiliseerd kant Gent-Zeehaven (met TOD Lineas)."
+        },
+        "specifieke_risicos": [
+            "Uitzonderlijk rechts geplaatst sein: Het gemeenschappelijk uitritsein F-L.13 staat rechts van het spoor — verhoogde waakzaamheid!",
+            "Geen bovenleiding: De volledige L204 en site Gent-Noord zijn niet geëlektrificeerd.",
+            "Tijdelijke inkorting spoor 542: Operationele lengte tijdelijk beperkt (578m PPGI / 590m BI) wegens werken t.e.m. februari 2030.",
+            "PBM verplicht: Helm, handschoenen, gele fluo kledij, gehoorbescherming, veiligheidsschoenen en veiligheidsbril."
+        ],
+        "bedieningstijden": "24/7 plaatsen en uithalen mits samenspraak NOC.",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Aanrijden via L204", "beschrijving": "Rijd via L204 (dieseltractie) vanuit Gent-Zeehaven Vorming naar Gent-Noord / Bundel Kennedy onder leiding van Blok 13."},
+                {"stap": 2, "titel": "Plaatsen op Bundel Kennedy", "beschrijving": "Plaats de wagens op het toegewezen spoor (523 t.e.m. 528) van Bundel Kennedy."},
+                {"stap": 3, "titel": "Immobilisatie & Melding", "beschrijving": "Immobiliseer het konvooi aan 2% aan de kant van de spoorpoort van ArcelorMittal en meld klaar aan ArcelorMittal Dispatching (+32 9 347 32 96) en Blok 13."}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Controle TOD & Schouwing", "beschrijving": "Controleer de buitengezette wagens (geïmmobiliseerd kant Gent-Zeehaven met TOD Lineas), koppel, schouw en voer remproef uit."},
+                {"stap": 2, "titel": "Vertrek aanmelden (let op sein F-L.13!)", "beschrijving": "Meld vertrekkensklaar aan Blok 13 (+32 9 241 32 54 / SC +32 9 241 32 52) en respecteer het uitzonderlijk rechts geplaatste gemeenschappelijk uitritsein F-L.13."}
+            ]
+        }
+    },
+    "evos_gent": {
+        "id": "evos_gent",
+        "moederbundel_id": "bundel_moervaart_kanaal",
+        "naam": "EVOS Gent (ex Oiltanking)",
+        "klant": "EVOS Gent (voormalig Ghent Oiltanking)",
+        "documentcode": "DB Cargo/België/Bedieningsinstructie Evos (ex Ghent Oiltanking) terminal v1.3",
+        "huidige_versie": "1.3",
+        "versie_datum": "26-06-2025",
+        "vorige_versies": [
+            {"versie": "1.0", "datum": "25-03-2019", "wijziging": "Aanmaken bedieningsinstructie Ghent Oiltanking."},
+            {"versie": "1.2", "datum": "07-07-2022", "wijziging": "Wijziging benaming bundel Kanaal naar Moervaart."},
+            {"versie": "1.3", "datum": "26-06-2025", "wijziging": "Naamsverandering Oiltanking naar EVOS; toevoeging CO2-risico AlcoBioFuel, valgevaar, windrichting zonder windsock, immobilisatie & rangeringen Moervaart."}
+        ],
+        "auteurs": "Stephane Verschueren, Teamleader",
+        "bron_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (v3.0 - 13/12/2026) & BI EVOS v1.3",
+        "adres": "Moervaartkaai 12, 9042 Gent (Rodenhuizedok)",
+        "bereikbaarheid": {
+            "trein": "Getrokken beweging via L204 vanuit Gent-Zeehaven naar Rodenhuizedok (Bundel Kanaal / Moervaart)",
+            "auto": "John F. Kennedylaan / Moervaartkaai, 9042 Gent"
+        },
+        "contacten_klant": [
+            {"dienst": "Controlekamer EVOS Gent", "rol": "Aanmelding plaatsen & uithalen", "telefoon": "+32 9 342 27 34"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "L204 -> Rodenhuizedok -> Bundel Kanaal (wissel 221K naar SA EVOS)",
+            "terminal_sporen": "Bundel Kanaal sporen 1 (426m), 2 (380m), 3 (357m), 4 (356m); Bundel Moervaart sporen 6-8 (schadewagens)",
+            "beveiliging_infrabel": "Siemensslot 234K-AW221K (sleutel 223) & stuitklamp 234K; handwissels aan beide zijden; groot stopsein R-K.13 in bocht",
+            "laadkade": "Tankwagen laad- en losinstallatie EVOS (algemeen rookverbod)",
+            "richting_lading": "Altijd plaatsen op spoor 1 (indien bezet: spoor 2). Geen wagens op de 2 OW'en cat 5 achterlaten; splitsen indien te lang."
+        },
+        "specifieke_risicos": [
+            "Sterke helling (>12 mm/m): Sterke daling naar Bundel Kanaal en sterke klim bij vertrek naar L204 — pas snelheid tijdig aan (vettige sporen, verminderde adhesie)!",
+            "CO2-gevaar (AlcoBioFuel, UN 1013): Bij zwaailicht (1% CO2) of sirene (2% CO2) de gevarenzone onmiddellijk tegen de windrichting in verlaten (geen windsock aanwezig — vooraf windrichting bepalen!).",
+            "Overwegen cat 5: 2 OW'en cat 5 in Bundel Kanaal en 2 OW'en cat 5 in Bundel Moervaart (BI-Flash / knipperlichten gebruiken).",
+            "Groot stopsein R-K.13 in bocht: Pas laat zichtbaar bij buitenrijden; uiterst links aanhouden voor toegang L204.",
+            "Valgevaar & Rookverbod: Losliggende leidingen nabij het spoor in de laad-/losinstallatie; algemeen rookverbod."
+        ],
+        "bedieningstijden": "24/7 plaatsen en uithalen mits samenspraak EVOS controlekamer.",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Vooraanmelding EVOS & Blok 13", "beschrijving": "Bel vóór vertrek uit FGZH naar Controlekamer EVOS (+32 9 342 27 34) met treinnummer en aantal wagens. Meld klaar bij Blok 13 (+32 9 241 32 54). Rijpad vereist."},
+                {"stap": 2, "titel": "Afdaling naar Bundel Kanaal", "beschrijving": "Rijd getrokken via L204 naar Rodenhuizedok. Anticipeer op de sterke daling (>12 mm/m) en mogelijk vettige sporen."},
+                {"stap": 3, "titel": "Plaatsen & Immobilisatie (2‰)", "beschrijving": "Plaats op spoor 1 (of spoor 2 indien bezet). Laat nooit wagens achter op de 2 OW'en cat 5 (splits indien nodig). Immobiliseer met schroefremmen/rolstoppers op min. 2‰. Loc rondzetten in de bundel."}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Melding EVOS & Blok 13", "beschrijving": "Meld vertrek (losse loc of trein) aan Controlekamer EVOS (+32 9 342 27 34) en Blok 13 (+32 9 241 32 54)."},
+                {"stap": 2, "titel": "Buitenrijden & Sein R-K.13", "beschrijving": "Houd uiterst links aan richting L204 (3 rechtse sporen = Moervaart). Let op het laat zichtbare stopsein R-K.13 in de bocht en de sterke klim (>12 mm/m)."}
+            ]
+        }
+    },
+    "cbm_sifferdok": {
+        "id": "cbm_sifferdok",
+        "moederbundel_id": "sifferdok",
+        "naam": "CBM Terminal Sifferdok / Middendok",
+        "klant": "CBM Terminal (Sifferdok / Middendok)",
+        "documentcode": "DB Cargo/België/Bedieningsinstructie CBM Sifferdok Gent",
+        "huidige_versie": "2.0 (08/06/2026)",
+        "versie_datum": "08-06-2026",
+        "vorige_versies": [
+            {"versie": "1.0", "datum": "26-03-2025", "wijziging": "Eerste versie Gent Zeehaven - Middendok / Sifferdok CBM."},
+            {"versie": "2.0", "datum": "08-06-2026", "wijziging": "Laatste versie CBM Sifferdok Gent (Bundel Linkeroever, AP/BP, metaalscrap, ontsnappingsroute)."}
+        ],
+        "auteurs": "Morad Taie; Maikel Vanzieleghem",
+        "bron_referentie": "PPGI_1_FGSP_B_Gent-Zeehaven Rechteroever (v3.0 - 13/12/2026) & BI CBM Sifferdok (08/06/2026)",
+        "adres": "Port Arthurlaan / Sifferdok-Middendok, 9000 Gent",
+        "bereikbaarheid": {
+            "trein": "Opgeduwde beweging vanuit Gent-Zeehaven via L204 naar Bundel Linkeroever (Sifferdok)",
+            "auto": "Port Arthurlaan / John F. Kennedylaan, 9000 Gent"
+        },
+        "contacten_klant": [
+            {"dienst": "CBM Terminal Kaaiverantwoordelijke", "rol": "Kaanvrijgave & kraanstilstand", "telefoon": "Ter plaatse / via NOC (+32 3 545 02 31)"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "L204 -> Bundel Linkeroever (spoor 360, 395m) & SA CBM-Middendok (wissel 279G)",
+            "terminal_sporen": "Bundel Linkeroever (bestraat kaaispoor met fluo markering op beton; handwissel permanent links geleidend)",
+            "beveiliging_infrabel": "OW cat 2 met AP/BP-seinen (bij niet-openen: procedure E-flare / SF05); één SO toegelaten op Sifferdok-LO",
+            "laadkade": "Metaalscrap laad- en loskade met grote beweegbare havenkraan",
+            "richting_lading": "Trein volledig binnenplaatsen tot voorbij de fluo markering op het beton. Immobilisatie 2% enkel indien expliciet gevraagd door terminal."
+        },
+        "specifieke_risicos": [
+            "Metaalscrap op sporen: Ontsporingsgevaar op de bestrate kaaisporen — ga het spoor bij voorkeur eerst te voet af vóór binnenrijden!",
+            "Beweegbare havenkraan: Verifieer vooraf dat de havenkraan stilstaat en het profiel vrij is.",
+            "OW cat 2 met AP/BP-seinen: Druk havenverkeer — begeleid de beweging te voet met BI-Flash lampen; bij storing AP/BP geldt procedure E-flare / SF05.",
+            "Maximumsnelheid: Max 5 km/u op de volledige site (zowel getrokken als opgeduwd).",
+            "Geen ontsnappingsroute: Bij calamiteiten de site verlaten door het spoor te volgen richting L204."
+        ],
+        "bedieningstijden": "24/7 op vraag van de klant (Certificaat CBM terminal in RailCube vereist).",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Opduwbeweging vanaf FGZH", "beschrijving": "Rijd in opgeduwde beweging vanuit Gent-Zeehaven via L204 richting Bundel Linkeroever (Blok 13 TC +32 9 241 32 54)."},
+                {"stap": 2, "titel": "OW cat 2 & AP/BP-seinen", "beschrijving": "Begeleid de beweging te voet over de OW cat 2 met BI-Flash. Komen de AP/BP-seinen niet open, pas dan procedure E-flare / SF05 toe."},
+                {"stap": 3, "titel": "Spoorinspectie & Plaatsen (max 5 km/u)", "beschrijving": "Controleer het bestrate kaaispoor op metaalscrap en verifieer dat de havenkraan stilstaat. Plaats volledig binnen tot voorbij de fluo markering op het beton."}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Koppelen & Controle", "beschrijving": "Koppel, schouw en voer remproef uit. Controleer vrij profiel langs kade en kraan."},
+                {"stap": 2, "titel": "Terugrit naar FGZH", "beschrijving": "Begeleid over OW cat 2 (BI-Flash) en meld vertrek aan Blok 13 richting Gent-Zeehaven."}
+            ]
+        }
+    },
+    "itg_gent": {
+        "id": "itg_gent",
+        "moederbundel_id": "bundel_zandeken",
+        "naam": "Interface Terminal Gent (ITG)",
+        "klant": "Interface Terminal Gent (Kluizendok)",
+        "documentcode": "DB Cargo/België/Bedieningsinstructie Interface Terminal Gent v1.0",
+        "huidige_versie": "1.0",
+        "versie_datum": "30-03-2020",
+        "vorige_versies": [
+            {"versie": "1.0", "datum": "15-03-2020", "wijziging": "Opmaak bedieningsinstructie Interface Terminal Gent (ingangsdatum 30-03-2020)."}
+        ],
+        "auteurs": "Stephane Verschueren, Teamleader",
+        "bron_referentie": "PPGI_1_FGSP_A_Gent-Zeehaven Linkeroever (v2.0 - 13/12/2026) & BI ITG v1.0",
+        "adres": "Kluizendok (L219), 9940 Evergem / Gent-Zeehaven",
+        "bereikbaarheid": {
+            "trein": "Getrokken via L55 naar Bundel Zandeken (VRG), daarna opgeduwd via L219 naar ITG",
+            "auto": "R4 West / Kluizendok, 9940 Evergem"
+        },
+        "contacten_klant": [
+            {"dienst": "Security & Operator ITG", "rol": "Spooraanwijzing & toegang", "telefoon": "+32 9 377 44 10"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "Bundel Zandeken (spoor 771/781) -> spoor 791 (L219) -> wissel 701Q (voorheen 371) naar SA ITG",
+            "terminal_sporen": "Spoor 1 (waterzijde, voorkeursspoor), spoor 2, spoor 3 (containergebouwzijde) — alle met stootbokken",
+            "beveiliging_infrabel": "Gekoppeld slot 433 (slotkast sein G-Q.13) + stuitklamp & wissel 701Q; toegangspoort cijfercode 4260",
+            "laadkade": "Intermodale containerterminal Kluizendok",
+            "richting_lading": "Plaatsen op spoor 1 (indien bezet: bel +32 9 377 44 10). Indien te lang: splitsen op de overweg achteraan bij de stootbokken. Immobilisatie 2%."
+        },
+        "specifieke_risicos": [
+            "Opduwbeweging over 2 OW'en op L219: Verbod om op de voettrede van het opgedrukte treindeel te staan!",
+            "OW 1 (cat 3, AP-BP) dient te worden gesleuteld vóór overschrijding; OW 2 is cat 4; extra OW cat 4 aan begin terminalbundel.",
+            "VRG-zone Bundel Zandeken: Strikte VRG-coördinatie verplicht; lijnkennis L55, L58 en L219 op AB vereist.",
+            "PBM uitgebreid: Inclusief brandvertragende kledij, helm, veiligheidsbril, gehoorbescherming, handschoenen, fluo kledij & S3-schoenen."
+        ],
+        "bedieningstijden": "Plaatsen: ma 20:00 t.e.m. vr 22:00. Openingsuren terminal: ma–vr 06:15–21:15, za 08:00–11:15.",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Aankomst Bundel Zandeken (VRG)", "beschrijving": "Rijd getrokken via L55 vanuit FGZH naar Bundel Zandeken (Blok 13 +32 9 241 32 54)."},
+                {"stap": 2, "titel": "Sleutel 433 & VRG-toelating L219", "beschrijving": "Vraag slot 433 aan Blok 13 via slotkast bij sein G-Q.13. Vraag VRG-toelating voor rit van spoor 771 naar spoor 791 (L219)."},
+                {"stap": 3, "titel": "Opduwen via L219 & OW 1 sleutelen", "beschrijving": "Duw op via L219 (niet op voettrede staan!). Stop vóór OW 1 (cat 3) om te sleutelen."},
+                {"stap": 4, "titel": "Wissel 701Q & Plaatsen", "beschrijving": "Open stuitklamp met sleutel 433, leg wissel linksleidend naar ITG (poortcode 4260). Plaats op spoor 1 (of bel +32 9 377 44 10) en immobiliseer aan 2%."}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Koppelen & Vertrek tot sein G-Q.13", "beschrijving": "Koppel, schouw en voer remproef uit. Rijd naar sein G-Q.13 en vraag VRG-toelating van spoor 791 naar spoor 771/781."},
+                {"stap": 2, "titel": "Sleutel 433 terugplaatsen & Terugrit", "beschrijving": "Plaats sleutel 433 terug in slotkast zodra L219 vrij is. Maak kop in Zandeken en rijd getrokken naar FGZH (Blok 13 +32 9 241 32 51)."}
+            ]
+        }
+    },
+    "tw_melle": {
+        "id": "tw_melle",
+        "moederbundel_id": "merelbeke_centraal",
+        "naam": "PW / TW Melle (NMBS-Technics)",
+        "klant": "NMBS-Technics (Polyvalente Werkplaats Melle)",
+        "documentcode": "DB Cargo/België/PW Melle v1.0",
+        "huidige_versie": "1.0 (Draft)",
+        "versie_datum": "10-08-2020",
+        "vorige_versies": [
+            {"versie": "1.0", "datum": "10-08-2020", "wijziging": "Basisdocument / draft PW Melle (Merelbeke / B-TC / Spoor 518)."}
+        ],
+        "auteurs": "Bart Gladines",
+        "bron_referentie": "PPGI_1_FGSP_E_Gent-Sint-Pieters (v3.0 - 29/11/2026) & TW Melle Basisdoc.docx",
+        "adres": "Hundelgemsesteenweg / Merelbeke-Melle, 9820 Merelbeke",
+        "bereikbaarheid": {
+            "trein": "Bereikbaar via L50 / L50E (lijnkennis L50E vereist!) naar Merelbeke Bundel Centraal / PW Melle",
+            "auto": "R4 / Hundelgemsesteenweg, 9820 Merelbeke"
+        },
+        "contacten_klant": [
+            {"dienst": "NMBS-Technics Koerdienst B-TC", "rol": "Beheer sporen/seinen/wissels PW Melle", "telefoon": "+32 9 241 34 56"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "Grens Blok 6 / B-TC aan seinen N-S.6 (kant FGSP) en K-T.6 (kant Schellebelle); Spoor 518 via slot TS 518",
+            "terminal_sporen": "Bundel Centraal (552-559), PW Melle (MA/MB/ME/GC/GD/GE), Aansluiting Melle sporen 4-5 (via doodspoor 518)",
+            "beveiliging_infrabel": "Blok 6 Gent-Sint-Pieters + Blokpost B-TC; Slot TS 518 (sleutel 432) voor spoor 518",
+            "laadkade": "Tractiewerkplaats (TW), Centrale Wagenwerkplaats (CHW) & WGM",
+            "richting_lading": "Immobilisatie verplicht met schroefremmen aan 3%! Gebruik van stopblokken is VERBODEN."
+        },
+        "specifieke_risicos": [
+            "Lijnkennis L50E vereist! Sein LS6 werkaansluiting en omloopspoor dekt twee sporen af.",
+            "Immobilisatie 3% & Stopblokken VERBODEN: Altijd immobiliseren met schroefremmen aan 3%.",
+            "Bovenleiding gewijzigd (PPGI v3.0): Bovenleiding op sporen 552 t.e.m. 554 in Bundel Centraal is verwijderd.",
+            "Maximumsnelheid: Max 10 km/u op bundelsporen en in wisselzones van PW Melle."
+        ],
+        "bedieningstijden": "Volgens afspraak met Koerdienst B-TC (+32 9 241 34 56) en Blok 6.",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Aanmelding Blok 6 & B-TC", "beschrijving": "Meld aan bij Blok 6 Gent-Sint-Pieters (TC +32 9 241 28 62 / SC +32 9 241 28 61) en Koerdienst B-TC (+32 9 241 34 56)."},
+                {"stap": 2, "titel": "Overgang grens B-TC / Slot TS 518", "beschrijving": "Respecteer de borden verandering vaste seininrichting (N-S.6 / K-T.6). Voor spoor 518 (Melle): vraag slot TS 518 (sleutel 432) aan Blok 6."},
+                {"stap": 3, "titel": "Plaatsen & Immobilisatie (3%)", "beschrijving": "Rijd max 10 km/u in de werkplaatszone en immobiliseer met schroefremmen aan 3% (stopblokken verboden)."}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Vertrek via B-TC & Blok 6", "beschrijving": "Vraag uitrit aan bij Koerdienst B-TC (+32 9 241 34 56) en Blok 6. Plaats sleutel 432 terug indien spoor 518 gebruikt werd."}
             ]
         }
     }
@@ -1127,7 +1791,35 @@ def get_all_terminal_summaries():
         mb_name = (loc.get("moederbundel") or "").lower()
 
         # Strict zonal and mother bundle classification
-        if zone_code == "FR/D" or cluster in ["kortrijk", "zuidwest"]:
+        if zone_code.startswith("FGSP/A") or zone_code.startswith("FGSP/B") or zone_code.startswith("FGSP/C") or cluster == "gent_zeehaven":
+            if "zandeken" in mb_name or "kluizendok" in mb_name:
+                mb_key = "bundel_zandeken"
+            elif "wondelgem" in mb_name:
+                mb_key = "bundel_wondelgem"
+            elif "langerbrugge" in mb_name:
+                mb_key = "langerbrugge"
+            elif "darsen" in mb_name or "noorddok" in mb_name:
+                mb_key = "darsen_noorddok"
+            elif "sifferdok" in mb_name:
+                mb_key = "sifferdok"
+            elif "mercator" in mb_name:
+                mb_key = "bundel_mercator"
+            elif "moervaart" in mb_name or "kanaal" in mb_name or "rodenhuize" in mb_name:
+                mb_key = "bundel_moervaart_kanaal"
+            elif "kennedy" in mb_name or "gent-noord" in mb_name:
+                mb_key = "bundel_kennedy"
+            else:
+                mb_key = "gent_zeehaven_vorming"
+        elif zone_code.startswith("FGSP/D") or zone_code.startswith("FGSP/E") or zone_code.startswith("FGSP/F") or cluster == "ovl_overig":
+            if "merelbeke" in mb_name or "melle" in mb_name:
+                mb_key = "merelbeke_centraal"
+            elif "dendermonde" in mb_name or "lokeren" in mb_name or "sint-niklaas" in mb_name:
+                mb_key = "dendermonde_bundels"
+            elif "oudenaarde" in mb_name:
+                mb_key = "oudenaarde_bundel_l"
+            else:
+                mb_key = "denderleeuw_bundel_n"
+        elif zone_code == "FR/D" or cluster in ["kortrijk", "zuidwest"]:
             if "poperinge" in lid or "69" in mb_name:
                 mb_key = "lijn69_poperinge"
             else:
@@ -1172,6 +1864,9 @@ def get_all_terminal_summaries():
             "ppgi_ref": loc.get("ppgi_ref"),
             "has_bi": loc.get("has_bi"),
             "bi_version": loc.get("bi_version"),
+            "helling": loc.get("helling"),
+            "helling_waarschuwing": loc.get("helling_waarschuwing"),
+            "spoor_details": loc.get("spoor_details"),
             "is_detailed": lid in LEVEL_5_DETAILED_TERMINALS
         })
     return terminals
@@ -1197,24 +1892,37 @@ def resolve_bi(terminal_id):
     }
     if terminal_id in bundel_map:
         terminal_id = bundel_map[terminal_id]
+    elif isinstance(terminal_id, str) and terminal_id.startswith("bundel_"):
+        # Dynamic fallback via locs_gps.json bundels list
+        try:
+            idx = int(terminal_id.split("_")[1])
+            workspace_dir = os.path.dirname(os.path.abspath(__file__))
+            with open(os.path.join(workspace_dir, "locs_gps.json"), encoding="utf-8") as f:
+                b_list = json.load(f).get("bundels", [])
+            if 0 <= idx < len(b_list) and b_list[idx].get("target_terminal_id"):
+                terminal_id = b_list[idx]["target_terminal_id"]
+        except Exception:
+            pass
 
     operator = LEVEL_1_OPERATOR
-    regio = LEVEL_2_REGIO["west_vlaanderen"]
+    summaries = {t["id"]: t for t in get_all_terminal_summaries()}
+    loc_summary = summaries.get(terminal_id)
 
     # Check if we have an explicit detailed terminal
     if terminal_id in LEVEL_5_DETAILED_TERMINALS:
         terminal = LEVEL_5_DETAILED_TERMINALS[terminal_id]
         moederbundel = LEVEL_4_MOEDERBUNDELS.get(terminal["moederbundel_id"], LEVEL_4_MOEDERBUNDELS["ramskapelle"])
         zone = LEVEL_3_ZONES.get(moederbundel.get("zone_id", "zeebrugge"), LEVEL_3_ZONES["zeebrugge"])
+        regio = LEVEL_2_REGIO.get(zone.get("regio_id", "west_vlaanderen"), LEVEL_2_REGIO["west_vlaanderen"])
     else:
         # Resolve dynamically from locs_gps.json
-        summaries = {t["id"]: t for t in get_all_terminal_summaries()}
-        loc = summaries.get(terminal_id)
+        loc = loc_summary
         if not loc:
             return None
         
         moederbundel = LEVEL_4_MOEDERBUNDELS.get(loc["moederbundel_id"], LEVEL_4_MOEDERBUNDELS["zwankendamme"])
         zone = LEVEL_3_ZONES.get(moederbundel.get("zone_id", "zeebrugge"), LEVEL_3_ZONES["zeebrugge"])
+        regio = LEVEL_2_REGIO.get(zone.get("regio_id", "west_vlaanderen"), LEVEL_2_REGIO["west_vlaanderen"])
         
         terminal = {
             "id": loc["id"],
@@ -1287,7 +1995,7 @@ def resolve_bi(terminal_id):
     for c in operator.get("noodcontacten", []):
         all_noodcontacten.append({**c, "niveau": "Niveau 1: Landelijk / Operator"})
     if regio.get("permanentie_ito"):
-        all_noodcontacten.append({"dienst": "Permanentie I-TO Infrabel Area NW", "rol": "Infrabel Noodopvolging", "telefoon": regio["permanentie_ito"], "niveau": "Niveau 2: Regio West-Vlaanderen"})
+        all_noodcontacten.append({"dienst": "Permanentie I-TO Infrabel Area NW", "rol": "Infrabel Noodopvolging", "telefoon": regio["permanentie_ito"], "niveau": f"Niveau 2: Regio {regio['naam']}"})
 
     # Aggregate risks
     all_risicos = []
@@ -1300,6 +2008,12 @@ def resolve_bi(terminal_id):
 
     # Terminal spooroverzicht resolution
     term_tracks_info = LEVEL_5_TERMINAL_TRACK_OVERVIEWS.get(terminal["id"])
+    if not term_tracks_info and loc_summary and loc_summary.get("spoor_details"):
+        term_tracks_info = {
+            "hellingsgraad": loc_summary.get("helling") or "0-1 mm/m (vlak)",
+            "helling_waarschuwing": loc_summary.get("helling_waarschuwing"),
+            "sporen": loc_summary["spoor_details"]
+        }
     if not term_tracks_info:
         # Fallback dynamic generator
         term_tracks_info = {

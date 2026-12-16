@@ -3319,7 +3319,7 @@ def get_bi_html_markup(locations):
         </div>
 
         <div style="margin-top:auto; background:#f8fafc; border:1px solid rgba(15,23,42,0.07); border-radius:10px; padding:12px; font-size:11.5px; color:#64748b; display:flex; flex-direction:column; gap:5px;" id="biSidebarMeta">
-          <div><strong style="color:#0f172a;">Regio:</strong> West-Vlaanderen</div>
+          <div><strong style="color:#0f172a;">Regio:</strong> West- &amp; Oost-Vlaanderen</div>
           <div><strong style="color:#0f172a;">Brongegevens:</strong> Klik op broodkruimels</div>
         </div>
       </aside>
@@ -3482,9 +3482,9 @@ def get_bi_html_markup(locations):
             <div>
               <label style="font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:5px;">Regio</label>
               <select id="ppgiRegionSelect" class="ppgi-select" style="width:100%; height:38px; padding:0 10px; font-size:13px;" onchange="onPpgiRegionChanged()">
-                <option value="west_vlaanderen" selected>West-Vlaanderen (Piloot)</option>
+                <option value="west_vlaanderen" selected>West-Vlaanderen (Actief)</option>
+                <option value="oost_vlaanderen">Oost-Vlaanderen (Actief)</option>
                 <option value="antwerpen" disabled>Antwerpen (Gepland)</option>
-                <option value="oost_vlaanderen" disabled>Oost-Vlaanderen (Gepland)</option>
                 <option value="henegouwen" disabled>Henegouwen (Gepland)</option>
                 <option value="luik_limburg" disabled>Luik &amp; Limburg (Gepland)</option>
               </select>
@@ -3493,6 +3493,8 @@ def get_bi_html_markup(locations):
               <label style="font-size:11.5px; font-weight:600; color:#475569; display:block; margin-bottom:5px;">Zone</label>
               <select id="ppgiZoneSelect" class="ppgi-select" style="width:100%; height:38px; padding:0 10px; font-size:13px;" onchange="updatePpgiZonePreview()">
                 <option value="auto" selected>Zone: Automatisch</option>
+                <option value="gent_zeehaven">Gent-Zeehaven (FGSP/A-B-C)</option>
+                <option value="oost_vlaanderen_overig">Oost-Vlaanderen Overig (FGSP/D-E-F)</option>
                 <option value="zeebrugge">Zeebrugge (FR/A)</option>
                 <option value="brugge">Brugge (FR/B)</option>
                 <option value="oostende">Oostende (PP-341)</option>
@@ -3822,7 +3824,7 @@ def get_bi_javascript():
       select.innerHTML = '';
 
       // Vaste volgorde van zones binnen regio (uitbreidbaar voor heel België)
-      const zoneOrder = ['zeebrugge', 'brugge', 'oostende', 'kortrijk'];
+      const zoneOrder = ['gent_zeehaven', 'oost_vlaanderen_overig', 'zeebrugge', 'brugge', 'oostende', 'kortrijk'];
       const groupsMap = new Map();
 
       // Hoofd-dropdown toont Actieve BI's (niet-actieve staan in de aparte knop eronder)
@@ -6467,7 +6469,9 @@ def get_bi_javascript():
           </table>
         `;
       }} else if (levelKey === 'regio') {{
-        const reg = rawHierarchicalLevels.regio.west_vlaanderen;
+        const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
+        const rId = (bi && bi.hierarchie_levels && bi.hierarchie_levels.level_2_regio && bi.hierarchie_levels.level_2_regio.code) || 'west_vlaanderen';
+        const reg = rawHierarchicalLevels.regio[rId] || rawHierarchicalLevels.regio.west_vlaanderen;
         title.textContent = `Niveau 2 · Regio (${{reg.naam}})`;
         contentHtml = `
           <div style="${{boxStyle}}">
@@ -6476,7 +6480,7 @@ def get_bi_javascript():
             <div style="margin-top:6px;"><strong>Traffic Officer Area NW:</strong> ${{reg.traffic_officer_nw}}</div>
             <div style="margin-top:6px;"><strong>SSP Zone:</strong> ${{reg.ssp_zone}}</div>
           </div>
-          <p style="font-size:13px; color:#475569; line-height:1.55;">Regio West-Vlaanderen fungeert als pilootregio; deze structuur schaalt 1-op-1 uit naar alle overige Belgische regio's (Antwerpen, Oost-Vlaanderen, Henegouwen, Luik, Limburg).</p>
+          <p style="font-size:13px; color:#475569; line-height:1.55;">Regio's West-Vlaanderen en Oost-Vlaanderen (Area North-West) zijn actief; deze structuur schaalt 1-op-1 uit naar alle overige Belgische regio's (Antwerpen, Henegouwen, Luik, Limburg).</p>
         `;
       }} else if (levelKey === 'zone') {{
         const bi = getResolvedBiForTerminal(currentSelectedBiTerminalId);
@@ -6561,6 +6565,8 @@ def get_bi_javascript():
 
     function detectZoneFromPpgi(fileName, text) {{
       const sample = (fileName + ' ' + text.slice(0, 6000)).toLowerCase();
+      if (/fgsp[_\/-]?[abc]|gent[-_\s]?zeehaven|kluizendok|zandeken|sifferdok|mercatordok|rodenhuize|gent[-_\s]?noord|arcelor|langerbrugge|wondelgem|stukwerkers|darsen|l204|l219/.test(sample)) return 'gent_zeehaven';
+      if (/fgsp[_\/-]?[def]|dendermonde|denderleeuw|gent[-_\s]?sint[-_\s]?pieters|merelbeke|aalst[-_\s]?oost|remitrans|tereos|oudenaarde|lokeren|sint[-_\s]?niklaas/.test(sample)) return 'oost_vlaanderen_overig';
       if (/fr[_\/-]?d|kortrijk|poperinge|lauwe|lijn\s*69|l69/.test(sample)) return 'kortrijk';
       if (/pp[-_\s]?341|oostende|plassendale|proviron|tilbury/.test(sample)) return 'oostende';
       if (/fr[_\/-]?b|alstom|lichtervelde|roeselare|blankenberge|de\s*panne|otwd/.test(sample)) return 'brugge';

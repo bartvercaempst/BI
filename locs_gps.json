@@ -2264,6 +2264,825 @@
           "opmerkingen": "Sas tussen P-O.3 en stopbord"
         }
       ]
+    },
+    {
+      "id": "itg_gent",
+      "name": "Interface Terminal Gent (ITG)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Kluizendok)",
+      "has_bi": true,
+      "bi_version": "V1.0",
+      "type": "Intermodale Containerterminal",
+      "moederbundel": "Bundel Zandeken (Kluizendok)",
+      "sporen": "L219 via wissel 701Q (sporen 1 t.e.m. 3)",
+      "adres": "Kluizendok (L219), 9940 Evergem / Gent-Zeehaven",
+      "toegang_weg": "R4 West / Vliegtuiglaan / Kluizendok",
+      "beveiliging": "Stuitklamp & gekoppeld slot 433 (slotkast sein G-Q.13), OW 1 cat 3 te sleutelen, OW 2 cat 4",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 8, 30, 32",
+      "lat": 51.1502,
+      "lng": 3.7615,
+      "aliases": [
+        "ITG",
+        "Interface Terminal Gent",
+        "Kluizendok",
+        "Zandeken"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "Spoor 1 (waterzijde)",
+          "bestemming": "Containerterminal ITG (voorkeursspoor)",
+          "bovenleiding": "Nee",
+          "ltl": "620 m",
+          "lol": "600 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Immobilisatie 2%; poortcode 4260"
+        },
+        {
+          "spoor": "Spoor 2",
+          "bestemming": "Containerterminal ITG",
+          "bovenleiding": "Nee",
+          "ltl": "620 m",
+          "lol": "600 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Op aanwijzing operator ITG"
+        },
+        {
+          "spoor": "Spoor 3 (gebouwzijde)",
+          "bestemming": "Containerterminal ITG",
+          "bovenleiding": "Nee",
+          "ltl": "600 m",
+          "lol": "580 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Einde sporen voorzien van stootbokken"
+        }
+      ]
+    },
+    {
+      "id": "taminco_gent",
+      "name": "Taminco (Eastman) Wondelgem",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Wondelgem)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Chemie / Tankwagens",
+      "moederbundel": "Bundel Wondelgem",
+      "sporen": "L55 via wissel 14N",
+      "adres": "Pantserschipstraat 207, 9000 Gent",
+      "toegang_weg": "R4 West / Pantserschipstraat",
+      "beveiliging": "Koppelslot op wissel 14N (L55)",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 18-19",
+      "lat": 51.1045,
+      "lng": 3.7295,
+      "aliases": [
+        "Taminco",
+        "Eastman",
+        "Wondelgem"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA Taminco (wissel 14N)",
+          "bestemming": "Chemie-aansluiting Taminco / Eastman",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Aangesloten op L55 met koppelslot op wissel 14N"
+        }
+      ]
+    },
+    {
+      "id": "stora_enso_gent",
+      "name": "Stora Enso Langerbrugge",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Langerbrugge)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Papier- & Houtpulp Terminal",
+      "moederbundel": "Dienstvoorziening Langerbrugge",
+      "sporen": "L55A via wissel 223",
+      "adres": "Wondelgemkaai 200, 9000 Gent (Langerbrugge)",
+      "toegang_weg": "R4 West / Wondelgemkaai",
+      "beveiliging": "Slot 112 & doodspoor (L55A één krachtvoertuig toegelaten)",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 8, 22-23",
+      "lat": 51.1168,
+      "lng": 3.7398,
+      "aliases": [
+        "Stora Enso",
+        "Langerbrugge",
+        "Wondelgemkaai"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA Stora Enso (wissel 223)",
+          "bestemming": "Papierfabriek Stora Enso Langerbrugge",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 112 & doodspoor; L55A één krachtvoertuig toegelaten"
+        }
+      ]
+    },
+    {
+      "id": "kronos_gent",
+      "name": "Kronos Europe Langerbrugge",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Langerbrugge)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Chemie / Titaandioxide",
+      "moederbundel": "Dienstvoorziening Langerbrugge",
+      "sporen": "L55A via wissel 226",
+      "adres": "Langerbruggekaai 10, 9000 Gent",
+      "toegang_weg": "R4 West / Langerbruggekaai",
+      "beveiliging": "Slot 413 & ontspoortong (boogstraal 108m)",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 8, 22, 24",
+      "lat": 51.1235,
+      "lng": 3.7432,
+      "aliases": [
+        "Kronos",
+        "Kronos Europe",
+        "Langerbruggekaai"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Let op scherpe boogstraal van 108 m op SA Kronos!",
+      "spoor_details": [
+        {
+          "spoor": "SA Kronos Europe (wissel 226)",
+          "bestemming": "Chemie-aansluiting Kronos Europe",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 413 & ontspoortong; boogstraal 108 m"
+        }
+      ]
+    },
+    {
+      "id": "disteel_gent",
+      "name": "Disteel (L216)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Langerbrugge)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Staal / Industrie",
+      "moederbundel": "Dienstvoorziening Langerbrugge",
+      "sporen": "L216 (toegang via Langerbrugge)",
+      "adres": "Langerbrugge / Evergem (L216)",
+      "toegang_weg": "R4 West / Durmakker",
+      "beveiliging": "Slot 234 & stuitklamp (L216 één krachtvoertuig toegelaten, OW 39/39a/40 AP-BP)",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 8, 22, 25, 27",
+      "lat": 51.1275,
+      "lng": 3.746,
+      "aliases": [
+        "Disteel",
+        "L216"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA Disteel (L216)",
+          "bestemming": "Private spooraansluiting Disteel",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 234 & stuitklamp; OW 39/39a/40 met AP-BP-seinen"
+        }
+      ]
+    },
+    {
+      "id": "cpu_polymers_gent",
+      "name": "CPU Polymers II / EOC (L217)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Langerbrugge)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Chemie / Polymeren",
+      "moederbundel": "Dienstvoorziening Langerbrugge",
+      "sporen": "L217 (toegang via Langerbrugge)",
+      "adres": "Durmakker / Evergem (L217)",
+      "toegang_weg": "R4 West / Durmakker",
+      "beveiliging": "Slot 412 & stuitklamp (L217 één krachtvoertuig toegelaten, OW 1 & 2 AP-BP)",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 8, 22, 26-27",
+      "lat": 51.1325,
+      "lng": 3.7495,
+      "aliases": [
+        "CPU Polymers",
+        "EOC",
+        "L217"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA CPU Polymers II (L217)",
+          "bestemming": "Private spooraansluiting CPU Polymers II / EOC",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 412 & stuitklamp; OW 1 & 2 met AP-BP-seinen"
+        }
+      ]
+    },
+    {
+      "id": "arcelor_gent",
+      "name": "ArcelorMittal Gent Noord",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Gent-Noord)",
+      "has_bi": true,
+      "bi_version": "V3.0",
+      "type": "Staalindustrie / Hoogovens",
+      "moederbundel": "Bundel Kennedy (Gent-Noord)",
+      "sporen": "Bundel Kennedy 523-528, 501-502, doodsporen 541-542 -> SA via sporen 531 & 532",
+      "adres": "John F. Kennedylaan 51, 9042 Gent",
+      "toegang_weg": "R4 Oost / John F. Kennedylaan",
+      "beveiliging": "Beseinde toegang via seinen N-L.13 / S-L.13 (Blok 13); let op uitzonderlijk rechts geplaatst uitritsein F-L.13",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 42-44",
+      "lat": 51.1745,
+      "lng": 3.8095,
+      "aliases": [
+        "ArcelorMittal",
+        "Sidmar",
+        "Gent Noord",
+        "Bundel Kennedy"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Uitzonderlijk rechts geplaatst uitritsein F-L.13! Spoor 542 tijdelijk 590m t.e.m. feb 2030.",
+      "spoor_details": [
+        {
+          "spoor": "Spoor 523 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "555 m",
+          "lol": "555 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Immobilisatie 2% kant poort Arcelor"
+        },
+        {
+          "spoor": "Spoor 524 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "515 m",
+          "lol": "515 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Eigen locs Arcelor halen af"
+        },
+        {
+          "spoor": "Spoor 525 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "570 m",
+          "lol": "570 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "TOD Lineas op wagens bij vertrek"
+        },
+        {
+          "spoor": "Spoor 526 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "595 m",
+          "lol": "595 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": ""
+        },
+        {
+          "spoor": "Spoor 527 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "595 m",
+          "lol": "595 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": ""
+        },
+        {
+          "spoor": "Spoor 528 (Kennedy)",
+          "bestemming": "Overgavespoor ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "625 m",
+          "lol": "625 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Langste bundelspoor Kennedy"
+        },
+        {
+          "spoor": "Spoor 541 (Doodspoor)",
+          "bestemming": "Opstel / Rangeer Gent-Noord",
+          "bovenleiding": "Nee",
+          "ltl": "412 m",
+          "lol": "412 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": ""
+        },
+        {
+          "spoor": "Spoor 542 (Doodspoor)",
+          "bestemming": "Opstel / Rangeer Gent-Noord",
+          "bovenleiding": "Nee",
+          "ltl": "640 m",
+          "lol": "578 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Tijdelijk ingekort wegens werken t.e.m. feb 2030 (578m PPGI / 590m BI)"
+        }
+      ]
+    },
+    {
+      "id": "evos_gent",
+      "name": "EVOS Gent (ex Oiltanking)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Rodenhuizedok)",
+      "has_bi": true,
+      "bi_version": "V1.3",
+      "type": "Tankterminal / Chemie & Olie",
+      "moederbundel": "Bundel Moervaart & Kanaal (Rodenhuizedok)",
+      "sporen": "Bundel Kanaal (sporen 1-4) & SA EVOS via wissel 221K",
+      "adres": "Moervaartkaai 12, 9042 Gent (Rodenhuizedok)",
+      "toegang_weg": "R4 Oost / John F. Kennedylaan / Moervaartkaai",
+      "beveiliging": "Stuitklamp 234K, Siemensslot 234K-AW221K (sleutel 223); 2 OW'en cat 5; CO2-alarm AlcoBioFuel",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 37-40",
+      "lat": 51.1398,
+      "lng": 3.7865,
+      "aliases": [
+        "EVOS",
+        "Oiltanking",
+        "Ghent Oiltanking",
+        "Rodenhuizedok",
+        "Bundel Kanaal",
+        "Moervaart"
+      ],
+      "helling": "> 12 mm/m (sterke klim/daling toegangsspoor L204)",
+      "helling_waarschuwing": "Sterke helling (>12 mm/m) tussen L204 en Bundel Kanaal/Moervaart! Vettige sporen & CO2-risico AlcoBioFuel.",
+      "spoor_details": [
+        {
+          "spoor": "Spoor 1 (Kanaal)",
+          "bestemming": "Voorkeursspoor plaatsing EVOS",
+          "bovenleiding": "Nee",
+          "ltl": "440 m",
+          "lol": "426 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Nee",
+          "opmerkingen": "Geen wagens op OW achterlaten; immobilisatie 2‰"
+        },
+        {
+          "spoor": "Spoor 2 (Kanaal)",
+          "bestemming": "Uitwijkspoor plaatsing EVOS",
+          "bovenleiding": "Nee",
+          "ltl": "400 m",
+          "lol": "380 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Nee",
+          "opmerkingen": "Indien spoor 1 bezet is"
+        },
+        {
+          "spoor": "Spoor 3 (Kanaal)",
+          "bestemming": "Bundel Kanaal",
+          "bovenleiding": "Nee",
+          "ltl": "375 m",
+          "lol": "357 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Nee",
+          "opmerkingen": "Standaard niet gebruikt door DBC"
+        },
+        {
+          "spoor": "Spoor 4 (Kanaal)",
+          "bestemming": "Bundel Kanaal",
+          "bovenleiding": "Nee",
+          "ltl": "375 m",
+          "lol": "356 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Nee",
+          "opmerkingen": "Standaard niet gebruikt door DBC"
+        }
+      ]
+    },
+    {
+      "id": "cbm_sifferdok",
+      "name": "CBM Terminal Sifferdok / Middendok",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Sifferdok / Darsen)",
+      "has_bi": true,
+      "bi_version": "V2.0 (08/06/2026)",
+      "type": "Bulk & Metaalscrap Terminal",
+      "moederbundel": "Bundel Sifferdok (LO & RO)",
+      "sporen": "Bundel Linkeroever (opduwbeweging L204) & SA CBM-Middendok (wissel 279G)",
+      "adres": "Port Arthurlaan / Sifferdok-Middendok, 9000 Gent",
+      "toegang_weg": "R4 / John F. Kennedylaan / Port Arthurlaan",
+      "beveiliging": "AP/BP seinen (E-flare / SF05 bij storing), OW cat 2 met BI-Flash, stuitklamp Middendok",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 18, 21, 25-28",
+      "lat": 51.0938,
+      "lng": 3.7435,
+      "aliases": [
+        "CBM",
+        "CBM Sifferdok",
+        "CBM Middendok",
+        "Bundel Linkeroever"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Metaalscrap op bestrate kaaisporen (ontsporingsgevaar)! Max 5 km/u op hele site.",
+      "spoor_details": [
+        {
+          "spoor": "Bundel Linkeroever (Sifferdok)",
+          "bestemming": "Los-/laadkaai CBM (metaalscrap)",
+          "bovenleiding": "Nee",
+          "ltl": "395 m",
+          "lol": "395 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Opgeduwde beweging vanuit FGZH; fluo markering op beton"
+        },
+        {
+          "spoor": "SA CBM-Middendok (wissel 279G)",
+          "bestemming": "Private aansluiting CBM Middendok",
+          "bovenleiding": "Nee",
+          "ltl": "306 m",
+          "lol": "306 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Stuitklamp op Darsen"
+        }
+      ]
+    },
+    {
+      "id": "sea_tank_gent",
+      "name": "Sea-Tank Terminal NV",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Darsen)",
+      "has_bi": true,
+      "bi_version": "V1.1",
+      "type": "Bulk & Vloeibare Lading Terminal",
+      "moederbundel": "Bundel Darsen / Noorddok",
+      "sporen": "Darsen via wissel 218G (kaaisporen Sea-Tank)",
+      "adres": "Farmanstraat / Zuiddok-Darsen, 9000 Gent",
+      "toegang_weg": "John F. Kennedylaan / Farmanstraat",
+      "beveiliging": "Stuitklamp op Darsen (wissel 218G); één spoorwegonderneming toegelaten op Darsen",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 18, 20",
+      "lat": 51.0875,
+      "lng": 3.742,
+      "aliases": [
+        "Sea-Tank",
+        "Sea Tank",
+        "Darsen",
+        "Zuiddok"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Let op vrije ruimteprofiel, slangen op kaai en boord Zuiddok!",
+      "spoor_details": [
+        {
+          "spoor": "SA Sea-Tank (wissel 218G)",
+          "bestemming": "Kaaisporen Sea-Tank Terminal",
+          "bovenleiding": "Nee",
+          "ltl": "335 m",
+          "lol": "335 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Bord STOP loods; handbediende wissel kaai"
+        }
+      ]
+    },
+    {
+      "id": "ghent_coal",
+      "name": "Ghent Coal Terminal",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Sifferdok)",
+      "has_bi": true,
+      "bi_version": "V1.2",
+      "type": "Droge Bulk / Kolen Terminal",
+      "moederbundel": "Bundel Sifferdok (LO & RO)",
+      "sporen": "Sifferdok Rechteroever (kaai 96-105, sporen 2, 3, 5-8)",
+      "adres": "John F. Kennedylaan / Sifferdok Kaai 96-105, 9042 Gent",
+      "toegang_weg": "R4 Oost / John F. Kennedylaan",
+      "beveiliging": "OW cat 5, één spoorwegonderneming toegelaten op Sifferdok Rechteroever",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 25-28",
+      "lat": 51.1078,
+      "lng": 3.7495,
+      "aliases": [
+        "Ghent Coal",
+        "GCT",
+        "Sifferdok Rechteroever",
+        "Kaai 96-105"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Let op indringing VRP en OW cat 5 bij inrit Bundel Coal.",
+      "spoor_details": [
+        {
+          "spoor": "Sporen 5 & 6 (Sifferdok RO)",
+          "bestemming": "Bundel Ghent Coal Terminal",
+          "bovenleiding": "Nee",
+          "ltl": "525 m",
+          "lol": "525 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Kaai 96-105"
+        },
+        {
+          "spoor": "Spoor 7 (Sifferdok RO)",
+          "bestemming": "Bundel Ghent Coal Terminal",
+          "bovenleiding": "Nee",
+          "ltl": "595 m",
+          "lol": "595 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": ""
+        },
+        {
+          "spoor": "Spoor 8 (Sifferdok RO)",
+          "bestemming": "Bundel Ghent Coal Terminal",
+          "bovenleiding": "Nee",
+          "ltl": "635 m",
+          "lol": "635 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": ""
+        }
+      ]
+    },
+    {
+      "id": "galloo_gent",
+      "name": "Galloo NV (Darsen)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Darsen)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Metaalrecyclage / Schroot",
+      "moederbundel": "Bundel Darsen / Noorddok",
+      "sporen": "Darsen via wissel 304G",
+      "adres": "Port Arthurlaan / Darsen, 9000 Gent",
+      "toegang_weg": "Port Arthurlaan / Koopvaardijlaan",
+      "beveiliging": "Slotkast Slot 363G + Stuitklamp (wissel 304G)",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 18, 22",
+      "lat": 51.0822,
+      "lng": 3.7365,
+      "aliases": [
+        "Galloo",
+        "Galloo Gent",
+        "Darsen"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA Galloo NV (wissel 304G)",
+          "bestemming": "Metaalrecyclage Galloo",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 363G & stuitklamp"
+        }
+      ]
+    },
+    {
+      "id": "stukwerkers_gent",
+      "name": "Site Stukwerkers (Mercatordok)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Mercatordok)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Stukgoed & Intermodale Haven Terminal",
+      "moederbundel": "Bundel Mercator (Mercatordok)",
+      "sporen": "Bundel Mercator via wissel 171K (sporen 1 & 2, 640m)",
+      "adres": "Skaldenstraat / Mercatordok, 9042 Gent",
+      "toegang_weg": "R4 Oost / John F. Kennedylaan / Skaldenstraat",
+      "beveiliging": "Koppelslot op wissel 171K, Siemensslot 173K-AW172 (sleutel 123), Stuitklamp 173K; VRG Mercator",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 30, 33, 59",
+      "lat": 51.121,
+      "lng": 3.763,
+      "aliases": [
+        "Stukwerkers",
+        "Mercatordok",
+        "Bundel Mercator"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "Spoor 1 (Stukwerkers)",
+          "bestemming": "Site Stukwerkers Mercatordok",
+          "bovenleiding": "Nee",
+          "ltl": "640 m",
+          "lol": "640 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Wissel 171K, slot 173K-AW172 (sleutel 123)"
+        },
+        {
+          "spoor": "Spoor 2 (Stukwerkers)",
+          "bestemming": "Site Stukwerkers Mercatordok",
+          "bovenleiding": "Nee",
+          "ltl": "640 m",
+          "lol": "640 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Hekken Stukwerkers; VRG-coördinatie verplicht"
+        }
+      ]
+    },
+    {
+      "id": "cbm_mercator",
+      "name": "SA CBM Mercatordok (Volvo)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/B",
+      "zone_name": "Gent-Zeehaven Rechteroever (Mercatordok)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Automotive / Haven Terminal",
+      "moederbundel": "Bundel Mercator (Mercatordok)",
+      "sporen": "Bundel Mercator via Engelse wissel & Stuitklamp 302K",
+      "adres": "John F. Kennedylaan / Mercatordok (OW Volvo), 9042 Gent",
+      "toegang_weg": "R4 Oost / John F. Kennedylaan",
+      "beveiliging": "Siemensslot 302K-AW106 (sleutel 442), Stuitklamp 302K, Private OW Volvo; VRG Mercator",
+      "ppgi_ref": "PPGI_1_FGSP_B blz. 8, 30, 34-35, 59",
+      "lat": 51.1268,
+      "lng": 3.7695,
+      "aliases": [
+        "CBM Mercator",
+        "Volvo Gent",
+        "Mercatordok"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "SA CBM Mercatordok",
+          "bestemming": "Private aansluiting CBM / Volvo",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 302K-AW106 (sleutel 442), private OW Volvo"
+        }
+      ]
+    },
+    {
+      "id": "tw_melle",
+      "name": "PW / TW Melle (NMBS-Technics)",
+      "cluster": "ovl_overig",
+      "zone": "FGSP/E",
+      "zone_name": "Gent-Sint-Pieters / Merelbeke / Melle",
+      "has_bi": true,
+      "bi_version": "V1.0 (Draft)",
+      "type": "Tractiewerkplaats & Spoor 518",
+      "moederbundel": "Merelbeke Bundel Centraal",
+      "sporen": "L50/L50E -> Bundels B-TC (MA/MB/ME/GC/GD/GE) & Spoor 518 (slot TS 518)",
+      "adres": "Hundelgemsesteenweg / Merelbeke-Melle, 9820 Merelbeke",
+      "toegang_weg": "R4 / N444 Hundelgemsesteenweg",
+      "beveiliging": "Blokpost B-TC (seinen N-S.6 / K-T.6), Slot TS 518 (sleutel 432) voor spoor 518",
+      "ppgi_ref": "PPGI_1_FGSP_E blz. 26-32",
+      "lat": 51.0055,
+      "lng": 3.784,
+      "aliases": [
+        "TW Melle",
+        "PW Melle",
+        "Merelbeke",
+        "Spoor 518",
+        "B-TC"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Lijnkennis L50E vereist! Immobilisatie 3%; stopblokken VERBODEN.",
+      "spoor_details": [
+        {
+          "spoor": "Spoor 518 (Melle)",
+          "bestemming": "Aansluiting Melle sporen 4 & 5 (I-AM)",
+          "bovenleiding": "Ja",
+          "ltl": "300 m",
+          "lol": "280 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot TS 518 (sleutel 432)"
+        },
+        {
+          "spoor": "Bundels B-TC (MA/MB/GC/GD/GE)",
+          "bestemming": "Polyvalente Werkplaats Melle (NMBS-Technics)",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Beheerd door koerdienst B-TC (09/241 34 56)"
+        }
+      ]
+    },
+    {
+      "id": "tereos_aalst",
+      "name": "Tereos (Aalst-Oost)",
+      "cluster": "ovl_overig",
+      "zone": "FGSP/F",
+      "zone_name": "Denderleeuw / Aalst-Oost",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Voeding / Zetmeel & Glucose (Tank-/Silowagens)",
+      "moederbundel": "Denderleeuw Bundel N",
+      "sporen": "L50 Aalst-Oost: sporen 183, 184, 185, doodspoor 186 & sporen 5-13",
+      "adres": "Burchtstraat 10, 9300 Aalst (Aalst-Oost)",
+      "toegang_weg": "N9 / Burchtstraat Aalst",
+      "beveiliging": "Sloten 183, 184 en 185 (Blok 2 Denderleeuw); eigen tractie Tereos immobiliseren vóór slotbediening",
+      "ppgi_ref": "PPGI_1_FGSP_F blz. 8, 23-29, 55-59",
+      "lat": 50.9465,
+      "lng": 4.051,
+      "aliases": [
+        "Tereos",
+        "Syral",
+        "Amylum",
+        "Aalst-Oost"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Strikt slotprotocol (slot 183/184/185 binnen 2 min benuttigen); morele voorwaarden melden aan Blok 2!",
+      "spoor_details": [
+        {
+          "spoor": "Sporen 183 & 184 (Aalst-Oost)",
+          "bestemming": "Overgavesporen Tereos",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Sloten 183 & 184 via Blok 2"
+        },
+        {
+          "spoor": "Spoor 185 (Sas) & 186 (Doodspoor)",
+          "bestemming": "Schuifrangering Tereos",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Slot 185; toegang tot sporen 5 t.e.m. 13"
+        }
+      ]
+    },
+    {
+      "id": "remitrans_ninove",
+      "name": "Remitrans (Ninove)",
+      "cluster": "ovl_overig",
+      "zone": "FGSP/F",
+      "zone_name": "Denderleeuw / Ninove (L90)",
+      "has_bi": false,
+      "bi_version": null,
+      "type": "Logistiek / Silo & Bulk Terminal",
+      "moederbundel": "Denderleeuw Bundel N",
+      "sporen": "L90 via spoor 503 (sein G-O.2) naar spoor 512 (SA Remitrans)",
+      "adres": "Pamelstraat-Oost / Ninove (L90)",
+      "toegang_weg": "N8 / Pamelstraat-Oost Ninove",
+      "beveiliging": "Toegang en vertrek via spoor 503 (seinen G-O.2 en F-O.2, Blok 2)",
+      "ppgi_ref": "PPGI_1_FGSP_F blz. 8, 16, 21",
+      "lat": 50.844,
+      "lng": 4.0315,
+      "aliases": [
+        "Remitrans",
+        "Ninove",
+        "L90"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": null,
+      "spoor_details": [
+        {
+          "spoor": "Spoor 512 (SA Remitrans)",
+          "bestemming": "Private spooraansluiting Remitrans",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Toegang via spoor 503 sein G-O.2; vertrek vanaf sein F-O.2"
+        }
+      ]
     }
   ],
   "bundels": [
@@ -2833,6 +3652,521 @@
           "doodspoor": "Nee",
           "opmerkingen": "Werkplaats NMBS-Technics",
           "functie": "NMBS-Technics / Opstel (helling 0-1 mm/m (vlak))"
+        }
+      ]
+    },
+    {
+      "name": "Gent-Zeehaven Vorming (FGZH)",
+      "lat": 51.0772,
+      "lng": 3.7438,
+      "info": "L59: Bundel D (221-232), Bundel E (251-272), Bundel G, Groene Banaan & Tankinstallatie",
+      "target_terminal_id": "arcelor_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Bundel D",
+          "spoor": "Spoor 221",
+          "bestemming": "Ontvangst-/vertrekspoor",
+          "bovenleiding": "Ja",
+          "ltl": "498 m",
+          "lol": "498 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/C"
+        },
+        {
+          "bundel": "Bundel D",
+          "spoor": "Spoor 224",
+          "bestemming": "Ontvangst-/vertrekspoor",
+          "bovenleiding": "Ja",
+          "ltl": "525 m",
+          "lol": "525 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/C"
+        },
+        {
+          "bundel": "Bundel D",
+          "spoor": "Spoor 226",
+          "bestemming": "Ontvangst-/vertrekspoor",
+          "bovenleiding": "Ja",
+          "ltl": "565 m",
+          "lol": "565 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/C"
+        },
+        {
+          "bundel": "Bundel D",
+          "spoor": "Spoor 232",
+          "bestemming": "Langste bundelspoor D",
+          "bovenleiding": "Ja",
+          "ltl": "656 m",
+          "lol": "656 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/C"
+        },
+        {
+          "bundel": "Bundel E / G",
+          "spoor": "Sporen 265-276",
+          "bestemming": "Overgedragen aan I-O.3 (SA)",
+          "bovenleiding": "Nee",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Bundel E, G & Groene Banaan"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Wondelgem",
+      "lat": 51.0935,
+      "lng": 3.713,
+      "info": "L58/L55: Sporen 621-623 (280m), 641 (230m) — Moederbundel Taminco",
+      "target_terminal_id": "taminco_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Bundel Wondelgem",
+          "spoor": "Spoor 621",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "280 m",
+          "lol": "280 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/A"
+        },
+        {
+          "bundel": "Bundel Wondelgem",
+          "spoor": "Spoor 622",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "280 m",
+          "lol": "280 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/A"
+        },
+        {
+          "bundel": "Bundel Wondelgem",
+          "spoor": "Spoor 623",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "280 m",
+          "lol": "280 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/A"
+        },
+        {
+          "bundel": "Bundel Wondelgem",
+          "spoor": "Spoor 641",
+          "bestemming": "Doodspoor",
+          "bovenleiding": "Nee",
+          "ltl": "230 m",
+          "lol": "230 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "FGSP/A"
+        }
+      ]
+    },
+    {
+      "name": "Dienstvoorziening Langerbrugge",
+      "lat": 51.1135,
+      "lng": 3.7365,
+      "info": "L55A/L216/L217: Toegang Stora Enso, Kronos, Disteel & CPU Polymers II",
+      "target_terminal_id": "stora_enso_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Langerbrugge",
+          "spoor": "Spoor 1 (L55A)",
+          "bestemming": "Hoofdspoor / Bediening",
+          "bovenleiding": "Nee",
+          "ltl": "860 m",
+          "lol": "860 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Eén krachtvoertuig toegelaten"
+        },
+        {
+          "bundel": "Langerbrugge",
+          "spoor": "Sporen 1 & 2 (Kaai)",
+          "bestemming": "Opstel / Rangeer",
+          "bovenleiding": "Nee",
+          "ltl": "215 m",
+          "lol": "215 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/A"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Zandeken (Kluizendok)",
+      "lat": 51.1585,
+      "lng": 3.767,
+      "info": "L55/L219 VRG-zone: Sporen 770-781 (720-862m) & doodsporen 17-18 — Moederbundel ITG",
+      "target_terminal_id": "itg_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Bundel Zandeken",
+          "spoor": "Spoor 770",
+          "bestemming": "Doodspoor",
+          "bovenleiding": "Nee",
+          "ltl": "400 m",
+          "lol": "400 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "VRG-zone"
+        },
+        {
+          "bundel": "Bundel Zandeken",
+          "spoor": "Sporen 771-778",
+          "bestemming": "Ontvangst-/vertreksporen",
+          "bovenleiding": "Nee",
+          "ltl": "720-752 m",
+          "lol": "720-752 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Immobilisatie 2%"
+        },
+        {
+          "bundel": "Bundel Zandeken",
+          "spoor": "Spoor 781",
+          "bestemming": "Omloopspoor (vrij bij einde VRG)",
+          "bovenleiding": "Nee",
+          "ltl": "862 m",
+          "lol": "862 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/A"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Darsen / Noorddok",
+      "lat": 51.0845,
+      "lng": 3.7395,
+      "info": "L204: Darsen & Noorddok — Moederbundel Sea-Tank, CBM Middendok & Galloo",
+      "target_terminal_id": "sea_tank_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Darsen",
+          "spoor": "Spoor 1",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "250 m",
+          "lol": "250 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Eén SO toegelaten"
+        },
+        {
+          "bundel": "Darsen",
+          "spoor": "Spoor 5",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "335 m",
+          "lol": "335 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/B"
+        },
+        {
+          "bundel": "Darsen Noorddok",
+          "spoor": "Sporen 2 & 3",
+          "bestemming": "Doodsporen Noorddok",
+          "bovenleiding": "Nee",
+          "ltl": "306 m",
+          "lol": "306 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "FGSP/B"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Sifferdok (LO & RO)",
+      "lat": 51.1025,
+      "lng": 3.7475,
+      "info": "L204: Sifferdok-Linkeroever & Rechteroever (kaai 96-105) — CBM & Ghent Coal",
+      "target_terminal_id": "cbm_sifferdok",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Sifferdok LO",
+          "spoor": "Spoor 360",
+          "bestemming": "Bundel Linkeroever",
+          "bovenleiding": "Nee",
+          "ltl": "395 m",
+          "lol": "395 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "CBM Terminal"
+        },
+        {
+          "bundel": "Sifferdok RO",
+          "spoor": "Sporen 2 & 3",
+          "bestemming": "Kaaisporen 96-105",
+          "bovenleiding": "Nee",
+          "ltl": "1885 m",
+          "lol": "1885 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/B"
+        },
+        {
+          "bundel": "Sifferdok RO",
+          "spoor": "Sporen 5-8",
+          "bestemming": "Bundel Sifferdok RO",
+          "bovenleiding": "Nee",
+          "ltl": "525-635 m",
+          "lol": "525-635 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Ghent Coal Terminal"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Mercator (Mercatordok)",
+      "lat": 51.1235,
+      "lng": 3.766,
+      "info": "L204 VRG-zone: Sporen 1-12 (536-807m) — Moederbundel Stukwerkers & SA CBM",
+      "target_terminal_id": "stukwerkers_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Bundel Mercator",
+          "spoor": "Sporen 1-6",
+          "bestemming": "Ontvangst-/vertreksporen",
+          "bovenleiding": "Nee",
+          "ltl": "746-807 m",
+          "lol": "746-807 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "VRG-zone"
+        },
+        {
+          "bundel": "Bundel Mercator",
+          "spoor": "Spoor 8",
+          "bestemming": "Omloopspoor (vrij bij einde VRG)",
+          "bovenleiding": "Nee",
+          "ltl": "536 m",
+          "lol": "536 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/B"
+        },
+        {
+          "bundel": "Bundel Mercator",
+          "spoor": "Spoor 12",
+          "bestemming": "Bundelspoor",
+          "bovenleiding": "Nee",
+          "ltl": "638 m",
+          "lol": "638 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/B"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Moervaart & Kanaal (Rodenhuizedok)",
+      "lat": 51.1375,
+      "lng": 3.7845,
+      "info": "L204: Bundel Kanaal (1-4) & Moervaart (6-8) — Moederbundel EVOS",
+      "target_terminal_id": "evos_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Bundel Kanaal",
+          "spoor": "Sporen 1-4",
+          "bestemming": "EVOS / Kanaalsporen",
+          "bovenleiding": "Nee",
+          "ltl": "356-426 m",
+          "lol": "356-426 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Nee",
+          "opmerkingen": "Toegang >12 mm/m vanaf L204"
+        },
+        {
+          "bundel": "Bundel Moervaart",
+          "spoor": "Sporen 6-8",
+          "bestemming": "Opstel-/schadewagens",
+          "bovenleiding": "Nee",
+          "ltl": "310-335 m",
+          "lol": "310-335 m",
+          "helling": "2 mm/m",
+          "doodspoor": "Ja",
+          "opmerkingen": "CO2-gevarenzone AlcoBioFuel"
+        }
+      ]
+    },
+    {
+      "name": "Bundel Kennedy (Gent-Noord)",
+      "lat": 51.168,
+      "lng": 3.806,
+      "info": "L204: Sporen 523-528 (515-625m), 501-502 (887m), 541-542 — Moederbundel ArcelorMittal",
+      "target_terminal_id": "arcelor_gent",
+      "cluster": "gent_zeehaven",
+      "spoor_details": [
+        {
+          "bundel": "Gent-Noord",
+          "spoor": "Sporen 501-502",
+          "bestemming": "Hoofdbundel Gent-Noord",
+          "bovenleiding": "Nee",
+          "ltl": "887 m",
+          "lol": "887 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/B"
+        },
+        {
+          "bundel": "Bundel Kennedy",
+          "spoor": "Sporen 523-528",
+          "bestemming": "Overgavebundel ArcelorMittal",
+          "bovenleiding": "Nee",
+          "ltl": "515-625 m",
+          "lol": "515-625 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Immobilisatie 2%"
+        }
+      ]
+    },
+    {
+      "name": "Merelbeke Bundel Centraal",
+      "lat": 51.0115,
+      "lng": 3.7695,
+      "info": "L50/L50E: Bundel Centraal (552-559) & toegang PW/TW Melle (spoor 518)",
+      "target_terminal_id": "tw_melle",
+      "cluster": "ovl_overig",
+      "spoor_details": [
+        {
+          "bundel": "Bundel Centraal",
+          "spoor": "Sporen 552-554",
+          "bestemming": "Goederen-/schouwsporen",
+          "bovenleiding": "Nee",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "BL verwijderd in PPGI v3.0 (29/11/2026)"
+        },
+        {
+          "bundel": "Bundel Centraal",
+          "spoor": "Sporen 555-559",
+          "bestemming": "Goederen-/opstelsporen",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/E"
+        }
+      ]
+    },
+    {
+      "name": "Denderleeuw Bundel N",
+      "lat": 50.892,
+      "lng": 4.0725,
+      "info": "L50/L90: Bundel N (Blok 2) — Moederbundel Tereos Aalst-Oost & Remitrans Ninove",
+      "target_terminal_id": "tereos_aalst",
+      "cluster": "ovl_overig",
+      "spoor_details": [
+        {
+          "bundel": "Bundel N",
+          "spoor": "Bundel N (Denderleeuw)",
+          "bestemming": "Vormings- & uitwijkbundel",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Siemensslot sleutel 344 / 232 (FGSP/F)"
+        }
+      ]
+    },
+    {
+      "name": "Dendermonde / Lokeren / Sint-Niklaas",
+      "lat": 51.0235,
+      "lng": 4.1015,
+      "info": "L53/L57/L59: Dendermonde Bundels G/S/U/M (100-124), Lokeren-Oost (333), Sint-Niklaas Oost (504-514)",
+      "target_terminal_id": "tw_melle",
+      "cluster": "ovl_overig",
+      "spoor_details": [
+        {
+          "bundel": "Dendermonde",
+          "spoor": "Bundel G (100-105)",
+          "bestemming": "Bundelsporen",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "Blok 19 (FGSP/D)"
+        },
+        {
+          "bundel": "Lokeren-Oost",
+          "spoor": "Spoor 333",
+          "bestemming": "Uitwijk-/bundelspoor",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/D"
+        },
+        {
+          "bundel": "Sint-Niklaas Oost",
+          "spoor": "Sporen 504-514",
+          "bestemming": "Goederenbundel",
+          "bovenleiding": "Ja",
+          "ltl": "Variabel",
+          "lol": "Variabel",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "POC Weegbrug Belsele (L59)"
+        }
+      ]
+    },
+    {
+      "name": "Oudenaarde Bundel L",
+      "lat": 50.8485,
+      "lng": 3.6005,
+      "info": "L86/L89: Bundel L sporen 766-769 (299-376m), 781 (253m, 14,7 mm/m), 783 (221m)",
+      "target_terminal_id": "remitrans_ninove",
+      "cluster": "ovl_overig",
+      "spoor_details": [
+        {
+          "bundel": "Bundel L",
+          "spoor": "Sporen 766-769",
+          "bestemming": "Bundelsporen",
+          "bovenleiding": "Ja",
+          "ltl": "299-376 m",
+          "lol": "299-376 m",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Nee",
+          "opmerkingen": "FGSP/F"
+        },
+        {
+          "bundel": "Bundel L",
+          "spoor": "Spoor 781",
+          "bestemming": "Doodspoor (sterke helling!)",
+          "bovenleiding": "Ja",
+          "ltl": "253 m",
+          "lol": "253 m",
+          "helling": "14,7 mm/m",
+          "doodspoor": "Ja",
+          "opmerkingen": "Let op helling 14,7 mm/m"
         }
       ]
     }
