@@ -6530,37 +6530,31 @@ def get_bi_javascript():
 
       showToast(isDraft ? '📄 DRAFT PDF wordt aangemaakt...' : '📄 PDF wordt aangemaakt...');
 
-      // Bouw een schone kloon op exacte A4-breedte (184mm inhoud + 13mm marges = 210mm)
-      const wrapper = document.createElement('div');
-      wrapper.style.position = 'fixed';
-      wrapper.style.left = '-10000px';
-      wrapper.style.top = '0';
-      wrapper.style.width = '184mm';
-      wrapper.style.background = '#ffffff';
-      wrapper.style.color = '#000000';
-      wrapper.style.fontFamily = 'Arial, Helvetica, sans-serif';
-      wrapper.style.zIndex = '-1';
-
+      // Bouw een schone losgekoppelde kloon op exacte A4-breedte (700px ≈ 184mm)
+      // Niet op left:-10000px zetten (veroorzaakt verschuiving in html2canvas); html2pdf mount deze zelf op (0,0)
       const clone = docCard.cloneNode(true);
-      clone.style.width = '184mm';
-      clone.style.maxWidth = '184mm';
+      clone.style.width = '700px';
+      clone.style.maxWidth = '700px';
       clone.style.margin = '0';
       clone.style.padding = '0';
       clone.style.border = 'none';
       clone.style.boxShadow = 'none';
       clone.style.background = '#ffffff';
+      clone.style.color = '#000000';
+      clone.style.fontFamily = 'Arial, Helvetica, sans-serif';
+      clone.style.boxSizing = 'border-box';
 
       // Verwijder app-only elementen uit de PDF
       clone.querySelectorAll('.bi-app-only, .bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
 
-      // Stijl voorblad exact op 1 volledige A4-pagina (268mm inhoudshoogte binnen 14mm top/bottom marges)
+      // Stijl voorblad exact op 1 volledige A4-pagina (1000px ≈ 265mm binnen 14mm top/bottom marges)
       const cover = clone.querySelector('.bi-cover-page');
       if (cover) {{
         cover.style.display = 'flex';
         cover.style.flexDirection = 'column';
         cover.style.justifyContent = 'space-between';
-        cover.style.height = '265mm';
-        cover.style.minHeight = '265mm';
+        cover.style.height = '1000px';
+        cover.style.minHeight = '1000px';
         cover.style.padding = '0';
         cover.style.margin = '0';
         cover.style.boxSizing = 'border-box';
@@ -6612,9 +6606,6 @@ def get_bi_javascript():
         }});
       }}
 
-      wrapper.appendChild(clone);
-      document.body.appendChild(wrapper);
-
       try {{
         const opt = {{
           margin: [14, 13, 14, 13],
@@ -6625,7 +6616,12 @@ def get_bi_javascript():
             useCORS: true,
             logging: false,
             backgroundColor: '#ffffff',
-            windowWidth: 900
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 700,
+            windowWidth: 700
           }},
           jsPDF: {{ unit: 'mm', format: 'a4', orientation: 'portrait' }},
           pagebreak: {{ mode: ['css', 'legacy'], after: '.bi-page-break', avoid: ['tr', '.bi-word-callout', 'h2', 'h3'] }}
@@ -6666,8 +6662,6 @@ def get_bi_javascript():
       }} catch (err) {{
         console.error('PDF export fout:', err);
         showToast('⚠️ Fout bij aanmaken PDF: ' + (err.message || err), 'warning');
-      }} finally {{
-        wrapper.remove();
       }}
     }}
 
