@@ -3083,6 +3083,56 @@
           "opmerkingen": "Toegang via spoor 503 sein G-O.2; vertrek vanaf sein F-O.2"
         }
       ]
+    },
+    {
+      "id": "douglas_gent",
+      "name": "Douglas Terminals (GTS — Kluizendok-Zuid)",
+      "cluster": "gent_zeehaven",
+      "zone": "FGSP/A",
+      "zone_name": "Gent-Zeehaven Linkeroever (Kluizendok-Zuid)",
+      "has_bi": false,
+      "bi_version": "Draft (in opmaak)",
+      "type": "Tankterminal / Vloeibare Bulk (GTS)",
+      "moederbundel": "Bundel Zandeken (Kluizendok)",
+      "sporen": "L219 -> Kluizendok-Zuid (Kaaisporen / raccordement GTS — in te vullen)",
+      "adres": "Christoffel Columbuslaan 35 (Kaai 7200, Kluizendok-Zuid), 9042 Gent",
+      "toegang_weg": "R4 West / Christoffel Columbuslaan",
+      "beveiliging": "L219 (1 krachtvoertuig of immobilisatieprocedure FGSP/A blz. 33), OW 1 (AP-BP) & OW 3 (STOP + poorten), VRG Bundel Zandeken",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 28-34, 58 (Kluizendok-Zuid & L219)",
+      "lat": 51.16415,
+      "lng": 3.76732,
+      "aliases": [
+        "Douglas",
+        "Douglas Terminals",
+        "GTS",
+        "Ghent Transport & Storage",
+        "Kluizendok-Zuid",
+        "Kaai 7200"
+      ],
+      "helling": "0-1 mm/m (vlak)",
+      "helling_waarschuwing": "Site Kluizendok-Zuid + L219: max 1 krachtvoertuig (of strikte immobilisatieprocedure bij 2e loc). Verbod langdurige bezetting kaaisporen 1 & 2!",
+      "spoor_details": [
+        {
+          "spoor": "Kaaisporen Kluizendok-Zuid (sporen 1 & 2)",
+          "bestemming": "Toegang / Kaaibediening Kluizendok-Zuid",
+          "bovenleiding": "Nee",
+          "ltl": "Nader te bepalen",
+          "lol": "Nader te bepalen",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "Verbod langdurig te bezetten (PPGI FGSP/A blz. 33)"
+        },
+        {
+          "spoor": "Laadsporen Douglas Terminals (GTS)",
+          "bestemming": "Ketelwagens vloeibare bulk / biobrandstoffen",
+          "bovenleiding": "Nee",
+          "ltl": "[In te vullen]",
+          "lol": "[In te vullen]",
+          "helling": "0-1 mm/m (vlak)",
+          "doodspoor": "Ja",
+          "opmerkingen": "[Spoornummers, stuitklamp & poortprocedure aan te vullen na terreinbezoek]"
+        }
+      ]
     }
   ],
   "bundels": [

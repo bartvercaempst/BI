@@ -1364,6 +1364,54 @@ LEVEL_5_DETAILED_TERMINALS = {
             ]
         }
     },
+    "douglas_gent": {
+        "id": "douglas_gent",
+        "moederbundel_id": "bundel_zandeken",
+        "naam": "Douglas Terminals (GTS — Kluizendok-Zuid)",
+        "klant": "Douglas Terminals / Ghent Transport & Storage (GTS)",
+        "documentcode": "DB Cargo/België/Bedieningsinstructie Douglas Terminals Kluizendok-Zuid (DRAFT)",
+        "huidige_versie": "0.1 (Draft)",
+        "versie_datum": "16-12-2026",
+        "vorige_versies": [
+            {"versie": "0.1 (Draft)", "datum": "16-12-2026", "wijziging": "Eerste opzet op basis van PPGI_1_FGSP_A (v2.0 - 13/12/2026). Klantspecifieke gegevens (Niveau 5) nog aan te vullen."}
+        ],
+        "auteurs": "Bart Vercaempst (Draft)",
+        "bron_referentie": "PPGI_1_FGSP_A_Gent-Zeehaven Linkeroever (v2.0 - 13/12/2026, blz. 28-34 & 58)",
+        "adres": "Christoffel Columbuslaan 35 (Kaai 7200, Kluizendok-Zuid), 9042 Gent",
+        "bereikbaarheid": {
+            "trein": "Getrokken via L55 naar Bundel Zandeken (VRG), daarna via L219 (spoor 791) naar Kluizendok-Zuid",
+            "auto": "R4 West / Christoffel Columbuslaan 35, 9042 Gent"
+        },
+        "contacten_klant": [
+            {"dienst": "Controlekamer / Security Douglas Terminals (GTS)", "rol": "Aanmelding plaatsen, uithalen & poortbediening", "telefoon": "[IN TE VULLEN]"}
+        ],
+        "infrastructuur": {
+            "toegangsspoor": "Bundel Zandeken (spoor 771/781) -> spoor 791 (L219) -> Kluizendok-Zuid (niet geëlektrificeerd)",
+            "terminal_sporen": "Kaaisporen Kluizendok-Zuid (sporen 1 & 2) + laadsporen ketelwagens Douglas Terminals [spoornummers & lengtes in te vullen]",
+            "beveiliging_infrabel": "VRG Bundel Zandeken; L219 max 1 krachtvoertuig (of immobilisatieprocedure bij 2e loc, FGSP/A blz. 33); OW 1 (AP-BP) & OW 3 (bord STOP + poorten)",
+            "laadkade": "Vloeibare-bulk tankterminal (brandstoffen, biobrandstoffen, SAF — ketelwagens)",
+            "richting_lading": "[IN TE VULLEN: voorkeursspoor, plaatsingsrichting, aarding & immobilisatie-eis]"
+        },
+        "specifieke_risicos": [
+            "Site Kluizendok-Zuid + L219: Enkel 1 krachtvoertuig toegelaten, tenzij de strikte immobilisatieprocedure met Safety Controller Blok 13 gevolgd wordt (FGSP/A blz. 33).",
+            "Verbod langdurige bezetting: Het is verboden de sporen 1 en 2 van de kaaisporen Kluizendok-Zuid langdurig te bezetten.",
+            "Overwegen op L219: OW 1 (AP 1.380, AP-BP-seinen — bij storing SF05 + IB inlichten) en OW 3 (AP 3.371, private OW met bord STOP en poorten, manuele vrijmaking).",
+            "Tankterminal / Seveso (vloeibare brandstoffen & biobrandstoffen): [IN TE VULLEN: ATEX / brandvertragende PBM's, strikt rookverbod, windzak & verzamelplaats]."
+        ],
+        "bedieningstijden": "[IN TE VULLEN: openingsuren & toegelaten plaatsingstijden Douglas Terminals / GTS]",
+        "procedures": {
+            "procedure_1_toegang": [
+                {"stap": 1, "titel": "Aankomst Bundel Zandeken (VRG)", "beschrijving": "Rijd getrokken via L55 vanuit Gent-Zeehaven Vorming naar Bundel Zandeken (VRG-beheer, 20 min vooraanmelding aan Blok 13)."},
+                {"stap": 2, "titel": "Aanmelding Douglas Terminals (GTS) & VRG", "beschrijving": "Meld aan bij Controlekamer Douglas Terminals ([telefoon in te vullen]) en vraag aan de VRG Bundel Zandeken toelating voor rit naar spoor 791 (L219) / Kluizendok-Zuid."},
+                {"stap": 3, "titel": "L219 & Overwegen OW 1 / OW 3", "beschrijving": "Respecteer OW 1 (AP-BP-seinen) en stop vóór OW 3 (bord STOP + poorten, manuele vrijmaking). Bij 2e krachtvoertuig op Kluizendok-Zuid/ITG: volg immobilisatieprocedure FGSP/A blz. 33."},
+                {"stap": 4, "titel": "Plaatsen op Douglas Terminals", "beschrijving": "[IN TE VULLEN: wissel-/stuitklampbediening, plaatsing op laadspoor, immobilisatie & melding aan controlekamer GTS.]"}
+            ],
+            "procedure_3_verlaten": [
+                {"stap": 1, "titel": "Vrijgave & Schouwing", "beschrijving": "Controleer vrijgave laadarmen/aarding door Douglas Terminals, koppel, schouw en voer remproef uit."},
+                {"stap": 2, "titel": "Terugrit naar Bundel Zandeken (VRG)", "beschrijving": "Stop aan sein G-Q.13, vraag VRG-toelating voor spoor 791 -> Bundel Zandeken (771/781) en meld vertrek richting FGZH aan Blok 13 (+32 9 241 32 51)."}
+            ]
+        }
+    },
     "tw_melle": {
         "id": "tw_melle",
         "moederbundel_id": "merelbeke_centraal",
