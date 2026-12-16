@@ -3086,51 +3086,52 @@
     },
     {
       "id": "douglas_gent",
-      "name": "Douglas Terminals (GTS — Kluizendok-Zuid)",
+      "name": "Douglas Terminals (GTS — Kluizendok-Noord)",
       "cluster": "gent_zeehaven",
       "zone": "FGSP/A",
-      "zone_name": "Gent-Zeehaven Linkeroever (Kluizendok-Zuid)",
+      "zone_name": "Gent-Zeehaven Linkeroever (Kluizendok-Noord)",
       "has_bi": false,
       "bi_version": "Draft (in opmaak)",
       "type": "Tankterminal / Vloeibare Bulk (GTS)",
       "moederbundel": "Bundel Zandeken (Kluizendok)",
-      "sporen": "L219 -> Kluizendok-Zuid (Kaaisporen / raccordement GTS — in te vullen)",
-      "adres": "Christoffel Columbuslaan 35 (Kaai 7200, Kluizendok-Zuid), 9042 Gent",
+      "sporen": "L55L/1 (Verb.GTS) -> Kaaispoor 1 (Noord, 710m) & Kaaispoor 2 (Noord, 710m)",
+      "adres": "Christoffel Columbuslaan 35 (Kluizendok-Noord), 9042 Gent",
       "toegang_weg": "R4 West / Christoffel Columbuslaan",
-      "beveiliging": "L219 (1 krachtvoertuig of immobilisatieprocedure FGSP/A blz. 33), OW 1 (AP-BP) & OW 3 (STOP + poorten), VRG Bundel Zandeken",
-      "ppgi_ref": "PPGI_1_FGSP_A blz. 28-34, 58 (Kluizendok-Zuid & L219)",
+      "beveiliging": "VRG-zone Site Kluizendok-Noord (Bundel Zandeken); OW 5P (AP 21.375) altijd met toepassing van SF05!",
+      "ppgi_ref": "PPGI_1_FGSP_A blz. 28-31, 34, 58 (Kluizendok-Noord / L55L/1)",
       "lat": 51.16415,
       "lng": 3.76732,
       "aliases": [
         "Douglas",
         "Douglas Terminals",
         "GTS",
+        "Verb.GTS",
         "Ghent Transport & Storage",
-        "Kluizendok-Zuid",
-        "Kaai 7200"
+        "Kluizendok-Noord",
+        "L55L/1"
       ],
       "helling": "0-1 mm/m (vlak)",
-      "helling_waarschuwing": "Site Kluizendok-Zuid + L219: max 1 krachtvoertuig (of strikte immobilisatieprocedure bij 2e loc). Verbod langdurige bezetting kaaisporen 1 & 2!",
+      "helling_waarschuwing": "VRG-zone Site Kluizendok-Noord! Overschrijding OW 5P (AP 21.375) gebeurt ALTIJD met toepassing van SF05. Kaaisporen zijn in bevloering en publiek toegankelijk.",
       "spoor_details": [
         {
-          "spoor": "Kaaisporen Kluizendok-Zuid (sporen 1 & 2)",
-          "bestemming": "Toegang / Kaaibediening Kluizendok-Zuid",
+          "spoor": "Kaaispoor 1 (Noord)",
+          "bestemming": "Kluizendok-Noord / Verb.GTS (Douglas Terminals)",
           "bovenleiding": "Nee",
-          "ltl": "Nader te bepalen",
-          "lol": "Nader te bepalen",
+          "ltl": "710 m",
+          "lol": "710 m",
           "helling": "0-1 mm/m (vlak)",
-          "doodspoor": "Ja",
-          "opmerkingen": "Verbod langdurig te bezetten (PPGI FGSP/A blz. 33)"
+          "doodspoor": "Nee",
+          "opmerkingen": "In bevloering (publiek toegankelijk); VRG-zone Kluizendok-Noord"
         },
         {
-          "spoor": "Laadsporen Douglas Terminals (GTS)",
-          "bestemming": "Ketelwagens vloeibare bulk / biobrandstoffen",
+          "spoor": "Kaaispoor 2 (Noord)",
+          "bestemming": "Kluizendok-Noord / Verb.GTS (Douglas Terminals)",
           "bovenleiding": "Nee",
-          "ltl": "[In te vullen]",
-          "lol": "[In te vullen]",
+          "ltl": "710 m",
+          "lol": "710 m",
           "helling": "0-1 mm/m (vlak)",
-          "doodspoor": "Ja",
-          "opmerkingen": "[Spoornummers, stuitklamp & poortprocedure aan te vullen na terreinbezoek]"
+          "doodspoor": "Nee",
+          "opmerkingen": "In bevloering (publiek toegankelijk); schouwen toegelaten op kaaisporen"
         }
       ]
     }
