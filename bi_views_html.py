@@ -6509,135 +6509,440 @@ def get_bi_javascript():
       );
     }}
 
-    // Directe PDF-generatie & download (geen printvenster; zowel definitieve PDF als DRAFT met watermerk)
+    // Directe NATIVE VECTOR TEKST PDF-generatie & download (jsPDF + autoTable)
+    // Alle tekst is selecteerbaar/doorzoekbaar, geen geknipte headers/footers, geen grijze randen
     async function printBiDocument(isDraft) {{
-      const docCard = document.querySelector('#biGeneratorView .bi-doc-card');
-      if (!docCard) return;
-
       const bi = (typeof getResolvedBiForTerminal === 'function') ? getResolvedBiForTerminal(currentSelectedBiTerminalId) : null;
-      const termName = (bi && bi.metadata && bi.metadata.terminal_naam) ? bi.metadata.terminal_naam : 'BI';
-      const ver = (bi && bi.metadata && bi.metadata.huidige_versie) ? bi.metadata.huidige_versie : '';
-      const safeName = (`${{isDraft ? 'DRAFT_' : ''}}Bedieningsinstructie_${{termName}}_${{ver}}`)
-        .replace(/[^a-zA-Z0-9._-]+/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_|_$/g, '') + '.pdf';
+      if (!bi) return;
 
-      if (typeof html2pdf === 'undefined') {{
+      if (!window.jspdf || !window.jspdf.jsPDF) {{
         showToast('PDF-bibliotheek niet geladen (offline?), val terug op afdrukken...', 'warning');
         window.print();
         return;
       }}
 
-      showToast(isDraft ? '📄 DRAFT PDF wordt aangemaakt...' : '📄 PDF wordt aangemaakt...');
+      const meta = bi.metadata || {{}};
+      const termName = meta.terminal_naam || 'BI';
+      const ver = meta.huidige_versie || '1.0';
+      const safeName = (`${{isDraft ? 'DRAFT_' : ''}}Bedieningsinstructie_${{termName}}_${{ver}}`)
+        .replace(/[^a-zA-Z0-9._-]+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '') + '.pdf';
 
-      // Bouw een schone losgekoppelde kloon op exacte A4-breedte (700px ≈ 184mm)
-      // Niet op left:-10000px zetten (veroorzaakt verschuiving in html2canvas); html2pdf mount deze zelf op (0,0)
-      const clone = docCard.cloneNode(true);
-      clone.style.width = '700px';
-      clone.style.maxWidth = '700px';
-      clone.style.margin = '0';
-      clone.style.padding = '0';
-      clone.style.border = 'none';
-      clone.style.boxShadow = 'none';
-      clone.style.background = '#ffffff';
-      clone.style.color = '#000000';
-      clone.style.fontFamily = 'Arial, Helvetica, sans-serif';
-      clone.style.boxSizing = 'border-box';
-
-      // Verwijder app-only elementen uit de PDF
-      clone.querySelectorAll('.bi-app-only, .bi-draft-watermark, .bi-draft-print-banner').forEach(el => el.remove());
-
-      // Stijl voorblad exact op 1 volledige A4-pagina (1000px ≈ 265mm binnen 14mm top/bottom marges)
-      const cover = clone.querySelector('.bi-cover-page');
-      if (cover) {{
-        cover.style.display = 'flex';
-        cover.style.flexDirection = 'column';
-        cover.style.justifyContent = 'space-between';
-        cover.style.height = '1000px';
-        cover.style.minHeight = '1000px';
-        cover.style.padding = '0';
-        cover.style.margin = '0';
-        cover.style.boxSizing = 'border-box';
-        const coverTop = cover.querySelector('.bi-cover-top');
-        if (coverTop) {{
-          coverTop.style.borderTop = '2.5px solid #dc2626';
-          coverTop.style.paddingTop = '14px';
-          coverTop.style.display = 'flex';
-          coverTop.style.justifyContent = 'flex-end';
-          coverTop.style.alignItems = 'center';
-        }}
-        const coverCenter = cover.querySelector('.bi-cover-center');
-        if (coverCenter) {{
-          coverCenter.style.margin = 'auto 0';
-        }}
-        const coverBottom = cover.querySelector('.bi-cover-bottom');
-        if (coverBottom) {{
-          coverBottom.style.marginTop = 'auto';
-          coverBottom.style.paddingTop = '12px';
-        }}
-      }}
-
-      // Pagina-einden strak maken
-      clone.querySelectorAll('.bi-page-break').forEach(pb => {{
-        pb.style.height = '0';
-        pb.style.margin = '0';
-        pb.style.border = 'none';
-        pb.style.pageBreakAfter = 'always';
-        pb.style.breakAfter = 'page';
-      }});
-
-      if (isDraft) {{
-        // Voeg duidelijke DRAFT-balk toe bovenaan het voorblad (onder de rode lijn/logo)
-        const banner = document.createElement('div');
-        banner.style.cssText = 'background:#fef2f2; border:2px solid #dc2626; color:#991b1b; padding:8px 12px; margin:14px 0 0 0; font-size:9.5pt; font-weight:700; text-align:center; letter-spacing:0.03em; border-radius:4px;';
-        banner.textContent = `⚠ CONCEPT / DRAFT (${{ver || 'In opmaak'}}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`;
-        if (cover && cover.querySelector('.bi-cover-top')) {{
-          cover.querySelector('.bi-cover-top').insertAdjacentElement('afterend', banner);
-        }} else {{
-          clone.insertBefore(banner, clone.firstChild);
-        }}
-      }} else {{
-        // Definitieve PDF: strip concept-markeringen
-        clone.querySelectorAll('.bi-draft-hl-tag').forEach(el => el.remove());
-        clone.querySelectorAll('.bi-draft-hl, .bi-draft-hl-inline, tr.bi-draft-hl-row td').forEach(el => {{
-          el.style.background = 'transparent';
-          el.style.borderLeft = 'none';
-          el.style.borderBottom = 'none';
-        }});
-      }}
+      showToast(isDraft ? '📄 DRAFT PDF (vector-tekst) wordt aangemaakt...' : '📄 PDF (vector-tekst) wordt aangemaakt...');
 
       try {{
-        const opt = {{
-          margin: [14, 13, 14, 13],
-          filename: safeName,
-          image: {{ type: 'jpeg', quality: 0.96 }},
-          html2canvas: {{
-            scale: 2,
-            useCORS: true,
-            logging: false,
-            backgroundColor: '#ffffff',
-            scrollX: 0,
-            scrollY: 0,
-            x: 0,
-            y: 0,
-            width: 700,
-            windowWidth: 700
-          }},
-          jsPDF: {{ unit: 'mm', format: 'a4', orientation: 'portrait' }},
-          pagebreak: {{ mode: ['css', 'legacy'], after: '.bi-page-break', avoid: ['tr', '.bi-word-callout', 'h2', 'h3'] }}
+        const {{ jsPDF }} = window.jspdf;
+        const pdf = new jsPDF({{ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true }});
+        const pageW = pdf.internal.pageSize.getWidth();   // 210
+        const pageH = pdf.internal.pageSize.getHeight();  // 297
+        const M = 15;                                     // linker/rechter marge
+        const CW = pageW - M * 2;                         // 180mm inhoudsbreedte
+        const TOP_Y = 26;                                 // start-Y vanaf pagina 2 (onder header)
+        const BOT_Y = 278;                                // max-Y vóór footer
+
+        const clean = (v) => String(v == null ? '' : v)
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+          .replace(/\s+/g, ' ').trim();
+
+        // Bereken aspect ratio van DB-logo éénmalig voor scherpe plaatsing
+        let logoInfo = null;
+        if (typeof ASSET_DB_LOGO !== 'undefined' && ASSET_DB_LOGO) {{
+          try {{
+            const img = new Image();
+            await new Promise((res) => {{
+              img.onload = res;
+              img.onerror = res;
+              img.src = ASSET_DB_LOGO;
+            }});
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {{
+              const fmt = ASSET_DB_LOGO.includes('image/png') ? 'PNG' : 'JPEG';
+              logoInfo = {{ src: ASSET_DB_LOGO, fmt, ratio: img.naturalWidth / img.naturalHeight }};
+            }}
+          }} catch (e) {{}}
+        }}
+
+        // ======================================================
+        // PAGINA 1: VOORBLAD (enkel rode lijn + DB-logo bovenaan, footer echt onderaan)
+        // ======================================================
+        pdf.setDrawColor(220, 38, 38);
+        pdf.setLineWidth(0.9);
+        pdf.line(M, 15, pageW - M, 15);
+
+        if (logoInfo) {{
+          const lh = 11;
+          const lw = lh * logoInfo.ratio;
+          pdf.addImage(logoInfo.src, logoInfo.fmt, pageW - M - lw, 19, lw, lh);
+        }} else {{
+          pdf.setFillColor(220, 38, 38);
+          pdf.rect(pageW - M - 44, 19, 12, 8, 'F');
+          pdf.setTextColor(255, 255, 255);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(10);
+          pdf.text('DB', pageW - M - 38, 24.5, {{ align: 'center' }});
+          pdf.setTextColor(15, 23, 42);
+          pdf.text('DB CARGO BELGIUM', pageW - M - 30, 24.5);
+        }}
+
+        if (isDraft) {{
+          pdf.setFillColor(254, 242, 242);
+          pdf.setDrawColor(220, 38, 38);
+          pdf.setLineWidth(0.5);
+          pdf.roundedRect(M, 36, CW, 12, 1.5, 1.5, 'FD');
+          pdf.setTextColor(153, 27, 27);
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9);
+          pdf.text(`CONCEPT / DRAFT (${{clean(ver)}}) — NIET GOEDGEKEURD VOOR OPERATIONEEL GEBRUIK — Enkel voor nazicht & review`, pageW / 2, 43.3, {{ align: 'center' }});
+        }}
+
+        // Gecentreerde titels op voorblad
+        pdf.setTextColor(0, 0, 0);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(28);
+        pdf.text('Bedieningsinstructie', pageW / 2, 120, {{ align: 'center' }});
+
+        pdf.setFontSize(20);
+        const titleLines = pdf.splitTextToSize(clean(termName), CW - 10);
+        pdf.text(titleLines, pageW / 2, 136, {{ align: 'center', lineHeightFactor: 1.25 }});
+
+        const subY = 136 + titleLines.length * 9 + 6;
+        pdf.setFontSize(13);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text(clean(meta.moederbundel_naam || ''), pageW / 2, subY, {{ align: 'center' }});
+
+        // Footer voorblad ECHT ONDERAAN pagina 1
+        pdf.setDrawColor(30, 41, 59);
+        pdf.setLineWidth(0.45);
+        pdf.line(M, 274, pageW - M, 274);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(9);
+        pdf.setTextColor(30, 41, 59);
+        pdf.text('DB Cargo Belgium  •  Buitendienst Documentatie', M, 280);
+        pdf.text(`Versie ${{clean(ver)}} (${{clean(meta.versie_datum || '')}})`, pageW - M, 280, {{ align: 'right' }});
+
+        // Helpers voor inhoudspagina's (vanaf pagina 2)
+        let curY = TOP_Y;
+        const ensureSpace = (neededMm) => {{
+          if (curY + neededMm > BOT_Y) {{
+            pdf.addPage();
+            curY = TOP_Y;
+          }}
         }};
 
-        const worker = html2pdf().set(opt).from(clone).toPdf();
-        const pdf = await worker.get('pdf');
-        const totalPages = pdf.internal.getNumberOfPages();
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
+        const addH1 = (text) => {{
+          ensureSpace(16);
+          curY += 3;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(13);
+          pdf.setTextColor(29, 78, 216);
+          pdf.text(clean(text), M, curY);
+          curY += 2;
+          pdf.setDrawColor(29, 78, 216);
+          pdf.setLineWidth(0.45);
+          pdf.line(M, curY, pageW - M, curY);
+          curY += 6;
+        }};
 
+        const addH2 = (text) => {{
+          ensureSpace(12);
+          curY += 2;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(10.5);
+          pdf.setTextColor(15, 23, 42);
+          pdf.text(clean(text), M, curY);
+          curY += 5;
+        }};
+
+        const addPara = (text, opts = {{}}) => {{
+          const t = clean(text);
+          if (!t) return;
+          pdf.setFont('helvetica', opts.bold ? 'bold' : 'normal');
+          pdf.setFontSize(opts.size || 9.2);
+          pdf.setTextColor(...(opts.color || [30, 41, 59]));
+          const lines = pdf.splitTextToSize(t, CW);
+          for (const line of lines) {{
+            ensureSpace(5);
+            pdf.text(line, M, curY);
+            curY += 4.5;
+          }}
+          curY += 2;
+        }};
+
+        const addCallout = (text, isWarn) => {{
+          const t = clean(text);
+          if (!t) return;
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.8);
+          const lines = pdf.splitTextToSize(t, CW - 8);
+          const boxH = lines.length * 4.4 + 6;
+          ensureSpace(boxH + 4);
+          pdf.setFillColor(...(isWarn ? [254, 242, 242] : [241, 245, 249]));
+          pdf.setDrawColor(...(isWarn ? [220, 38, 38] : [37, 99, 235]));
+          pdf.setLineWidth(0.3);
+          pdf.rect(M, curY, CW, boxH, 'F');
+          pdf.setFillColor(...(isWarn ? [220, 38, 38] : [37, 99, 235]));
+          pdf.rect(M, curY, 1.5, boxH, 'F');
+          pdf.setTextColor(...(isWarn ? [153, 27, 27] : [30, 41, 59]));
+          pdf.text(lines, M + 4.5, curY + 5, {{ lineHeightFactor: 1.25 }});
+          curY += boxH + 4;
+        }};
+
+        const addTable = (head, body, colStyles) => {{
+          if (!body || body.length === 0) return;
+          ensureSpace(16);
+          pdf.autoTable({{
+            startY: curY,
+            margin: {{ left: M, right: M, top: TOP_Y, bottom: 20 }},
+            head: head ? [head] : undefined,
+            body: body,
+            theme: 'grid',
+            styles: {{
+              font: 'helvetica',
+              fontSize: 8.3,
+              cellPadding: 2.3,
+              textColor: [15, 23, 42],
+              lineColor: [148, 163, 184],
+              lineWidth: 0.2,
+              overflow: 'linebreak'
+            }},
+            headStyles: {{
+              fillColor: [226, 232, 240],
+              textColor: [15, 23, 42],
+              fontStyle: 'bold',
+              fontSize: 8.4
+            }},
+            columnStyles: colStyles || {{}}
+          }});
+          curY = pdf.lastAutoTable.finalY + 5;
+        }};
+
+        // ======================================================
+        // PAGINA 2: INHOUDSTAFEL
+        // ======================================================
+        pdf.addPage();
+        curY = TOP_Y;
+        addH1('Inhoudstafel');
+        const tocRows = [
+          ['1', 'Doel en Identificatie document'],
+          ['2', 'Contactpersonen (Real Time Beheer)'],
+          ['3', 'Calamiteiten & Noodcontacten'],
+          ['4', 'Installaties, Moederbundel & Spooroverzicht'],
+          ['5', "Risico's & Veiligheidsvoorschriften"],
+          ['6', 'Bijzonderheden, Snelheden & Bedieningstijden'],
+          ['7', 'Bedieningsprocedures & Stappenplannen'],
+          ['8', 'Versiebeheer']
+        ];
+        addTable(['Nr.', 'Hoofdstuk'], tocRows, {{ 0: {{ cellWidth: 16, fontStyle: 'bold' }} }});
+
+        // ======================================================
+        // HOOFDSTUK 1: DOEL EN IDENTIFICATIE
+        // ======================================================
+        pdf.addPage();
+        curY = TOP_Y;
+        addH1('1. Doel en Identificatie document');
+        addH2('1.1 Doel');
+        addPara(`Het beschrijven van een uniforme en veilige werkwijze voor de bediening van ${{clean(termName)}} (Zone ${{clean(meta.zone_naam)}}, Regio ${{clean(meta.regio_naam)}}).`);
+
+        addH2('1.2 Identificatie');
+        addTable(null, [
+          ['Documentcode', clean(meta.documentcode)],
+          ['Terminal / Aansluiting', clean(termName)],
+          ['Moederbundel', clean(meta.moederbundel_naam)],
+          ['Zone / Regio', `${{clean(meta.zone_naam)}} — ${{clean(meta.regio_naam)}}`],
+          ['Versie & Datum', `${{clean(ver)}} (${{clean(meta.versie_datum)}})`],
+          ['Auteur(s)', clean(meta.auteurs)],
+          ['Bronreferentie (PPGI / SSP)', clean(meta.bron_referentie)]
+        ], {{ 0: {{ cellWidth: 52, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        addH2('1.3 Gebruikersgroep & 1.4 Autorisatie');
+        addPara(meta.gebruikersgroep || 'Alle medewerkers buitendienst (Treinbestuurders & Rangeerders/Schouwers + omkadering + hulpondernemingen).');
+        addTable(null, [
+          ['Autorisatie functionaris', clean(meta.autorisatie_functionaris || 'Head of Cargo Management')],
+          ['Ingangsdatum', clean(meta.autorisatie_ingangsdatum || 'Onmiddellijk')],
+          ['Goedkeuring', clean(meta.goedkeuring_systeem || 'Digitaal via Zenya')]
+        ], {{ 0: {{ cellWidth: 52, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        // ======================================================
+        // HOOFDSTUK 2: CONTACTPERSONEN
+        // ======================================================
+        addH1('2. Contactpersonen (Real Time Beheer)');
+        const rtContacts = (bi.contactpersonen && bi.contactpersonen.realtime) || [];
+        addTable(
+          ['Niveau', 'Dienst / Contact', 'Rol', 'Telefoon / E-mail'],
+          rtContacts.map(c => [clean(c.niveau), clean(c.dienst), clean(c.rol), clean(c.telefoon)]),
+          {{ 0: {{ cellWidth: 38 }}, 1: {{ cellWidth: 48, fontStyle: 'bold' }}, 2: {{ cellWidth: 46 }}, 3: {{ cellWidth: 48 }} }}
+        );
+
+        // ======================================================
+        // HOOFDSTUK 3: CALAMITEITEN & NOODCONTACTEN
+        // ======================================================
+        addH1('3. Calamiteiten & Noodcontacten');
+        const emergContacts = (bi.contactpersonen && bi.contactpersonen.calamiteiten) || [];
+        addTable(
+          ['Niveau', 'Nooddienst', 'Rol', 'Noodnummer'],
+          emergContacts.map(c => [clean(c.niveau), clean(c.dienst), clean(c.rol), clean(c.telefoon)]),
+          {{ 0: {{ cellWidth: 40 }}, 1: {{ cellWidth: 48, fontStyle: 'bold' }}, 2: {{ cellWidth: 46 }}, 3: {{ cellWidth: 46, fontStyle: 'bold', textColor: [185, 28, 28] }} }}
+        );
+
+        // ======================================================
+        // HOOFDSTUK 4: INSTALLATIES & SPOOROVERZICHT
+        // ======================================================
+        addH1('4. Installaties & Spooroverzicht');
+        const sit = (bi.installaties && bi.installaties.situering) || {{}};
+        const mb = (bi.installaties && bi.installaties.moederbundel) || {{}};
+        const termInfra = (bi.installaties && bi.installaties.terminal) || {{}};
+
+        addH2('4.1 Situering & Bereikbaarheid');
+        addTable(null, [
+          ['Adres', clean(sit.adres)],
+          ['Bereikbaarheid per spoor', clean(sit.bereikbaarheid && sit.bereikbaarheid.trein)],
+          ['Bereikbaarheid per wagen', clean(sit.bereikbaarheid && sit.bereikbaarheid.auto)]
+        ], {{ 0: {{ cellWidth: 48, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        addH2(`4.2 Moederbundel: ${{clean(mb.naam)}}`);
+        addTable(null, [
+          ['PPGI Referentie', clean(mb.ppgi_referentie)],
+          ['Seininrichting', clean(mb.seinen_info)],
+          ['Bovenleiding', clean(mb.bovenleiding_info)],
+          ['Tankinstallatie', clean(mb.tankinstallatie)],
+          ['Rangeerdienst / Bijzonderheden', clean(mb.schuifrangering)]
+        ], {{ 0: {{ cellWidth: 48, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        const mbTracks = mb.spooroverzicht || [];
+        if (mbTracks.length > 0) {{
+          addTable(
+            ['Spoor', 'Bovenl.', 'LTL', 'LOL', 'Helling', 'Dood', 'Functie & Bestemming'],
+            mbTracks.map(t => [clean(t.spoor), clean(t.bovenleiding), clean(t.ltl), clean(t.lol), clean(t.helling), clean(t.doodspoor), clean(t.functie)]),
+            {{ 0: {{ cellWidth: 24, fontStyle: 'bold' }}, 1: {{ cellWidth: 16 }}, 2: {{ cellWidth: 20 }}, 3: {{ cellWidth: 20 }}, 4: {{ cellWidth: 24 }}, 5: {{ cellWidth: 14 }}, 6: {{ cellWidth: 62 }} }}
+          );
+        }}
+
+        addH2(`4.3 Terminal / Aansluiting: ${{clean(termName)}}`);
+        if (termInfra.helling_waarschuwing) {{
+          addCallout(termInfra.helling_waarschuwing, true);
+        }}
+        addTable(null, [
+          ['Toegangsspoor', clean(termInfra.toegangsspoor)],
+          ['Terminalsporen', clean(termInfra.terminal_sporen)],
+          ['Beveiliging Infrabel', clean(termInfra.beveiliging_infrabel)],
+          ['Laad- & Loskade', clean(termInfra.laadkade)]
+        ], {{ 0: {{ cellWidth: 48, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        const termTracks = termInfra.spooroverzicht || [];
+        if (termTracks.length > 0) {{
+          addTable(
+            ['Spoor', 'Bestemming', 'Bovenl.', 'LOL / LTL', 'Helling', 'Dood', 'Opmerkingen'],
+            termTracks.map(t => [clean(t.spoor), clean(t.bestemming), clean(t.bovenleiding), clean(t.lol || t.ltl), clean(t.helling || termInfra.hellingsgraad), clean(t.doodspoor), clean(t.opmerkingen)]),
+            {{ 0: {{ cellWidth: 28, fontStyle: 'bold' }}, 1: {{ cellWidth: 40 }}, 2: {{ cellWidth: 15 }}, 3: {{ cellWidth: 18 }}, 4: {{ cellWidth: 22 }}, 5: {{ cellWidth: 12 }}, 6: {{ cellWidth: 45 }} }}
+          );
+        }}
+        addCallout('Veiligheidsvoorschrift Hellingsgraad & Stormweer: Conform Infrabel reglementering (PPGI & AR/RG) geldt bij aangekondigde storm of ontruiming steeds een minimale hellingswaarde van 6 ‰ voor het berekenen van de immobilisatie van wagens.', false);
+        if (termInfra.richting_lading) {{
+          addH2('4.3.2 Richting van de lading & Immobilisatie');
+          addPara(termInfra.richting_lading);
+        }}
+
+        // ======================================================
+        // HOOFDSTUK 5: RISICO'S & VEILIGHEIDSVOORSCHRIFTEN
+        // ======================================================
+        addH1("5. Risico's & Veiligheidsvoorschriften");
+        const risicos = bi.risicos || [];
+        addTable(
+          ['Categorie', 'Omschrijving', 'Bron'],
+          risicos.map(r => [clean(r.type), clean(r.omschrijving), clean(r.bron)]),
+          {{ 0: {{ cellWidth: 34, fontStyle: 'bold' }}, 1: {{ cellWidth: 108 }}, 2: {{ cellWidth: 38 }} }}
+        );
+
+        // ======================================================
+        // HOOFDSTUK 6: BIJZONDERHEDEN & BEDIENINGSTIJDEN
+        // ======================================================
+        addH1('6. Bijzonderheden, Snelheden & Bedieningstijden');
+        const snelheden = (bi.bijzonderheden && bi.bijzonderheden.snelheden) || {{}};
+        addTable(null, [
+          ['Bedieningstijden', clean(bi.bijzonderheden && bi.bijzonderheden.bedieningstijden)],
+          ['Snelheid haven-/bundellijnen', clean(snelheden.havenlijnen)],
+          ['Snelheid aansluitingen', clean(snelheden.aansluitingen)],
+          ['Snelheid laadkaden / loodsen', clean(snelheden.kaden)]
+        ], {{ 0: {{ cellWidth: 52, fillColor: [241, 245, 249], fontStyle: 'bold' }} }});
+
+        // ======================================================
+        // HOOFDSTUK 7: STAPPENPLANNEN / PROCEDURES
+        // ======================================================
+        addH1('7. Bedieningsprocedures & Stappenplannen');
+        const procs = bi.procedures || {{}};
+        const procTitles = {{
+          procedure_1_toegang: '7.1 Procedure: Toegang & Plaatsen',
+          procedure_2_rangering_spoor_872: '7.2 Procedure: Rangering',
+          procedure_2_rangering_en_beveiliging: '7.2 Procedure: Rangering & Persoonsbeveiliging',
+          procedure_3_verlaten: '7.3 Procedure: Verlaten & Terugrit'
+        }};
+        Object.keys(procs).forEach((pk, idx) => {{
+          const steps = procs[pk];
+          if (!Array.isArray(steps) || steps.length === 0) return;
+          addH2(procTitles[pk] || `7.${{idx + 1}} Procedure (${{pk.replace(/_/g, ' ')}})`);
+          addTable(
+            ['Stap', 'Actie', 'Uitvoering & Veiligheidsvoorschriften'],
+            steps.map(s => [String(s.stap || ''), clean(s.titel), clean(s.beschrijving)]),
+            {{ 0: {{ cellWidth: 13, halign: 'center', fontStyle: 'bold' }}, 1: {{ cellWidth: 44, fontStyle: 'bold' }}, 2: {{ cellWidth: 123 }} }}
+          );
+        }});
+
+        // ======================================================
+        // HOOFDSTUK 8: VERSIEBEHEER
+        // ======================================================
+        addH1('8. Versiebeheer');
+        const versions = bi.versiebeheer || [];
+        addTable(
+          ['Versie', 'Datum', 'Omschrijving wijziging'],
+          versions.map(v => [clean(v.versie), clean(v.datum), clean(v.wijziging)]),
+          {{ 0: {{ cellWidth: 26, fontStyle: 'bold' }}, 1: {{ cellWidth: 28 }}, 2: {{ cellWidth: 126 }} }}
+        );
+
+        // ======================================================
+        // RUNNING HEADERS (vanaf p.2, 1x DB-logo), FOOTERS & DRAFT WATERMERK
+        // ======================================================
+        const totalPages = pdf.internal.getNumberOfPages();
         for (let i = 1; i <= totalPages; i++) {{
           pdf.setPage(i);
+
+          // Running header & footer vanaf pagina 2
+          if (i >= 2) {{
+            if (logoInfo) {{
+              const lh = 5.5;
+              const lw = lh * logoInfo.ratio;
+              pdf.addImage(logoInfo.src, logoInfo.fmt, M, 9.5, lw, lh);
+            }} else {{
+              pdf.setFont('helvetica', 'bold');
+              pdf.setFontSize(8.5);
+              pdf.setTextColor(220, 38, 38);
+              pdf.text('DB CARGO BELGIUM', M, 13.5);
+            }}
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(8.2);
+            pdf.setTextColor(30, 41, 59);
+            const hdrTitle = clean(`Bedieningsinstructie ${{termName}} (Versie ${{ver}})`);
+            pdf.text(hdrTitle.length > 78 ? hdrTitle.slice(0, 75) + '...' : hdrTitle, pageW - M, 13.5, {{ align: 'right' }});
+
+            pdf.setDrawColor(29, 78, 216);
+            pdf.setLineWidth(0.4);
+            pdf.line(M, 17, pageW - M, 17);
+
+            // Footer vanaf pagina 2
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setLineWidth(0.25);
+            pdf.line(M, 284, pageW - M, 284);
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(8);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text('DB Cargo Belgium  •  Buitendienst Documentatie', M, 289);
+            pdf.text(`Pagina ${{i}} van ${{totalPages}}`, pageW - M, 289, {{ align: 'right' }});
+          }}
+
+          // Diagonaal DRAFT watermerk op elke pagina indien DRAFT
           if (isDraft) {{
             try {{
-              if (pdf.GState) pdf.setGState(new pdf.GState({{ opacity: 0.14 }}));
+              if (pdf.GState) pdf.setGState(new pdf.GState({{ opacity: 0.13 }}));
               pdf.setTextColor(220, 38, 38);
             }} catch (e) {{
               pdf.setTextColor(242, 195, 195);
@@ -6649,18 +6954,12 @@ def get_bi_javascript():
               if (pdf.GState) pdf.setGState(new pdf.GState({{ opacity: 1 }}));
             }} catch (e) {{}}
           }}
-          if (i >= 2) {{
-            pdf.setFont('helvetica', 'normal');
-            pdf.setFontSize(8);
-            pdf.setTextColor(100, 116, 139);
-            pdf.text(`Pagina ${{i}} van ${{totalPages}}`, pageW - 13, pageH - 6, {{ align: 'right' }});
-          }}
         }}
 
         pdf.save(safeName);
-        showToast(`✓ ${{safeName}} gedownload!`);
+        showToast(`✓ ${{safeName}} gedownload (selecteerbare vector-PDF)!`);
       }} catch (err) {{
-        console.error('PDF export fout:', err);
+        console.error('Native PDF export fout:', err);
         showToast('⚠️ Fout bij aanmaken PDF: ' + (err.message || err), 'warning');
       }}
     }}
